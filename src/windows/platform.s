@@ -6,8 +6,8 @@ include defs.inc
 
 .data
 
-class_name  db "Win32ASMTest", 0
-window_name db "Win32 ASM Test", 0
+class_name  db "asteroids86", 0
+window_name db "Asteroids86", 0
 debug_text  db "Hello this is from asm", 0
 
 
