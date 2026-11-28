@@ -169,10 +169,17 @@ shard_draw proc
 	mov ebx, [rdi].Shard.ticks_to_live
 	cmp ebx, 64
 	jge @f
-		shl ebx, 24 + 2
-		and ebx, 0ff000000h
-		and r8d, 00ffffffh
+	    shl ebx, 2
+	    xor r8d, r8d
 		or r8d, ebx
+		shl ebx, 8
+		or r8d, ebx
+		shl ebx, 8
+		or r8d, ebx
+		; shl ebx, 24 + 2
+		; and ebx, 0ff000000h
+		; and r8d, 00ffffffh
+		; or r8d, ebx
 	@@:
 
 	xor ebx, ebx

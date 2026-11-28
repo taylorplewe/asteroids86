@@ -198,10 +198,17 @@ shipShard_draw proc
 	mov ebx, [rdi].ShipShard.ticks_to_live
 	cmp ebx, 32
 	jge @f
-		shl ebx, 24 + 3
-		and ebx, 0ff000000h
-		and r8d, 00ffffffh
+	    shl ebx, 3
+		xor r8d, r8d
 		or r8d, ebx
+		shl ebx, 8
+		or r8d, ebx
+		shl ebx, 8
+		or r8d, ebx
+		; shl ebx, 24 + 3
+		; and ebx, 0ff000000h
+		; and r8d, 00ffffffh
+		; or r8d, ebx
 	@@:
 
 	call screen_drawLine
