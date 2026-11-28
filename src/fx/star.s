@@ -141,8 +141,11 @@ star_draw16 proc
 		; get color alphas for 8 stars
 		vmovq xmm4, qword ptr [r15]
 		vpmovzxbd ymm4, xmm4
-		vpslld ymm4, ymm4, 24
-		vpor ymm4, ymm4, ymmword ptr [opaque_pixel_no_alpha_d_256]
+		vmovdqu ymm5, ymm4
+		vpslld ymm5, ymm5, 8
+		vpor ymm4, ymm4, ymm5
+		vpslld ymm5, ymm5, 8
+		vpor ymm4, ymm4, ymm5
 
 		call screen_setPixelOnscreenVerifiedSimd
 
