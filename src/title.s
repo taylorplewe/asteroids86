@@ -234,7 +234,6 @@ title_draw86 proc
 
 	lea rdx, font_current_char_pos
 	mov rsi, [font_digits_spr_data]
-	mov r8d, [fg_color]
 	lea r9, font_current_char_rect
 	lea r14, screen_setPixelOnscreenVerified
 
@@ -246,14 +245,19 @@ title_draw86 proc
 	mov [font_current_char_rect].dim.h, FONT_DIGIT_HEIGHT
 
 	; flicker alpha
-	and r8d, 00ffffffh
+	; and r8d, 00ffffffh
 	mov eax, [title_86_flicker_inds]
 	lea rdi, flicker_alphas
 	mov edi, [rdi + rax]
 	mov eax, 0ffh
 	sub eax, edi
-	shl eax, 24
+	mov r8d, eax
+	shl eax, 8
 	or r8d, eax
+	shl eax, 8
+	or r8d, eax
+	; shl eax, 24
+	; or r8d, eax
 
 	call screen_draw1bppSprite
 
