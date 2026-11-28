@@ -251,6 +251,7 @@ title_draw86 proc
 	mov edi, [rdi + rax]
 	mov eax, 0ffh
 	sub eax, edi
+	and eax, 0ffh
 	mov r8d, eax
 	shl eax, 8
 	or r8d, eax
@@ -271,6 +272,7 @@ title_draw86 proc
 	mov edi, [rdi + rax]
 	mov eax, 0ffh
 	sub eax, edi
+	and eax, 0ffh
 	mov r8d, eax
 	shl eax, 8
 	or r8d, eax
