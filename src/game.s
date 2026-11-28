@@ -552,14 +552,15 @@ endm
 
 game_drawLives proc
 	game_setLivesAlphas
-	mov r8d, [fg_color]
 
 	i = 0
 	repeat GAME_START_NUM_LIVES
 		xor eax, eax
 		mov al, [game_lives_alphas + i]
-		shl eax, 24
-		and r8d, 00ffffffh
+		mov r8d, eax
+		shl eax, 8
+		or r8d, eax
+		shl eax, 8
 		or r8d, eax
 		screen_mDrawLine (game_lives_points + (i * (5 * sizeof Point))) + sizeof Point*0, (game_lives_points + (i * (5 * sizeof Point))) + sizeof Point*1
 		screen_mDrawLine (game_lives_points + (i * (5 * sizeof Point))) + sizeof Point*0, (game_lives_points + (i * (5 * sizeof Point))) + sizeof Point*2
