@@ -265,14 +265,19 @@ title_draw86 proc
 	mov [font_current_char_rect].pos.x, 6 * FONT_DIGIT_WIDTH
 
 	; flicker alpha
-	and r8d, 00ffffffh
+	; and r8d, 00ffffffh
 	mov eax, [title_86_flicker_inds + 4]
 	lea rdi, flicker_alphas
 	mov edi, [rdi + rax]
 	mov eax, 0ffh
 	sub eax, edi
-	shl eax, 24
+	mov r8d, eax
+	shl eax, 8
 	or r8d, eax
+	shl eax, 8
+	or r8d, eax
+	; shl eax, 24
+	; or r8d, eax
 
 	call screen_draw1bppSprite
 
