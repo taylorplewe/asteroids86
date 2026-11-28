@@ -599,7 +599,6 @@ game_drawGameOver proc
 
 	lea rdx, font_current_char_pos
 	mov rsi, [font_large_spr_data]
-	mov r8d, [fg_color]
 	lea r9, font_current_char_rect
 	lea r14, screen_setPixelOnscreenVerified
 
@@ -631,8 +630,10 @@ game_drawGameOver proc
 		xor eax, eax
 		mov al, 0ffh
 		sub al, bl
-		shl eax, 24
-		and r8d, 00ffffffh
+		mov r8d, eax
+		shl eax, 8
+		or r8d, eax
+		shl eax, 8
 		or r8d, eax
 
 		; rdx - pointer to onscreen Point to draw sprite (16.16 fixed point)
