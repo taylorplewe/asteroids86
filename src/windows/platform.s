@@ -31,6 +31,7 @@ window_rect  RECT        <>
 align 16
 bitmap_info  BITMAPINFO  <>
 
+is_controller_connected    dd           ?
 is_xinput_loaded           dd           ?
 xinput_get_state_fn        dq           ?
 xinput_set_state_fn        dq           ? ; for vibrating the controller
@@ -66,6 +67,8 @@ windows_wnd_proc proc
     jmp _end
 
     keydown:
+    cmp [is_controller_connected], 0
+    je keys_end
     cmp r8, 'W'
     jne @f
         bts [input].buttons_down, Keys_Boost
@@ -96,6 +99,8 @@ windows_wnd_proc proc
     keyup:
     cmp r8, 'Q'
     je close
+    cmp [is_controller_connected], 0
+    je keys_end
     cmp r8, 'W'
     jne @f
         btc [input].buttons_down, Keys_Boost
@@ -170,6 +175,7 @@ windows_init proc
     call timeBeginPeriod
 
     ; load xinput
+    mov [is_controller_connected], 0
     mov [is_xinput_loaded], 0
     ; try xinput1_4.dll
     lea rcx, xinput_name_1_4_dll
@@ -347,20 +353,28 @@ windows_update proc
     loop_end:
 
     ; TODO: gamepad input
+    cmp [is_controller_connected], 0
+    je @f
+        mov [input].buttons_down, 0
+    @@:
     cmp [is_xinput_loaded], 0
     je xinput_controller_poll_loop_end
     mov ecx, XUSER_MAX_COUNT - 1
+    ; brk
     xinput_controller_poll_loop:
+        ; brk
         mov [rsp + MSVC_SHADOW_SIZE], rcx
 
         lea rdx, xinput_state
         call [xinput_get_state_fn]
+        test rax, rax
         jne xinput_controller_poll_loop_next
-        brk
 
+        mov [is_controller_connected], 1
         mov ax, [xinput_state].gamepad.w_buttons
         test ax, XINPUT_GAMEPAD_A
         je @f
+            brk
             bts [input].buttons_down, Keys_Boost
         @@:
 
