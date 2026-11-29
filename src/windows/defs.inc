@@ -5,6 +5,19 @@ windows_defs_h = 1
 
 extern ExitProcess               : proto
 
+; https://learn.microsoft.com/en-us/windows/win32/api/libloaderapi/nf-libloaderapi-loadlibrarya
+; HMODULE LoadLibraryA(
+;   [in] LPCSTR lpLibFileName
+; );
+extern LoadLibraryA              : proto
+
+; https://learn.microsoft.com/en-us/windows/win32/api/libloaderapi/nf-libloaderapi-getprocaddress
+; FARPROC GetProcAddress(
+;   [in] HMODULE hModule,
+;   [in] LPCSTR  lpProcName
+; );
+extern GetProcAddress            : proto
+
 ; https://learn.microsoft.com/en-us/windows/win32/api/timeapi/nf-timeapi-timebeginperiod
 ; MMRESULT timeBeginPeriod(
 ;   UINT uPeriod
@@ -377,6 +390,26 @@ BITMAPINFO struct
     bmi_header BITMAPINFOHEADER <?>
     bmi_colors RGBQUAD          <?>
 BITMAPINFO ends
+
+XINPUT_GAMEPAD struct
+    w_buttons       dw ?
+    b_left_trigger  db ?
+    b_right_trigger db ?
+    s_thumb_lx      dw ?
+    s_thumb_ly      dw ?
+    s_thumb_rx      dw ?
+    s_thumb_ry      dw ?
+XINPUT_GAMEPAD ends
+
+XINPUT_STATE struct
+    dw_packet_number dw             ?
+    gamepad          XINPUT_GAMEPAD <?>
+XINPUT_STATE ends
+
+XINPUT_VIBRATION struct
+    w_left_motor_speed  dw ?
+    w_right_motor_speed dw ?
+XINPUT_VIBRATION ends
 
 callms macro funcname:req
     push rbp

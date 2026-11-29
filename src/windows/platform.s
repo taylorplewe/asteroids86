@@ -6,9 +6,14 @@ include defs.inc
 
 .data
 
-class_name  db "asteroids86", 0
-window_name db "Asteroids86", 0
-debug_text  db "Hello this is from asm", 0
+class_name                 db "asteroids86", 0
+window_name                db "Asteroids86", 0
+debug_text                 db "Hello this is from asm", 0
+xinput_name_1_4_dll        db "xinput1_4.dll", 0
+xinput_name_9_1_0_dll      db "xinput9_1_0.dll", 0
+xinput_name_1_3_dll        db "xinput1_3.dll", 0
+xinput_name_get_state_proc db "XInputGetState", 0
+xinput_name_set_state_proc db "XInputSetState", 0
 
 
 .data?
@@ -25,6 +30,10 @@ paint        PAINTSTRUCT <>
 window_rect  RECT        <>
 align 16
 bitmap_info  BITMAPINFO  <>
+
+; xinput_h_module            dq ?
+xinput_get_state_fn        dq ?
+xinput_set_state_fn        dq ? ; for vibrating the controller
 
 
 .code
@@ -158,6 +167,34 @@ windows_init proc
     ; set timer granularity
     mov rcx, 1
     call timeBeginPeriod
+
+    ; load xinput
+    ; try xinput1_4.dll
+    lea rcx, xinput_name_1_4_dll
+    call LoadLibraryA
+    test rax, rax
+    jne xinput_get_fns
+    ; try xinput9_1_0.dll
+    lea rcx, xinput_name_9_1_0_dll
+    call LoadLibraryA
+    test rax, rax
+    jne xinput_get_fns
+    ; try xinput1_3.dll
+    lea rcx, xinput_name_9_1_0_dll
+    call LoadLibraryA
+    test rax, rax
+    je xinput_load_end ; well we tried
+    xinput_get_fns:
+    mov rcx, rax ; HMODULE of loaded xinput DLL
+    mov [rsp + MSVC_SHADOW_SIZE], rcx
+    lea rdx, xinput_name_get_state_proc
+    call GetProcAddress
+    mov [xinput_get_state_fn], rax
+    mov rcx, [rsp + MSVC_SHADOW_SIZE]
+    lea rdx, xinput_name_set_state_proc
+    call GetProcAddress
+    mov [xinput_set_state_fn], rax
+    xinput_load_end:
 
     mov [bitmap_info].bmi_header.bi_size, sizeof BITMAPINFOHEADER
     mov [bitmap_info].bmi_header.bi_width, SCREEN_WIDTH
@@ -305,6 +342,8 @@ windows_update proc
 
         jmp _loop
     loop_end:
+
+    ; TODO: gamepad input
 
     _end:
     mov rsp, rbp
