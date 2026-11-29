@@ -31,9 +31,10 @@ window_rect  RECT        <>
 align 16
 bitmap_info  BITMAPINFO  <>
 
-; xinput_h_module            dq ?
-xinput_get_state_fn        dq ?
-xinput_set_state_fn        dq ? ; for vibrating the controller
+is_xinput_loaded           dd           ?
+xinput_get_state_fn        dq           ?
+xinput_set_state_fn        dq           ? ; for vibrating the controller
+xinput_state               XINPUT_STATE <>
 
 
 .code
@@ -169,6 +170,7 @@ windows_init proc
     call timeBeginPeriod
 
     ; load xinput
+    mov [is_xinput_loaded], 0
     ; try xinput1_4.dll
     lea rcx, xinput_name_1_4_dll
     call LoadLibraryA
@@ -183,8 +185,9 @@ windows_init proc
     lea rcx, xinput_name_9_1_0_dll
     call LoadLibraryA
     test rax, rax
-    je xinput_load_end ; well we tried
+    je xinput_load_end ; well we tried (could log error here)
     xinput_get_fns:
+    inc [is_xinput_loaded]
     mov rcx, rax ; HMODULE of loaded xinput DLL
     mov [rsp + MSVC_SHADOW_SIZE], rcx
     lea rdx, xinput_name_get_state_proc
@@ -344,6 +347,39 @@ windows_update proc
     loop_end:
 
     ; TODO: gamepad input
+    cmp [is_xinput_loaded], 0
+    je xinput_controller_poll_loop_end
+    mov ecx, XUSER_MAX_COUNT - 1
+    xinput_controller_poll_loop:
+        mov [rsp + MSVC_SHADOW_SIZE], rcx
+
+        lea rdx, xinput_state
+        call [xinput_get_state_fn]
+        jne xinput_controller_poll_loop_next
+        brk
+
+        mov ax, [xinput_state].gamepad.w_buttons
+        test ax, XINPUT_GAMEPAD_A
+        je @f
+            bts [input].buttons_down, Keys_Boost
+        @@:
+
+	; emem Boost
+	; emem Teleport
+	; emem Left
+	; emem Right
+	; emem Fire
+	; emem Quit
+	; emem Pause
+	; emem Other ; for detecting if any key was pressed
+
+        jmp xinput_controller_poll_loop_end
+
+        xinput_controller_poll_loop_next:
+        mov rcx, [rsp + MSVC_SHADOW_SIZE]
+        dec rcx
+        jns xinput_controller_poll_loop
+    xinput_controller_poll_loop_end:
 
     _end:
     mov rsp, rbp
