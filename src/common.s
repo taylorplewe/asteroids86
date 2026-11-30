@@ -8,6 +8,7 @@ include data\sintab.inc
 .code
 
 ; Unfortunately, once I realized I can just modify the SDL surface's pixels directly and didn't need to maintain my own pixel buffer, this routine was no longer needed. Keeping it here because I'm proud of my findings.
+; EDIT: I've sinced removed SDL calls from this project and went back to maintaining my own pixel buffer, but StretchDIBits() handles copying from a pixel buffer to the window's pixels itself, so this is still not needed
 ; in:
 	; rdi = destination ptr
 	; rsi = source ptr

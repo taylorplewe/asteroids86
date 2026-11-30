@@ -1,6 +1,5 @@
 include globaldefs.inc
 include global.s
-; include sdl\defs.inc
 
 include data\flicker-alphas.inc
 include common.s

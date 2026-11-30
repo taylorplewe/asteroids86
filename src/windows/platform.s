@@ -586,11 +586,6 @@ windows_process_event_bus proc
 	bt [event_bus], Event_ShipDestroy
 	jnc @f
 	    windows_vibrate_controller 3fffh, 0afffh, 43
-		; mov rcx, [gamepad]
-		; mov dx, 3fffh
-		; mov r8w, 0afffh
-		; mov r9d, 700
-		; call SDL_RumbleGamepad
 	@@:
 
     mov rsp, rbp

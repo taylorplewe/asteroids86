@@ -1,4 +1,4 @@
-SRC=src\* src\data\* src\fx\* src\sdl\* src\windows\* Makefile
+SRC=src\* src\data\* src\fx\* src\windows\* Makefile
 LIBS=user32.lib gdi32.lib kernel32.lib winmm.lib
 
 bin/asteroids86.exe: bin bin/asteroids86.obj resources/resources.res
