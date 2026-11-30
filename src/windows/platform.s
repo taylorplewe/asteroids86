@@ -219,7 +219,7 @@ windows_init proc
     test rax, rax
     jne xinput_get_fns
     ; try xinput1_3.dll
-    lea rcx, xinput_name_9_1_0_dll
+    lea rcx, xinput_name_1_3_dll
     call LoadLibraryA
     test rax, rax
     je xinput_load_end ; well we tried (could log error here)
@@ -592,10 +592,6 @@ windows_process_event_bus proc
     pop rbp
     ret
 windows_process_event_bus endp
-
-windows_deinit proc
-    ret
-windows_deinit endp
 
 
 endif
