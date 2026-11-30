@@ -1,10 +1,10 @@
 ifndef shipShard_h
 shipShard_h = 1
 
-include <globaldefs.inc>
+include globaldefs.inc
 
-include <common.s>
-include <array.s>
+include common.s
+include array.s
 
 
 ShipShard struct
@@ -83,7 +83,7 @@ shipShard_create proc
 	imul rax, SHIP_SHARD_VELOCITY_DIFF
 	sar rax, 32
 	sub [rsi].ShipShard.velocity.y, eax
-	
+
 	_end:
 	pop rsi
 	ret
@@ -198,10 +198,17 @@ shipShard_draw proc
 	mov ebx, [rdi].ShipShard.ticks_to_live
 	cmp ebx, 32
 	jge @f
-		shl ebx, 24 + 3
-		and ebx, 0ff000000h
-		and r8d, 00ffffffh
+	    shl ebx, 3
+		xor r8d, r8d
 		or r8d, ebx
+		shl ebx, 8
+		or r8d, ebx
+		shl ebx, 8
+		or r8d, ebx
+		; shl ebx, 24 + 3
+		; and ebx, 0ff000000h
+		; and r8d, 00ffffffh
+		; or r8d, ebx
 	@@:
 
 	call screen_drawLine

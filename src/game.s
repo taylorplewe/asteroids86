@@ -1,19 +1,19 @@
 ifndef game_h
 game_h = 1
 
-include <data\shake-offsets.inc>
-include <data\flicker-alphas.inc>
+include data\shake-offsets.inc
+include data\flicker-alphas.inc
 
-include <global.s>
-include <font.s>
-include <fx\shard.s>
-include <fx\ship-shard.s>
-include <fx\fire.s>
-include <fx\star.s>
-include <bullet.s>
-include <ship.s>
-include <asteroid.s>
-include <ufo.s>
+include global.s
+include font.s
+include fx\shard.s
+include fx\ship-shard.s
+include fx\fire.s
+include fx\star.s
+include bullet.s
+include ship.s
+include asteroid.s
+include ufo.s
 
 
 WaveData struct
@@ -122,9 +122,6 @@ game_initWave proc
 	push rdi
 	push r15
 
-	; mov rbx, (100 shl (32 + 16)) or (500 shl 16)
-	; call ufo_create
-
 	mov rsi, [current_wave]
 
 	lea rdi, asteroid_shapes
@@ -217,7 +214,7 @@ game_setShipLivesPoints proc
 		add r9, sizeof Point
 		call applyBasePointToPoint
 		endm
-	
+
 		mov eax, 36 shl 16
 		add [game_lives_pos].x, eax
 		i = i + 1
@@ -546,20 +543,21 @@ game_drawScore endp
 game_setLivesAlphas macro
 	i = 0
 	repeat GAME_START_NUM_LIVES
-		
+
 	endm
 endm
 
 game_drawLives proc
 	game_setLivesAlphas
-	mov r8d, [fg_color]
 
 	i = 0
 	repeat GAME_START_NUM_LIVES
 		xor eax, eax
 		mov al, [game_lives_alphas + i]
-		shl eax, 24
-		and r8d, 00ffffffh
+		mov r8d, eax
+		shl eax, 8
+		or r8d, eax
+		shl eax, 8
 		or r8d, eax
 		screen_mDrawLine (game_lives_points + (i * (5 * sizeof Point))) + sizeof Point*0, (game_lives_points + (i * (5 * sizeof Point))) + sizeof Point*1
 		screen_mDrawLine (game_lives_points + (i * (5 * sizeof Point))) + sizeof Point*0, (game_lives_points + (i * (5 * sizeof Point))) + sizeof Point*2
@@ -598,7 +596,6 @@ game_drawGameOver proc
 
 	lea rdx, font_current_char_pos
 	mov rsi, [font_large_spr_data]
-	mov r8d, [fg_color]
 	lea r9, font_current_char_rect
 	lea r14, screen_setPixelOnscreenVerified
 
@@ -630,8 +627,10 @@ game_drawGameOver proc
 		xor eax, eax
 		mov al, 0ffh
 		sub al, bl
-		shl eax, 24
-		and r8d, 00ffffffh
+		mov r8d, eax
+		shl eax, 8
+		or r8d, eax
+		shl eax, 8
 		or r8d, eax
 
 		; rdx - pointer to onscreen Point to draw sprite (16.16 fixed point)

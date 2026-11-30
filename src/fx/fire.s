@@ -1,8 +1,8 @@
 ifndef fire_h
 fire_h = 1
 
-include <screen.s>
-include <array.s>
+include screen.s
+include array.s
 
 
 FIRE_VELOCITY       = 1
@@ -21,7 +21,7 @@ Fire struct
 Fire ends
 fires      Fire  MAX_NUM_FIRES dup (<?>)
 fires_arr  Array { { fires, 0 }, MAX_NUM_FIRES, sizeof Fire }
-fire_color Pixel <0ffh, 0, 0, 0ffh>
+fire_color Pixel <0, 0, 0ffh, 0ffh>
 
 
 .code
@@ -197,8 +197,6 @@ fire_draw proc
 	push r10
 
 	; color
-	mov r8d, [fire_color]
-	and r8d, 000000ffh
 	mov eax, [rdi].Fire.num_frames_alive
 	mov ebx, FIRE_MAX_NUM_FRAMES
 	mov ecx, ebx
@@ -208,9 +206,15 @@ fire_draw proc
 
 	; alpha
 	sub ebx, eax
-	add ebx, 15
-	shl ebx, 24 + 2
-	or r8d, ebx
+	shl ebx, 3
+
+	; red
+	mov r8d, [fire_color]
+	and r8d, 00ff0000h
+	shr r8d, 16
+	imul r8d, ebx
+	and r8d, 0ff00h
+	shl r8d, 8
 
 	; green
 	shl edx, 1
@@ -218,7 +222,9 @@ fire_draw proc
 	jg @f
 	sub ecx, edx
 	add ecx, 15
-	shl ecx, 8 + 2
+	shl ecx, 2
+	imul ecx, ebx
+	and ecx, 0ff00h
 	or r8d, ecx
 	@@:
 
@@ -228,7 +234,10 @@ fire_draw proc
 	jg @f
 	sub r9d, r10d
 	add r9d, 15
-	shl r9d, 16 + 2
+	shl r9d, 2
+	imul r9d, ebx
+	and r9d, 0ff00h
+	shl r9d, 16
 	or r8d, r9d
 	@@:
 

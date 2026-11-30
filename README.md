@@ -1,8 +1,8 @@
 ![Title image](art/title.gif)
 
-My implementation of the classic Asteroids arcade game, written in pure x86_64 assembly.
+My implementation of the classic Asteroids arcade game, written by hand in pure x86_64 assembly with zero dependencies.
 
-The whole game compiles to an executable binary about __39KB__ in size.
+The whole game compiles to an executable binary about __40KB__ in size.
 
 If you want to try it out, grab the .exe from the [Releases](https://github.com/taylorplewe/asteroids86/releases) page, or see the [Building](#building) section to build from source!
 
@@ -18,17 +18,15 @@ Controllers & rumble are supported!
 | Hyperspace | `s`, Down arrow | X/Square, Y/Triangle, D-pad down |
 | Turn | `a`/`d`, Left/Right arrow | Left thumbstick, D-pad left, D-pad right |
 | Pause | `Esc` | Start |
+| Quit | `q` | - |
 
 ### See more gameplay 👉 [https://youtu.be/xbh1nvG8m4U](https://youtu.be/xbh1nvG8m4U)
 
 ![Gameplay](art/gameplay.gif)
 
 ## Building
-> [!IMPORTANT]
-> Currently, it depends on and dynamically links to SDL3. I plan on removing this dependency in the future, only calling Win32 functions for creating a window and displaying my pixel buffer, etc.
 
 ### Requirements
-- [SDL3](https://github.com/libsdl-org/SDL/releases). Make sure `SDL3.lib` can be accessed from your `LIB` environment variable.
 - MSVC toolchain. See the [docs](https://learn.microsoft.com/en-us/cpp/build/building-on-the-command-line) for how to acquire them. Then make sure they're on your PATH--this is easily done on Windows 11 via Windows Terminal by clicking the dropdown arrow next to the new tab button and selecting "Developer Command Prompt for VS 2022" or its PowerShell equivelant. On Windows 10, see if you have a "x64 Native Tools Command Prompt for VS 2022" shortcut in your Start menu. The required binaries are:
   - `ml64.exe`. The 64-bit MASM assembler, which itself invokes the linker afterwards.
   - `link.exe`, the linker.
@@ -48,13 +46,17 @@ Alternatively, there is a Powershell build script with more granular control, so
 
 ---
 
+The design and feel of asteroids86 was heavily inspired by the [implementation of asteroids on the AARP website](https://games.aarp.org/games/atari-asteroids).
+
 ### To do
-- Remove SDL dependency
 - Port to DOS
 
-### Axed because I had to scale it back
+### Axed because I wanted to scale it back
 - Invincibility power-up
 - Render bullets as a streak instead of a dot
 - Make lines glow
 - Anti-aliasing
 - Sound
+
+> [!NOTE]
+> No AI of any kind was used in this project.
