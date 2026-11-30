@@ -83,23 +83,7 @@ main proc
 			call game_tick
 		ticksEnd:
 
-		; rumble gamepad for events that happened this frame
-		bt [event_bus], Event_Fire
-		jnc @f
-			; mov rcx, [gamepad]
-			; mov dx, 8000h
-			; mov r8w, 0
-			; mov r9d, 50
-			; call SDL_RumbleGamepad
-		@@:
-		bt [event_bus], Event_ShipDestroy
-		jnc @f
-			; mov rcx, [gamepad]
-			; mov dx, 3fffh
-			; mov r8w, 0afffh
-			; mov r9d, 700
-			; call SDL_RumbleGamepad
-		@@:
+		call windows_process_event_bus
 
 		call draw
 

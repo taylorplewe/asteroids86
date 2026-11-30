@@ -35,8 +35,20 @@ is_controller_connected    dd           ?
 is_xinput_loaded           dd           ?
 xinput_get_state_fn        dq           ?
 xinput_set_state_fn        dq           ? ; for vibrating the controller
+gamepad_ind                dd           ?
+stop_rumble_counter        dd           ?
 align 16
-xinput_state               XINPUT_STATE <>
+xinput_state               XINPUT_STATE     <>
+xinput_vibration           XINPUT_VIBRATION <>
+
+windows_vibrate_controller macro motor_val_l:req, motor_val_r:req, num_frames:req
+    mov [stop_rumble_counter], num_frames
+    mov [xinput_vibration].w_left_motor_speed, motor_val_l
+    mov [xinput_vibration].w_right_motor_speed, motor_val_r
+    mov ecx, [gamepad_ind]
+    lea rdx, xinput_vibration
+    call [xinput_set_state_fn]
+endm
 
 
 .code
@@ -383,6 +395,7 @@ windows_update proc
     xinput_controller_poll_loop:
         ; brk
         mov [rsp + MSVC_SHADOW_SIZE], rcx
+        mov [gamepad_ind], ecx
 
         lea rdx, xinput_state
         call [xinput_get_state_fn]
@@ -398,6 +411,7 @@ windows_update proc
         test ax, XINPUT_GAMEPAD_A or XINPUT_GAMEPAD_B
         je @f
             bts [input].buttons_down, Keys_Fire
+            ; rumble gamepad
         @@:
 
         test ax, XINPUT_GAMEPAD_X or XINPUT_GAMEPAD_Y or XINPUT_GAMEPAD_DPAD_DOWN
@@ -456,6 +470,14 @@ windows_update proc
         dec rcx
         jns xinput_controller_poll_loop
     xinput_controller_poll_loop_end:
+
+    ; end rumble timer
+    cmp [stop_rumble_counter], 0
+    je rumble_end
+    dec [stop_rumble_counter]
+    jne rumble_end
+        windows_vibrate_controller 0, 0, 0
+    rumble_end:
 
     _end:
     mov rsp, rbp
@@ -549,6 +571,32 @@ windows_stretch_di_bits proc
 
     ret
 windows_stretch_di_bits endp
+
+windows_process_event_bus proc
+    push rbp
+    mov rbp, rsp
+    sub rsp, 100h
+    and rsp, not 8
+
+	; rumble gamepad for events that happened this frame
+	bt [event_bus], Event_Fire
+	jnc @f
+        windows_vibrate_controller 8000h, 0, 4
+	@@:
+	bt [event_bus], Event_ShipDestroy
+	jnc @f
+	    windows_vibrate_controller 3fffh, 0afffh, 43
+		; mov rcx, [gamepad]
+		; mov dx, 3fffh
+		; mov r8w, 0afffh
+		; mov r9d, 700
+		; call SDL_RumbleGamepad
+	@@:
+
+    mov rsp, rbp
+    pop rbp
+    ret
+windows_process_event_bus endp
 
 windows_deinit proc
     ret
