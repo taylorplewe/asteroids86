@@ -45,6 +45,8 @@ Alternatively, there is a Powershell build script with more granular control, so
 
 ---
 
+The design and feel of asteroids86 was heavily inspired by the [implementation of asteroids on the AARP website](https://games.aarp.org/games/atari-asteroids).
+
 ### To do
 - Port to DOS
 
