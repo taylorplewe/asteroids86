@@ -122,9 +122,6 @@ game_initWave proc
 	push rdi
 	push r15
 
-	; mov rbx, (100 shl (32 + 16)) or (500 shl 16)
-	; call ufo_create
-
 	mov rsi, [current_wave]
 
 	lea rdi, asteroid_shapes

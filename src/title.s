@@ -245,7 +245,6 @@ title_draw86 proc
 	mov [font_current_char_rect].dim.h, FONT_DIGIT_HEIGHT
 
 	; flicker alpha
-	; and r8d, 00ffffffh
 	mov eax, [title_86_flicker_inds]
 	lea rdi, flicker_alphas
 	mov edi, [rdi + rax]
@@ -257,8 +256,6 @@ title_draw86 proc
 	or r8d, eax
 	shl eax, 8
 	or r8d, eax
-	; shl eax, 24
-	; or r8d, eax
 
 	call screen_draw1bppSprite
 
@@ -266,7 +263,6 @@ title_draw86 proc
 	mov [font_current_char_rect].pos.x, 6 * FONT_DIGIT_WIDTH
 
 	; flicker alpha
-	; and r8d, 00ffffffh
 	mov eax, [title_86_flicker_inds + 4]
 	lea rdi, flicker_alphas
 	mov edi, [rdi + rax]
@@ -278,8 +274,6 @@ title_draw86 proc
 	or r8d, eax
 	shl eax, 8
 	or r8d, eax
-	; shl eax, 24
-	; or r8d, eax
 
 	call screen_draw1bppSprite
 

@@ -32,6 +32,7 @@ main proc
 	sub rsp, 200h
 	and rsp, not 8h
 
+	call screen_clearPixelBuffer
 	call star_generateAll
 	call font_initSprData
 	call ufo_initSprData
@@ -45,10 +46,6 @@ main proc
 	mov [is_running], 1
 
 	main_loop:
-	    ; get ticks possibly
-
-		; mov [input].buttons_down, 0
-
 		call windows_update
 		cmp [is_running], 0
 		je quit
