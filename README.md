@@ -1,6 +1,6 @@
 ![Title image](art/title.gif)
 
-My implementation of the classic Asteroids arcade game, written in pure x86_64 assembly.
+My implementation of the classic Asteroids arcade game, written by hand in pure x86_64 assembly with zero dependencies.
 
 The whole game compiles to an executable binary about __40KB__ in size.
 
@@ -54,3 +54,6 @@ Alternatively, there is a Powershell build script with more granular control, so
 - Make lines glow
 - Anti-aliasing
 - Sound
+
+> [!NOTE]
+> No AI of any kind was used in this project.
