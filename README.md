@@ -18,6 +18,7 @@ Controllers & rumble are supported!
 | Hyperspace | `s`, Down arrow | X/Square, Y/Triangle, D-pad down |
 | Turn | `a`/`d`, Left/Right arrow | Left thumbstick, D-pad left, D-pad right |
 | Pause | `Esc` | Start |
+| Quit | `q` | - |
 
 ### See more gameplay 👉 [https://youtu.be/xbh1nvG8m4U](https://youtu.be/xbh1nvG8m4U)
 
