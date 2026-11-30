@@ -59,6 +59,12 @@ extern LoadResource              : proto
 ; );
 extern LockResource              : proto
 
+; https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setcursor
+; HCURSOR SetCursor(
+;   [in, optional] HCURSOR hCursor
+; );
+extern SetCursor                 : proto
+
 ; https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerclassa
 ; ATOM RegisterClassA(
 ;   [in] const WNDCLASSA *lpWndClass
@@ -271,11 +277,12 @@ WS_TILEDWINDOW	    = (WS_OVERLAPPED or WS_CAPTION or WS_SYSMENU or WS_THICKFRAME
 WS_VISIBLE	        = 10000000h
 WS_VSCROLL	        = 00200000h
 
-WM_CLOSE   = 0010h
-WM_QUIT    = 0012h
-WM_KEYUP   = 0101h
-WM_KEYDOWN = 0100h
-WM_PAINT   = 000fh
+WM_PAINT     = 000fh
+WM_CLOSE     = 0010h
+WM_QUIT      = 0012h
+WM_SETCURSOR = 0020h
+WM_KEYDOWN   = 0100h
+WM_KEYUP     = 0101h
 
 VK_ESCAPE = 1bh
 

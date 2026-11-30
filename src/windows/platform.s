@@ -62,6 +62,8 @@ windows_wnd_proc proc
     je keyup
     cmp edx, WM_PAINT
     je wm_paint
+    cmp edx, WM_SETCURSOR
+    je wm_setcursor
 
     call DefWindowProcA
     jmp _end
@@ -134,6 +136,11 @@ windows_wnd_proc proc
     close:
     mov [is_running], 0
     xor rax, rax
+    jmp _end
+
+    wm_setcursor:
+    xor ecx, ecx
+    call SetCursor
     jmp _end
 
     wm_paint:
