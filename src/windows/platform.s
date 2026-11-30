@@ -71,10 +71,11 @@ windows_wnd_proc proc
 
     keydown:
     cmp [is_controller_connected], 0
-    je keys_end
+    jne keys_end
     cmp r8, 'W'
     jne @f
         bts [input].buttons_down, Keys_Boost
+        mov [input].boost_val, 7fffh
         jmp keys_end
     @@:
     cmp r8, 'D'
@@ -103,7 +104,7 @@ windows_wnd_proc proc
     cmp r8, 'Q'
     je close
     cmp [is_controller_connected], 0
-    je keys_end
+    jne keys_end
     cmp r8, 'W'
     jne @f
         btc [input].buttons_down, Keys_Boost
@@ -360,7 +361,7 @@ windows_update proc
         jmp _loop
     loop_end:
 
-    ; TODO: gamepad input
+    ; TODO: can probably get rid of is_controller_connected and just zero buttons_down if any buttons on the controller are pressed
     cmp [is_controller_connected], 0
     je @f
         mov [input].buttons_down, 0
@@ -378,39 +379,46 @@ windows_update proc
         test eax, eax
         jne xinput_controller_poll_loop_next
 
+        ; buttons
         mov ax, [xinput_state].gamepad.w_buttons
         test ax, ax
-        je xinput_controller_poll_loop_end ; not pressing anything
+        je axis
         mov [is_controller_connected], 1
-        mov bx, ax
 
-        and ax, XINPUT_GAMEPAD_A or XINPUT_GAMEPAD_B
+        test ax, XINPUT_GAMEPAD_A or XINPUT_GAMEPAD_B
         je @f
             bts [input].buttons_down, Keys_Fire
         @@:
 
-        mov ax, bx
-        and ax, XINPUT_GAMEPAD_X or XINPUT_GAMEPAD_Y or XINPUT_GAMEPAD_DPAD_DOWN
+        test ax, XINPUT_GAMEPAD_X or XINPUT_GAMEPAD_Y or XINPUT_GAMEPAD_DPAD_DOWN
         je @f
             bts [input].buttons_down, Keys_Teleport
         @@:
 
-        mov ax, bx
-        and ax, XINPUT_GAMEPAD_DPAD_UP
+        test ax, XINPUT_GAMEPAD_DPAD_UP
         je @f
             bts [input].buttons_down, Keys_Boost
         @@:
 
-        mov ax, bx
-        and ax, XINPUT_GAMEPAD_DPAD_LEFT
+        test ax, XINPUT_GAMEPAD_DPAD_LEFT
         je @f
             bts [input].buttons_down, Keys_Left
         @@:
 
-        mov ax, bx
-        and ax, XINPUT_GAMEPAD_DPAD_RIGHT
+        test ax, XINPUT_GAMEPAD_DPAD_RIGHT
         je @f
             bts [input].buttons_down, Keys_Right
+        @@:
+
+        axis:
+        TRIGGER_DEADZONE = 32
+        movzx eax, [xinput_state].gamepad.b_right_trigger
+        cmp eax, TRIGGER_DEADZONE
+        jb @f
+            bts [input].buttons_down, Keys_Boost
+            mov [is_controller_connected], 1
+            imul eax, 128
+            mov [input].boost_val, ax
         @@:
 
         jmp xinput_controller_poll_loop_end
