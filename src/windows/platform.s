@@ -98,6 +98,11 @@ windows_wnd_proc proc
         bts [input].buttons_down, Keys_Fire
         jmp keys_end
     @@:
+    cmp r8, VK_ESCAPE
+    jne @f
+        bts [input].buttons_down, Keys_Pause
+        jmp keys_end
+    @@:
     jmp keys_end
 
     keyup:
@@ -128,6 +133,11 @@ windows_wnd_proc proc
     cmp r8, 'L'
     jne @f
         btc [input].buttons_down, Keys_Fire
+        jmp keys_end
+    @@:
+    cmp r8, VK_ESCAPE
+    jne @f
+        btc [input].buttons_down, Keys_Pause
         jmp keys_end
     @@:
 
@@ -398,6 +408,7 @@ windows_update proc
         test ax, XINPUT_GAMEPAD_DPAD_UP
         je @f
             bts [input].buttons_down, Keys_Boost
+            mov [input].boost_val, 7fffh
         @@:
 
         test ax, XINPUT_GAMEPAD_DPAD_LEFT
@@ -410,7 +421,24 @@ windows_update proc
             bts [input].buttons_down, Keys_Right
         @@:
 
+        test ax, XINPUT_GAMEPAD_START
+        je @f
+            bts [input].buttons_down, Keys_Pause
+        @@:
+
         axis:
+        STICK_TURN_DEADZONE_ABS = 6000h
+        mov ax, [xinput_state].gamepad.s_thumb_lx
+        cmp ax, STICK_TURN_DEADZONE_ABS
+        jl @f
+            bts [input].buttons_down, Keys_Right
+            jmp stick_turn_end
+        @@:
+        cmp ax, -STICK_TURN_DEADZONE_ABS
+        jg stick_turn_end
+            bts [input].buttons_down, Keys_Left
+        stick_turn_end:
+
         TRIGGER_DEADZONE = 32
         movzx eax, [xinput_state].gamepad.b_right_trigger
         cmp eax, TRIGGER_DEADZONE
