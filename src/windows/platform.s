@@ -35,6 +35,7 @@ is_controller_connected    dd           ?
 is_xinput_loaded           dd           ?
 xinput_get_state_fn        dq           ?
 xinput_set_state_fn        dq           ? ; for vibrating the controller
+align 16
 xinput_state               XINPUT_STATE <>
 
 
@@ -374,25 +375,43 @@ windows_update proc
 
         lea rdx, xinput_state
         call [xinput_get_state_fn]
-        test rax, rax
+        test eax, eax
         jne xinput_controller_poll_loop_next
 
-        mov [is_controller_connected], 1
         mov ax, [xinput_state].gamepad.w_buttons
-        test ax, XINPUT_GAMEPAD_A
+        test ax, ax
+        je xinput_controller_poll_loop_end ; not pressing anything
+        mov [is_controller_connected], 1
+        mov bx, ax
+
+        and ax, XINPUT_GAMEPAD_A or XINPUT_GAMEPAD_B
         je @f
-            brk
+            bts [input].buttons_down, Keys_Fire
+        @@:
+
+        mov ax, bx
+        and ax, XINPUT_GAMEPAD_X or XINPUT_GAMEPAD_Y or XINPUT_GAMEPAD_DPAD_DOWN
+        je @f
+            bts [input].buttons_down, Keys_Teleport
+        @@:
+
+        mov ax, bx
+        and ax, XINPUT_GAMEPAD_DPAD_UP
+        je @f
             bts [input].buttons_down, Keys_Boost
         @@:
 
-	; emem Boost
-	; emem Teleport
-	; emem Left
-	; emem Right
-	; emem Fire
-	; emem Quit
-	; emem Pause
-	; emem Other ; for detecting if any key was pressed
+        mov ax, bx
+        and ax, XINPUT_GAMEPAD_DPAD_LEFT
+        je @f
+            bts [input].buttons_down, Keys_Left
+        @@:
+
+        mov ax, bx
+        and ax, XINPUT_GAMEPAD_DPAD_RIGHT
+        je @f
+            bts [input].buttons_down, Keys_Right
+        @@:
 
         jmp xinput_controller_poll_loop_end
 

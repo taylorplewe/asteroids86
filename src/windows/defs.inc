@@ -425,7 +425,7 @@ XINPUT_GAMEPAD struct
 XINPUT_GAMEPAD ends
 
 XINPUT_STATE struct
-    dw_packet_number dw             ?
+    dw_packet_number dd             ?
     gamepad          XINPUT_GAMEPAD <?>
 XINPUT_STATE ends
 
