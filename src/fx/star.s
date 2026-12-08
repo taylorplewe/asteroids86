@@ -1,7 +1,7 @@
 ifndef star_h
 star_h = 1
 
-include <global.s>
+include global.s
 
 
 NUM_STARS = 1024
@@ -68,8 +68,8 @@ star_drawAll proc
 	lea r14, stars + Stars.y
 	lea r15, stars + Stars.luminence
 
-	; lea rdi, pixels
-	mov rdi, [pixels]
+	lea rdi, pixels
+	; mov rdi, [pixels]
 	mov r8d, [fg_color]
 	xor ebx, ebx
 	xor ecx, ecx
@@ -120,7 +120,7 @@ star_drawAll proc
 
 		; DRAW (8 at a time) (2 iterations)
 		call star_draw16
-		
+
 		dec edx
 		jne moveRightAndDownLoop
 	ret
@@ -141,8 +141,11 @@ star_draw16 proc
 		; get color alphas for 8 stars
 		vmovq xmm4, qword ptr [r15]
 		vpmovzxbd ymm4, xmm4
-		vpslld ymm4, ymm4, 24
-		vpor ymm4, ymm4, ymmword ptr [opaque_pixel_no_alpha_d_256]
+		vmovdqu ymm5, ymm4
+		vpslld ymm5, ymm5, 8
+		vpor ymm4, ymm4, ymm5
+		vpslld ymm5, ymm5, 8
+		vpor ymm4, ymm4, ymm5
 
 		call screen_setPixelOnscreenVerifiedSimd
 
