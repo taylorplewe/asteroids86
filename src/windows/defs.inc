@@ -377,12 +377,12 @@ MONITORINFO ends
 
 ; https://learn.microsoft.com/en-us/windows/win32/api/winuser/ns-winuser-paintstruct
 PAINTSTRUCT struct
-    hdc dq ?
-    f_erase dd ?
-    rc_paint RECT <?>
-    f_restore dd ?
-    f_inc_update dd ?
-    rgb_reserved db 32 dup (?)
+    hdc          dq   ?
+    f_erase      dd   ?
+    rc_paint     RECT <?>
+    f_restore    dd   ?
+    f_inc_update dd   ?
+    rgb_reserved db   32  dup (?)
 PAINTSTRUCT ends
 
 ; https://learn.microsoft.com/en-us/windows/win32/api/wingdi/ns-wingdi-bitmapinfoheader
