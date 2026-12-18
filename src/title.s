@@ -329,7 +329,7 @@ title_drawCredit proc
 	nameLoop:
 		xor eax, eax
 		mov al, cl
-		xlatb ; Table Look-up Translation; al = byte ptr [rbx + al]
+		xlatb ; Table Look-up Translation; al = byte [rbx + al]
 		cmp al, ' '
 		je nameLoopDrawCharEnd
 		cmp al, 'W'

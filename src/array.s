@@ -45,7 +45,7 @@ array_removeAt proc
 	add rdi, rax
 
 	call array_removeEl
-	
+
 	pop rdi
 	pop rcx
 	ret
@@ -105,7 +105,7 @@ array_forEach proc
 		je nextCmp
 		cmp eax, -1
 		je _end
-		
+
 		add rdi, [rsi].Array.el_size
 		inc ecx
 		nextCmp:
@@ -126,7 +126,7 @@ array_clear proc
 	; imul rcx, [rsi].Array.el_size
 	; mov rsi, [rsi].Array.data.pntr
 	; _loop:
-	; 	mov byte ptr [rsi], 0
+	; 	mov byte [rsi], 0
 	; 	inc rsi
 	; 	loop _loop
 	ret

@@ -283,14 +283,14 @@ game_tick proc
 	cmp [game_show_press_any_key_counter], 0
 	je pressAnyKeyEnd
 		dec [game_show_press_any_key_counter]
-		sete byte ptr [screen_show_press_any_key]
+		sete byte [screen_show_press_any_key]
 	pressAnyKeyEnd:
 
 	; lives counter
 	mov eax, [lives]
 	cmp [game_lives_prev], eax
 	je livesCheckEnd
-		setge byte ptr [game_lives_flicker_ind + 1]
+		setge byte [game_lives_flicker_ind + 1]
 		mov [game_lives_prev], eax
 		test eax, eax
 		jne livesCheckEnd
@@ -299,10 +299,10 @@ game_tick proc
 	livesCheckEnd:
 
 	; lives flicker
-	cmp byte ptr [game_lives_flicker_ind + 1], 0
+	cmp byte [game_lives_flicker_ind + 1], 0
 	je @f
 		xor eax, eax
-		mov al, byte ptr [game_lives_flicker_ind + 1]
+		mov al, byte [game_lives_flicker_ind + 1]
 		lea rsi, flicker_alphas
 		mov dl, [rsi + rax]
 		mov ebx, [lives]
@@ -311,7 +311,7 @@ game_tick proc
 		mov ax, GAME_LIVES_FLICKER_INC
 		add [game_lives_flicker_ind], ax
 		xor eax, eax
-		mov al, byte ptr [game_lives_flicker_ind + 1]
+		mov al, byte [game_lives_flicker_ind + 1]
 		cmp eax, flicker_alphas_len
 		jl @f
 		mov [game_lives_flicker_ind], 0

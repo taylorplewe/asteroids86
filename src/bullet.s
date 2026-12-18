@@ -55,7 +55,7 @@ bullet_create proc
 
 	mov ecx, BULLET_SPEED
 	call getVelocityFromRotAndSpeed
-	mov qword ptr [rsi].Bullet.velocity, rax
+	mov qword [rsi].Bullet.velocity, rax
 
 	_end:
 	pop rsi
@@ -125,8 +125,8 @@ bullet_draw proc
 
 	xor ebx, ebx ; clear upper bits
 	xor ecx, ecx ; clear upper bits
-	mov bx, word ptr [rdi].Bullet.pos.x + 2
-	mov cx, word ptr [rdi].Bullet.pos.y + 2
+	mov bx, word [rdi].Bullet.pos.x + 2
+	mov cx, word [rdi].Bullet.pos.y + 2
 
 	cmp [rdi].Bullet.is_evil, 0
 	je @f

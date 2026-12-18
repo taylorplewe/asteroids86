@@ -253,7 +253,7 @@ windows_init proc
     mov [h_instance], rax
 
     mov [window_class].WNDCLASS.style, CS_OWNDC or CS_HREDRAW or CS_VREDRAW
-    mov dword ptr [window_class].WNDCLASS.style + 4, 0
+    mov dword [window_class].WNDCLASS.style + 4, 0
     lea rax, windows_wnd_proc
     mov [window_class].WNDCLASS.lpfn_wnd_proc, rax
     lea rax, class_name
@@ -276,15 +276,15 @@ windows_init proc
     lea r8, window_name
     ; mov r9d, WS_OVERLAPPEDWINDOW
     xor r9, r9
-    mov qword ptr [rsp + MSVC_SHADOW_SIZE + 38h], 0
+    mov qword [rsp + MSVC_SHADOW_SIZE + 38h], 0
     mov rax, [h_instance]
-    mov qword ptr [rsp + MSVC_SHADOW_SIZE + 30h], rax
-    mov qword ptr [rsp + MSVC_SHADOW_SIZE + 28h], 0
-    mov qword ptr [rsp + MSVC_SHADOW_SIZE + 20h], 0
-    mov dword ptr [rsp + MSVC_SHADOW_SIZE + 18h], CW_USEDEFAULT
-    mov dword ptr [rsp + MSVC_SHADOW_SIZE + 10h], CW_USEDEFAULT
-    mov dword ptr [rsp + MSVC_SHADOW_SIZE + 08h], CW_USEDEFAULT
-    mov dword ptr [rsp + MSVC_SHADOW_SIZE],       CW_USEDEFAULT
+    mov qword [rsp + MSVC_SHADOW_SIZE + 30h], rax
+    mov qword [rsp + MSVC_SHADOW_SIZE + 28h], 0
+    mov qword [rsp + MSVC_SHADOW_SIZE + 20h], 0
+    mov dword [rsp + MSVC_SHADOW_SIZE + 18h], CW_USEDEFAULT
+    mov dword [rsp + MSVC_SHADOW_SIZE + 10h], CW_USEDEFAULT
+    mov dword [rsp + MSVC_SHADOW_SIZE + 08h], CW_USEDEFAULT
+    mov dword [rsp + MSVC_SHADOW_SIZE],       CW_USEDEFAULT
     call CreateWindowExA
     mov [hwnd], rax
     test rax, rax
@@ -315,11 +315,11 @@ windows_init proc
     mov r9d, [monitor_info].rc_monitor.top
     mov eax, [monitor_info].rc_monitor.right
     sub eax, [monitor_info].rc_monitor.left
-    mov qword ptr [rsp + MSVC_SHADOW_SIZE + 00h], rax
+    mov qword [rsp + MSVC_SHADOW_SIZE + 00h], rax
     mov eax, [monitor_info].rc_monitor.bottom
     sub eax, [monitor_info].rc_monitor.top
-    mov qword ptr [rsp + MSVC_SHADOW_SIZE + 08h], rax
-    mov qword ptr [rsp + MSVC_SHADOW_SIZE + 10h], SWP_FRAMECHANGED or SWP_NOOWNERZORDER
+    mov qword [rsp + MSVC_SHADOW_SIZE + 08h], rax
+    mov qword [rsp + MSVC_SHADOW_SIZE + 10h], SWP_FRAMECHANGED or SWP_NOOWNERZORDER
     call SetWindowPos
 
     fullscreen_end:
@@ -363,7 +363,7 @@ windows_update proc
         xor rdx, rdx
         xor r8, r8
         xor r9, r9
-        mov dword ptr [rsp + MSVC_SHADOW_SIZE], PM_REMOVE
+        mov dword [rsp + MSVC_SHADOW_SIZE], PM_REMOVE
         call PeekMessageA
         test rax, rax ; _Out_ LPMSG lpMsg
         je loop_end
@@ -553,17 +553,17 @@ windows_stretch_di_bits proc
     sub r9d, [window_rect].left
     mov r10d, [window_rect].bottom
     sub r10d, [window_rect].top
-    mov dword ptr [rsp + MSVC_SHADOW_SIZE + 00h], r10d
-    mov dword ptr [rsp + MSVC_SHADOW_SIZE + 08h], 0
-    mov dword ptr [rsp + MSVC_SHADOW_SIZE + 10h], 0
-    mov dword ptr [rsp + MSVC_SHADOW_SIZE + 18h], SCREEN_WIDTH
-    mov dword ptr [rsp + MSVC_SHADOW_SIZE + 20h], SCREEN_HEIGHT
+    mov dword [rsp + MSVC_SHADOW_SIZE + 00h], r10d
+    mov dword [rsp + MSVC_SHADOW_SIZE + 08h], 0
+    mov dword [rsp + MSVC_SHADOW_SIZE + 10h], 0
+    mov dword [rsp + MSVC_SHADOW_SIZE + 18h], SCREEN_WIDTH
+    mov dword [rsp + MSVC_SHADOW_SIZE + 20h], SCREEN_HEIGHT
     lea rax, pixels
-    mov qword ptr [rsp + MSVC_SHADOW_SIZE + 28h], rax
+    mov qword [rsp + MSVC_SHADOW_SIZE + 28h], rax
     lea rax, bitmap_info
-    mov qword ptr [rsp + MSVC_SHADOW_SIZE + 30h], rax
-    mov dword ptr [rsp + MSVC_SHADOW_SIZE + 38h], DIB_RGB_COLORS
-    mov dword ptr [rsp + MSVC_SHADOW_SIZE + 40h], SRCCOPY
+    mov qword [rsp + MSVC_SHADOW_SIZE + 30h], rax
+    mov dword [rsp + MSVC_SHADOW_SIZE + 38h], DIB_RGB_COLORS
+    mov dword [rsp + MSVC_SHADOW_SIZE + 40h], SRCCOPY
     call StretchDIBits
 
     mov rsp, rbp

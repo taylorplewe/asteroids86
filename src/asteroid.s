@@ -68,13 +68,13 @@ asteroid_setVelocity proc
 
 	mov ecx, 1
 	call getVelocityFromRotAndSpeed
-	mov qword ptr [rsi].Asteroid.velocity, rax
+	mov qword [rsi].Asteroid.velocity, rax
 
 	; smaller asteroids double their velocity a few times
 	mov ecx, [rsi].Asteroid.mass
 	lea rax, asteroid_speed_shifts
 	add rax, rcx
-	mov cl, byte ptr [rax]
+	mov cl, byte [rax]
 	shl [rsi].Asteroid.velocity.x, cl
 	shl [rsi].Asteroid.velocity.y, cl
 
@@ -98,7 +98,7 @@ asteroid_create proc
 
 	mov rsi, rax
 
-	mov qword ptr [rsi].Asteroid.pos, rbx
+	mov qword [rsi].Asteroid.pos, rbx
 	mov [rsi].Asteroid.mass, ecx
 	mov [rsi].Asteroid.shape_ptr, rdi
 	mov [rsi].Asteroid.dir, r10b
@@ -145,7 +145,7 @@ asteroid_addToScore proc
 	mov eax, [rdi].Asteroid.mass
 	shl eax, 2
 	lea rsi, asteroid_score_adds
-	mov eax, dword ptr [rsi + rax]
+	mov eax, dword [rsi + rax]
 	add [score], eax
 
 	pop rsi
@@ -165,8 +165,8 @@ asteroid_onHit proc
 	push r10
 
 	; create burst of dust
-	mov rbx, qword ptr [rdi].Asteroid.pos
-	mov rcx, qword ptr [rdi].Asteroid.velocity
+	mov rbx, qword [rdi].Asteroid.pos
+	mov rcx, qword [rdi].Asteroid.velocity
 	call shard_createBurst
 
 	cmp [rdi].Asteroid.mass, 1
@@ -192,7 +192,7 @@ asteroid_onHit proc
 	call asteroid_setVelocity
 
 	; ...and then add another one
-	mov rbx, qword ptr [rdi].Asteroid.pos
+	mov rbx, qword [rdi].Asteroid.pos
 	mov ecx, [rdi].Asteroid.mass
 	add r10b, 40
 	mov r9b, [rdi].Asteroid.rot_speed
@@ -243,13 +243,13 @@ asteroid_checkBullets proc
 		; check if bullet is inside this asteroid's circular hitbox, dictacted by it's 'mass'
 		; hit if (dx^2 + dy^2) <= r^2
 		xor eax, eax ; clear upper bits
-		mov ax, word ptr [rsi].Bullet.pos.x + 2
-		sub ax, word ptr [rdi].Asteroid.pos.x + 2
+		mov ax, word [rsi].Bullet.pos.x + 2
+		sub ax, word [rdi].Asteroid.pos.x + 2
 		cwde
 		imul eax, eax
 		mov r8d, eax
-		mov ax, word ptr [rsi].Bullet.pos.y + 2
-		sub ax, word ptr [rdi].Asteroid.pos.y + 2
+		mov ax, word [rsi].Bullet.pos.y + 2
+		sub ax, word [rdi].Asteroid.pos.y + 2
 		cwde
 		imul eax, eax
 		mov r9d, eax
@@ -312,13 +312,13 @@ asteroid_checkUfos proc
 		; check if bullet is inside this asteroid's circular hitbox, dictacted by it's 'mass'
 		; hit if (dx^2 + dy^2) <= r^2
 		xor eax, eax ; clear upper bits
-		mov ax, word ptr [rsi].Ufo.pos.x + 2
-		sub ax, word ptr [rdi].Asteroid.pos.x + 2
+		mov ax, word [rsi].Ufo.pos.x + 2
+		sub ax, word [rdi].Asteroid.pos.x + 2
 		cwde
 		imul eax, eax
 		mov r8d, eax
-		mov ax, word ptr [rsi].Ufo.pos.y + 2
-		sub ax, word ptr [rdi].Asteroid.pos.y + 2
+		mov ax, word [rsi].Ufo.pos.y + 2
+		sub ax, word [rdi].Asteroid.pos.y + 2
 		cwde
 		imul eax, eax
 		mov r9d, eax
@@ -368,13 +368,13 @@ asteroid_checkShip proc
 
 	; hit if (dx^2 + dy^2) <= r^2
 	xor eax, eax ; clear upper bits
-	mov ax, word ptr [ship].x + 2
-	sub ax, word ptr [rdi].Asteroid.pos.x + 2
+	mov ax, word [ship].x + 2
+	sub ax, word [rdi].Asteroid.pos.x + 2
 	cwde
 	imul eax, eax
 	mov r8d, eax
-	mov ax, word ptr [ship].y + 2
-	sub ax, word ptr [rdi].Asteroid.pos.y + 2
+	mov ax, word [ship].y + 2
+	sub ax, word [rdi].Asteroid.pos.y + 2
 	cwde
 	imul eax, eax
 	mov r9d, eax

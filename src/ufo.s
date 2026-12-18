@@ -83,7 +83,7 @@ ufo_create proc
 	je _end
 
 	mov rsi, rax
-	mov qword ptr [rsi].Ufo.pos, rbx
+	mov qword [rsi].Ufo.pos, rbx
 	mov [rsi].Ufo.frame_ind, 0
 	mov [rsi].Ufo.frame_ctr, UFO_FRAME_CTR_AMT
 	mov [rsi].Ufo.shoot_timer, UFO_SHOOT_TIMER_AMT
@@ -103,7 +103,7 @@ ufo_create proc
 	mov r10b, [rsi].Ufo.rot
 	mov ecx, UFO_SPEED
 	call getVelocityFromRotAndSpeed
-	mov qword ptr [rsi].Ufo.velocity, rax
+	mov qword [rsi].Ufo.velocity, rax
 
 	_end:
 	ret
@@ -161,7 +161,7 @@ ufo_update proc
 		mov [rdi].Ufo.rot, r10b
 		mov ecx, UFO_SPEED
 		call getVelocityFromRotAndSpeed
-		mov qword ptr [rdi].Ufo.velocity, rax
+		mov qword [rdi].Ufo.velocity, rax
 	turnEnd:
 
 	; move
@@ -172,13 +172,13 @@ ufo_update proc
 
 	; out of bounds?
 	xor eax, eax
-	mov ax, word ptr [rdi].Ufo.pos.x + 2
+	mov ax, word [rdi].Ufo.pos.x + 2
 	cwde
 	cmp eax, SCREEN_WIDTH + UFO_BBOX_WIDTH / 2
 	jge deleteUfo
 	cmp eax, -UFO_BBOX_WIDTH / 2
 	jl deleteUfo
-	mov ax, word ptr [rdi].Ufo.pos.y + 2
+	mov ax, word [rdi].Ufo.pos.y + 2
 	cwde
 	cmp eax, SCREEN_HEIGHT + UFO_BBOX_HEIGHT / 2
 	jge deleteUfo
@@ -253,23 +253,23 @@ ufo_checkBullets proc
 		; check if bullet is inside UFO's rectangular hitbox
 		; < x
 		xor eax, eax
-		mov ax, word ptr [rdi].Ufo.pos.x + 2
+		mov ax, word [rdi].Ufo.pos.x + 2
 		sub eax, UFO_BBOX_WIDTH / 2
-		cmp ax, word ptr [rsi].Bullet.pos.x + 2
+		cmp ax, word [rsi].Bullet.pos.x + 2
 		jg next
 		; > x
 		add eax, UFO_BBOX_WIDTH
-		cmp ax, word ptr [rsi].Bullet.pos.x + 2
+		cmp ax, word [rsi].Bullet.pos.x + 2
 		jl next
 		; < y
 		xor eax, eax
-		mov ax, word ptr [rdi].Ufo.pos.y + 2
+		mov ax, word [rdi].Ufo.pos.y + 2
 		sub eax, UFO_BBOX_HEIGHT / 2
-		cmp ax, word ptr [rsi].Bullet.pos.y + 2
+		cmp ax, word [rsi].Bullet.pos.y + 2
 		jg next
 		; > y
 		add eax, UFO_BBOX_HEIGHT
-		cmp ax, word ptr [rsi].Bullet.pos.y + 2
+		cmp ax, word [rsi].Bullet.pos.y + 2
 		jl next
 
 		; hit!
@@ -307,23 +307,23 @@ ufo_checkShip proc
 	; check if bullet is inside UFO's rectangular hitbox
 	; < x
 	xor eax, eax
-	mov ax, word ptr [rdi].Ufo.pos.x + 2
+	mov ax, word [rdi].Ufo.pos.x + 2
 	sub eax, UFO_BBOX_WIDTH / 2
-	cmp ax, word ptr [ship].x + 2
+	cmp ax, word [ship].x + 2
 	jg noHit
 	; > x
 	add eax, UFO_BBOX_WIDTH
-	cmp ax, word ptr [ship].x + 2
+	cmp ax, word [ship].x + 2
 	jl noHit
 	; < y
 	xor eax, eax
-	mov ax, word ptr [rdi].Ufo.pos.y + 2
+	mov ax, word [rdi].Ufo.pos.y + 2
 	sub eax, UFO_BBOX_HEIGHT / 2
-	cmp ax, word ptr [ship].y + 2
+	cmp ax, word [ship].y + 2
 	jg noHit
 	; > y
 	add eax, UFO_BBOX_HEIGHT
-	cmp ax, word ptr [ship].y + 2
+	cmp ax, word [ship].y + 2
 	jl noHit
 
 	; hit!
@@ -371,9 +371,9 @@ ufo_destroy proc
 
 	mov r8b, -UFO_DESTROY_ROT
 	mov rcx, ((UFO_DESTROY_Y_DIFF) shl 48) or ((UFO_DESTROY_X_DIFF) shl 16)
-	mov rbx, qword ptr [rdi].Ufo.pos
+	mov rbx, qword [rdi].Ufo.pos
 	sub rbx, rcx
-	mov rcx, qword ptr [rdi].Ufo.velocity
+	mov rcx, qword [rdi].Ufo.velocity
 	mov edx, 20
 	call shipShard_create
 
@@ -382,21 +382,21 @@ ufo_destroy proc
 	sub rbx, rcx
 	mov rcx, (UFO_DESTROY_X_DIFF) shl 16
 	add rbx, rcx
-	mov rcx, qword ptr [rdi].Ufo.velocity
+	mov rcx, qword [rdi].Ufo.velocity
 	mov edx, 20
 	call shipShard_create
 
 	add r8b, UFO_DESTROY_ROT
 	mov rcx, ((UFO_DESTROY_Y_DIFF) shl 48) or ((UFO_DESTROY_X_DIFF) shl 16)
 	add rbx, rcx
-	mov rcx, qword ptr [rdi].Ufo.velocity
+	mov rcx, qword [rdi].Ufo.velocity
 	mov edx, 20
 	call shipShard_create
 
 	mov r8b, 128 - UFO_DESTROY_ROT
 	mov rcx, (UFO_DESTROY_Y_DIFF * 2) shl 48
 	add rbx, rcx
-	mov rcx, qword ptr [rdi].Ufo.velocity
+	mov rcx, qword [rdi].Ufo.velocity
 	mov edx, 20
 	call shipShard_create
 
@@ -405,19 +405,19 @@ ufo_destroy proc
 	add rbx, rcx
 	mov rcx, (UFO_DESTROY_X_DIFF) shl 16
 	sub rbx, rcx
-	mov rcx, qword ptr [rdi].Ufo.velocity
+	mov rcx, qword [rdi].Ufo.velocity
 	mov edx, 20
 	call shipShard_create
 
 	add r8b, UFO_DESTROY_ROT
 	mov rcx, ((UFO_DESTROY_Y_DIFF) shl 48) or ((UFO_DESTROY_X_DIFF) shl 16)
 	sub rbx, rcx
-	mov rcx, qword ptr [rdi].Ufo.velocity
+	mov rcx, qword [rdi].Ufo.velocity
 	mov edx, 20
 	call shipShard_create
 
-	mov rbx, qword ptr [rdi].Ufo.pos
-	mov rcx, qword ptr [rdi].Ufo.velocity
+	mov rbx, qword [rdi].Ufo.pos
+	mov rcx, qword [rdi].Ufo.velocity
 	call shard_createBurst
 
 	lea rsi, ufos_arr

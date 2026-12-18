@@ -119,11 +119,11 @@ screen_setPixelOnscreenVerifiedSimd proc
 	mov rbp, rsp
 	sub rsp, 64
 
-	vpmulld ymm3, ymm3, ymmword ptr [screen_width_d_256] ; foreach y: y *= SCREEN_WIDTH
-	vpaddd ymm3, ymm3, ymm2                              ; foreach x,y: ind = y + x
-	vpslld ymm3, ymm3, 2                                 ; foreach ind: ind *= sizeof Pixel (which is 4) (<< 2)
-	vmovdqu ymmword ptr [rsp], ymm3
-	vmovdqu ymmword ptr [rsp + 32], ymm4 ; store all the colors
+	vpmulld ymm3, ymm3, ymmword [screen_width_d_256] ; foreach y: y *= SCREEN_WIDTH
+	vpaddd ymm3, ymm3, ymm2                          ; foreach x,y: ind = y + x
+	vpslld ymm3, ymm3, 2                             ; foreach ind: ind *= sizeof Pixel (which is 4) (<< 2)
+	vmovdqu ymmword [rsp], ymm3
+	vmovdqu ymmword [rsp + 32], ymm4                 ; store all the colors
 
 	i = 0
 	repeat 8
@@ -219,7 +219,7 @@ screen_draw1bppSprite proc
 
 	; set x
 	xor eax, eax
-	mov ax, word ptr [rdx].Point.x + 2
+	mov ax, word [rdx].Point.x + 2
 	cwde
 	mov ebx, [r9].Rect.dim.w
 	sar ebx, 1
@@ -227,7 +227,7 @@ screen_draw1bppSprite proc
 	mov ebx, eax
 	; set y
 	xor eax, eax
-	mov ax, word ptr [rdx].Point.y + 2
+	mov ax, word [rdx].Point.y + 2
 	cwde
 	mov ecx, [r9].Rect.dim.h
 	sar ecx, 1
@@ -241,8 +241,8 @@ screen_draw1bppSprite proc
 
 	rowLoop:
 		colLoop:
-			; cmp byte ptr [rsi], 0
-			bt word ptr [rsi], r12w
+			; cmp byte [rsi], 0
+			bt word [rsi], r12w
 			jnc colNext
 			call r14
 
@@ -298,43 +298,43 @@ screen_drawCircle proc
 	lea rdi, pixels
 	; mov rdi, [pixels]
 
-	mov dword ptr [rsp + 8], ebx
-	mov dword ptr [rsp + 12], ecx
+	mov dword [rsp + 8], ebx
+	mov dword [rsp + 12], ecx
 	sub ebx, edx
 	sub ecx, edx
 
-	mov dword ptr [rsp + 20], edx
-	shl dword ptr [rsp + 20], 1
+	mov dword [rsp + 20], edx
+	shl dword [rsp + 20], 1
 	imul edx, edx
-	mov dword ptr [rsp + 16], edx
-	mov edx, dword ptr [rsp + 20]
+	mov dword [rsp + 16], edx
+	mov edx, dword [rsp + 20]
 
-	mov dword ptr [rsp + 4], edx
+	mov dword [rsp + 4], edx
 	rowLoop:
-		mov dword ptr [rsp], edx
+		mov dword [rsp], edx
 		colLoop:
 			; inside circle if (dx^2 + dy^2) < r^2
 			mov eax, ebx
-			sub eax, dword ptr [rsp + 8]
+			sub eax, dword [rsp + 8]
 			imul eax, eax
 			mov edx, ecx
-			sub edx, dword ptr [rsp + 12]
+			sub edx, dword [rsp + 12]
 			imul edx, edx
 			add eax, edx
-			cmp eax, dword ptr [rsp + 16]
+			cmp eax, dword [rsp + 16]
 			jge colLoopNext
 
 			screen_setPixelWrapped
 
 			colLoopNext:
 			inc ebx
-			dec dword ptr [rsp]
+			dec dword [rsp]
 			jne colLoop
 		rowLoopNext:
-		mov edx, dword ptr [rsp + 20]
+		mov edx, dword [rsp + 20]
 		sub ebx, edx
 		inc ecx
-		dec dword ptr [rsp + 4]
+		dec dword [rsp + 4]
 		jne rowLoop
 
 	mov rsp, rbp
@@ -604,7 +604,7 @@ screen_drawPressAnyKey proc
 	charLoop:
 		xor eax, eax
 		mov al, cl
-		xlatb ; Table Look-up Translation; al = byte ptr [rbx + al]
+		xlatb ; Table Look-up Translation; al = byte [rbx + al]
 		cmp al, ' '
 		je drawCharEnd
 		sub al, 'A'
@@ -635,9 +635,9 @@ screen_clearPixelBuffer proc
 	mov ecx, (SCREEN_WIDTH*SCREEN_HEIGHT*4) / 32
 	lea rdi, pixels
 	; mov rdi, [pixels]
-	vmovdqu ymm0, ymmword ptr [zero64]
+	vmovdqu ymm0, ymmword [zero64]
 	_loop:
-		vmovdqu ymmword ptr [rdi], ymm0
+		vmovdqu ymmword [rdi], ymm0
 		add rdi, 32
 		loop _loop
 

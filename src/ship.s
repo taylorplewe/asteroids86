@@ -132,7 +132,7 @@ ship_update proc
 		cmp [ship_teleport_is_growing], 0
 		je @f
 			dec [ship_teleport_shrink_vals_ind]
-			setne byte ptr [ship_teleport_is_growing]
+			setne byte [ship_teleport_is_growing]
 			jmp teleportAnimEnd
 		@@:
 			inc eax
@@ -238,10 +238,10 @@ ship_update proc
 	and rax, 1b
 	jne @f
 	mov rax, 0000ffff0000ffffh
-	mov r8, qword ptr [ship_points + 3 * sizeof Point]
+	mov r8, qword [ship_points + 3 * sizeof Point]
 	and r8, rax
 	shl r8, 16
-	mov r10, qword ptr [ship_points + 4 * sizeof Point]
+	mov r10, qword [ship_points + 4 * sizeof Point]
 	and r10, rax
 	shl r10, 16
 	xor ebx, ebx
@@ -310,32 +310,32 @@ ship_destroy proc
 	push rdx
 	push r8
 
-	mov rbx, qword ptr [ship]
-	mov rcx, qword ptr [ship].velocity
+	mov rbx, qword [ship]
+	mov rcx, qword [ship].velocity
 	mov edx, 36
 	mov r8b, [ship].rot
 	call shipShard_create
 
-	mov rbx, qword ptr [ship]
-	mov rcx, qword ptr [ship].velocity
+	mov rbx, qword [ship]
+	mov rcx, qword [ship].velocity
 	mov edx, 16
 	add r8b, 256/5
 	call shipShard_create
 
-	mov rbx, qword ptr [ship]
-	mov rcx, qword ptr [ship].velocity
+	mov rbx, qword [ship]
+	mov rcx, qword [ship].velocity
 	mov edx, 25
 	add r8b, 256/5
 	call shipShard_create
 
-	mov rbx, qword ptr [ship]
-	mov rcx, qword ptr [ship].velocity
+	mov rbx, qword [ship]
+	mov rcx, qword [ship].velocity
 	mov edx, 12
 	add r8b, 256/5
 	call shipShard_create
 
-	mov rbx, qword ptr [ship]
-	mov rcx, qword ptr [ship].velocity
+	mov rbx, qword [ship]
+	mov rcx, qword [ship].velocity
 	mov edx, 20
 	add r8b, 256/5
 	call shipShard_create
@@ -381,13 +381,13 @@ ship_checkBullets proc
 		; check if bullet is inside this ship's circular hitbox, dictacted by it's 'mass'
 		; hit if (dx^2 + dy^2) <= r^2
 		xor eax, eax ; clear upper bits
-		mov ax, word ptr [rsi].Bullet.pos.x + 2
-		sub ax, word ptr [ship].x + 2
+		mov ax, word [rsi].Bullet.pos.x + 2
+		sub ax, word [ship].x + 2
 		cwde
 		imul eax, eax
 		mov r8d, eax
-		mov ax, word ptr [rsi].Bullet.pos.y + 2
-		sub ax, word ptr [ship].y + 2
+		mov ax, word [rsi].Bullet.pos.y + 2
+		sub ax, word [ship].y + 2
 		cwde
 		imul eax, eax
 		mov r9d, eax
@@ -434,7 +434,7 @@ ship_teleport proc
 	mov ecx, SHIP_MAX_NUM_TELEPORT_TRIES
 	checkLoop:
 		call getRandomOnscreenFixedPointPos
-		mov qword ptr [ship], rax
+		mov qword [ship], rax
 
 		; check for asteroids
 		mov ebx, 4 ; bigger asteroid radius for checking

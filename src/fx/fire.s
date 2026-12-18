@@ -45,8 +45,8 @@ fire_create proc
 
 	mov [rsi].Fire.rot, bl
 	mov [rsi].Fire.num_frames_alive, 0
-	mov qword ptr [rsi].Fire.p1, r8
-	mov qword ptr [rsi].Fire.p2, r10
+	mov qword [rsi].Fire.p1, r8
+	mov qword [rsi].Fire.p2, r10
 
 	mov r9, r8
 	shr r9, 32
@@ -242,16 +242,16 @@ fire_draw proc
 	@@:
 
 	xor eax, eax ; clear upper bits
-	mov ax, word ptr [rdi].Fire.p1.x + 2
+	mov ax, word [rdi].Fire.p1.x + 2
 	cwde
 	mov [screen_point1].x, eax
-	mov ax, word ptr [rdi].Fire.p1.y + 2
+	mov ax, word [rdi].Fire.p1.y + 2
 	cwde
 	mov [screen_point1].y, eax
-	mov ax, word ptr [rdi].Fire.p2.x + 2
+	mov ax, word [rdi].Fire.p2.x + 2
 	cwde
 	mov [screen_point2].x, eax
-	mov ax, word ptr [rdi].Fire.p2.y + 2
+	mov ax, word [rdi].Fire.p2.y + 2
 	cwde
 	mov [screen_point2].y, eax
 

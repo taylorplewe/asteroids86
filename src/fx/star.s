@@ -42,7 +42,7 @@ star_generateAll proc
 		and ax, 7fffh
 		cwd
 		div r8w
-		mov word ptr [r13], dx
+		mov word [r13], dx
 
 		; y
 		mov r8w, SCREEN_HEIGHT
@@ -50,11 +50,11 @@ star_generateAll proc
 		and ax, 7fffh
 		cwd
 		div r8w
-		mov word ptr [r14], dx
+		mov word [r14], dx
 
 		; luminence
 		rand ax
-		mov byte ptr [r15], al
+		mov byte [r15], al
 
 		add r13, 2
 		add r14, 2
@@ -92,11 +92,11 @@ star_drawAll proc
 
 	moveRightLoop:
 		; UPDATE (16 at a time)
-		vmovdqu ymm0, ymmword ptr [r13]               ; load 16 X word values
+		vmovdqu ymm0, ymmword [r13]               ; load 16 X word values
 		vpaddw ymm0, ymm0, [one_w_256]                ; inc X
 		vpcmpgtw ymm2, ymm0, [screen_width_mi1_w_256] ; cmp > screen boundaries
 		vpandn ymm0, ymm2, ymm0                       ; zero the ones that were out of bounds
-		vmovdqu ymmword ptr [r13], ymm0               ; store new X word values back into memory
+		vmovdqu ymmword [r13], ymm0               ; store new X word values back into memory
 
 		; DRAW (8 at a time) (2 iterations)
 		call star_draw16
@@ -107,16 +107,16 @@ star_drawAll proc
 
 	moveRightAndDownLoop:
 		; UPDATE (16 at a time)
-		vmovdqu ymm0, ymmword ptr [r13]                ; load 16 X and Y word values
-		vmovdqu ymm1, ymmword ptr [r14]
+		vmovdqu ymm0, ymmword [r13]                    ; load 16 X and Y word values
+		vmovdqu ymm1, ymmword [r14]
 		vpaddw ymm0, ymm0, [one_w_256]                 ; inc both X and Y
 		vpaddw ymm1, ymm1, [one_w_256]
 		vpcmpgtw ymm2, ymm0, [screen_width_mi1_w_256]  ; cmp > screen boundaries
 		vpcmpgtw ymm3, ymm1, [screen_height_mi1_w_256]
 		vpandn ymm0, ymm2, ymm0                        ; zero the ones that were out of bounds
 		vpandn ymm1, ymm3, ymm1
-		vmovdqu ymmword ptr [r13], ymm0                ; store new X and Y word values back into memory
-		vmovdqu ymmword ptr [r14], ymm1
+		vmovdqu ymmword [r13], ymm0                    ; store new X and Y word values back into memory
+		vmovdqu ymmword [r14], ymm1
 
 		; DRAW (8 at a time) (2 iterations)
 		call star_draw16
@@ -134,12 +134,12 @@ star_draw16 proc
 	; 8 LOWER words, followed by 8 UPPER words
 	repeat 2
 		; convert words to dwords
-		vmovdqu xmm0, xmmword ptr [r13]
-		vmovdqu xmm1, xmmword ptr [r14]
+		vmovdqu xmm0, xmmword [r13]
+		vmovdqu xmm1, xmmword [r14]
 		vpmovzxwd ymm2, xmm0
 		vpmovzxwd ymm3, xmm1
 		; get color alphas for 8 stars
-		vmovq xmm4, qword ptr [r15]
+		vmovq xmm4, qword [r15]
 		vpmovzxbd ymm4, xmm4
 		vmovdqu ymm5, ymm4
 		vpslld ymm5, ymm5, 8

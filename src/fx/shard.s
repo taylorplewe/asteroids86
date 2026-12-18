@@ -64,8 +64,8 @@ shard_create proc
 	je _end
 
 	mov rsi, rax
-	mov qword ptr [rsi].Shard.pos, rbx
-	mov qword ptr [rsi].Shard.velocity, rcx
+	mov qword [rsi].Shard.pos, rbx
+	mov qword [rsi].Shard.velocity, rcx
 
 	xor eax, eax
 	rand ax ; random number from 0 - 0xffff (practicaly 1.0 in 16.16 fixed point)
@@ -184,8 +184,8 @@ shard_draw proc
 
 	xor ebx, ebx
 	xor ecx, ecx
-	mov bx, word ptr [rdi].Shard.pos.x + 2
-	mov cx, word ptr [rdi].Shard.pos.y + 2
+	mov bx, word [rdi].Shard.pos.x + 2
+	mov cx, word [rdi].Shard.pos.y + 2
 
 	mov edx, [rdi].Shard.radius ; circle radius
 

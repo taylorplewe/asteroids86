@@ -51,7 +51,7 @@ sin proc
 	shl eax, 2 ; 4-byte values
 
 	lea rdx, sintab
-	mov eax, dword ptr [rdx + rax]
+	mov eax, dword [rdx + rax]
 
 	pop rdx
 	ret

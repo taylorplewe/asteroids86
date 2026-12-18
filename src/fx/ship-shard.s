@@ -47,8 +47,8 @@ shipShard_create proc
 	je _end
 
 	mov rsi, rax
-	mov qword ptr [rsi].ShipShard.pos, rbx
-	mov qword ptr [rsi].ShipShard.velocity, rcx
+	mov qword [rsi].ShipShard.pos, rbx
+	mov qword [rsi].ShipShard.velocity, rcx
 	sar [rsi].ShipShard.velocity.x, 2
 	sar [rsi].ShipShard.velocity.y, 2
 	mov [rsi].ShipShard.len, edx
@@ -155,7 +155,7 @@ shipShard_draw proc
 
 	; x
 	xor eax, eax
-	mov al, byte ptr [rdi].ShipShard.rot + 1
+	mov al, byte [rdi].ShipShard.rot + 1
 	call sin
 	cdqe
 	mov ebx, [rdi].ShipShard.len
@@ -163,19 +163,19 @@ shipShard_draw proc
 	sar rax, 32
 	; p1
 	xor ebx, ebx
-	mov bx, word ptr [rdi].ShipShard.pos.x + 2
+	mov bx, word [rdi].ShipShard.pos.x + 2
 	add ebx, eax
 	mov [screen_point1].x, ebx
 	test ebx, ebx
 	; p2
 	xor ebx, ebx
-	mov bx, word ptr [rdi].ShipShard.pos.x + 2
+	mov bx, word [rdi].ShipShard.pos.x + 2
 	sub ebx, eax
 	mov [screen_point2].x, ebx
 	test ebx, ebx
 	; y
 	xor eax, eax
-	mov al, byte ptr [rdi].ShipShard.rot + 1
+	mov al, byte [rdi].ShipShard.rot + 1
 	call cos
 	cdqe
 	mov ebx, [rdi].ShipShard.len
@@ -183,12 +183,12 @@ shipShard_draw proc
 	sar rax, 32
 	; p1
 	xor ebx, ebx
-	mov bx, word ptr [rdi].ShipShard.pos.y + 2
+	mov bx, word [rdi].ShipShard.pos.y + 2
 	add ebx, eax
 	mov [screen_point1].y, ebx
 	; p2
 	xor ebx, ebx
-	mov bx, word ptr [rdi].ShipShard.pos.y + 2
+	mov bx, word [rdi].ShipShard.pos.y + 2
 	sub ebx, eax
 	mov [screen_point2].y, ebx
 
