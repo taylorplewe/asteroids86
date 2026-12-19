@@ -1,11 +1,3 @@
-if ~ defined fire
-fire:
-namespace fire
-
-include 'screen.s'
-include 'array.s'
-
-
 FIRE_VELOCITY       := 1
 FIRE_MAX_NUM_FRAMES := 30
 MAX_NUM_FIRES       := 64
@@ -26,6 +18,8 @@ fire_color Pixel <0, 0, 0ffh, 0ffh>
 
 
 section '.text' code executable readable
+fire:
+namespace fire
 
 ; in:
 	; r8  - point1 (as qword ptr)
@@ -266,4 +260,3 @@ draw:
 
 
 end namespace
-end if

@@ -1,22 +1,3 @@
-if ~ defined game
-game:
-namespace game
-
-include 'data\shake-offsets.inc'
-include 'data\flicker-alphas.inc'
-
-include 'global.s'
-include 'font.s'
-include 'fx\shard.s'
-include 'fx\ship-shard.s'
-include 'fx\fire.s'
-include 'fx\star.s'
-include 'bullet.s'
-include 'ship.s'
-include 'asteroid.s'
-include 'ufo.s'
-
-
 struct WaveData
 	.num_large_asteroids  dd ?
 	.num_medium_asteroids dd ?
@@ -67,6 +48,8 @@ game_gameover_flicker_inds      dd @SizeStr(GAMEOVER) dup (?)
 
 
 section '.text' code executable readable
+game:
+namespace game
 
 init:
 	call ship.respawn
@@ -653,4 +636,3 @@ drawGameOver:
 
 
 end namespace
-end if

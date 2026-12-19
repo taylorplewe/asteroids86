@@ -1,16 +1,3 @@
-if ~ defined ship
-ship:
-namespace ship
-
-include 'globaldefs.inc'
-
-include 'data\shrink-vals.inc'
-include 'fx\fire.s'
-include 'fx\ship-shard.s'
-include 'bullet.s'
-include 'screen.s'
-
-
 struct Ship
 	.x                dd     ?   ; 16.16 fixed point
 	.y                dd     ?   ; 16.16 fixed point
@@ -20,6 +7,7 @@ struct Ship
 	.velocity         Vector <?> ; 16.16 fixed point
 ends
 
+; TODO: put these under the ship scope and remove `SHIP_` from each one
 SHIP_RESPAWN_COUNTER   := 60 * 4
 SHIP_VELOCITY_ACCEL    := 00005000h ; 16.16 fixed point
 SHIP_VELOCITY_MAX      := 00080000h ; 16.16 fixed point
@@ -49,6 +37,8 @@ ship_teleport_is_growing      dd ?
 
 
 section '.text' code executable readable
+ship:
+namespace ship
 
 respawn:
 	mov [ship].x, SCREEN_WIDTH/2 shl 16
@@ -478,4 +468,3 @@ draw:
 
 
 end namespace
-end if

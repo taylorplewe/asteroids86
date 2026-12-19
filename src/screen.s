@@ -1,12 +1,3 @@
-if ~ defined screen
-screen:
-namespace screen
-
-include 'globaldefs.inc'
-
-include 'font.s'
-
-
 section '.data' data readable writeable
 
 cosmic_color       Pixel <6eh, 94h, 37h, 0ffh> ; 37946e
@@ -34,6 +25,8 @@ screen_show_press_any_key dd    ?
 
 
 section '.text' code executable readable
+screen:
+namespace screen
 
 ; in:
 	; rax - pointer to pixel array
@@ -640,4 +633,3 @@ clearPixelBuffer:
 
 
 end namespace
-end if

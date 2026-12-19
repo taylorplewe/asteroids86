@@ -1,18 +1,3 @@
-if ~ defined asteroid
-asteroid:
-namespace asteroid
-
-include 'globaldefs.inc'
-
-include 'common.s'
-include 'array.s'
-include 'fx\shard.s'
-include 'screen.s'
-include 'bullet.s'
-include 'ufo.s'
-include 'ship.s'
-
-
 struct Asteroid
 	.pos       Point  ? ; 16.16 fixed point
 	.velocity  Vector ? ; 16.16 fixed point
@@ -60,6 +45,8 @@ asteroid_current_points Point    2                 dup (<?>) ; for drawing
 
 
 section '.text' code executable readable
+asteroid:
+namespace asteroid
 
 ; in:
 	; rsi  - pointer to asteroid
@@ -520,4 +507,3 @@ draw:
 
 
 end namespace
-end if

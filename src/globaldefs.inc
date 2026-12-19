@@ -1,11 +1,3 @@
-if ~ defined globaldefs
-globaldefs:
-namespace globaldefs
-
-include 'enum.inc'
-include 'struct.inc'
-
-
 ; SCREEN_WIDTH  := 1920
 ; SCREEN_HEIGHT := 1080
 
@@ -117,7 +109,3 @@ rand macro reg:req
 	rdrand reg
 	jnc randCheck ; random value ready? (https://www.felixcloutier.com/x86/rdrand#description)
 endm
-
-
-end namespace
-end if

@@ -1,10 +1,3 @@
-if ~ defined flickerAlphas
-flickerAlphas:
-namespace flickerAlphas
-
-include 'globaldefs.inc'
-
-
 FLICKER_100 = 0ffh
 FLICKER_90  = (((0ffh - DIM_ALPHA) / 10) * 9) + DIM_ALPHA
 FLICKER_80  = (((0ffh - DIM_ALPHA) / 10) * 8) + DIM_ALPHA
@@ -119,7 +112,3 @@ flicker_alphas:
 	db FLICKER_20
 	db FLICKER_0
 flicker_alphas_len = $ - flicker_alphas
-
-
-end namespace
-end if

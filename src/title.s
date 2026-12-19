@@ -1,14 +1,4 @@
-if ~ defined title
-title:
-namespace title
-
-include 'globaldefs.inc'
-include 'data\title-points.inc'
-
-include 'global.s'
-include 'screen.s'
-
-
+; TODO: put these under the title scope and remove `TITLE_` from each one
 TITLE_APPEAR_DELAY_COUNTER_AMT     := 60 * 2
 TITLE_MAX_NUM_LINES_TO_DRAW        := 33
 TITLE_NUM_FRAMES                   := 3
@@ -34,6 +24,8 @@ title_show_press_any_key_counter dd ?
 
 
 section '.text' code executable readable
+title:
+namespace title
 
 init:
 	mov [title_appear_delay_counter], TITLE_APPEAR_DELAY_COUNTER_AMT
@@ -388,4 +380,3 @@ drawCredit:
 
 
 end namespace
-end if

@@ -1,13 +1,3 @@
-if ~ defined shard
-shard:
-namespace shard
-
-include 'globaldefs.inc'
-
-include 'array.s'
-include 'screen.s'
-
-
 struct Shard
 	.pos           Point  ? ; 16.16 fixed point
 	.velocity      Vector ? ; 16.16 fixed point
@@ -27,6 +17,8 @@ shards_arr Array { { shards, 0 }, MAX_NUM_SHARDS, sizeof Shard }
 
 
 section '.text' code executable readable
+shard:
+namespace shard
 
 ; in:
 	; rbx - pos
@@ -195,4 +187,3 @@ draw:
 
 
 end namespace
-end if

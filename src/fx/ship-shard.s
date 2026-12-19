@@ -1,13 +1,3 @@
-if ~ defined shipShard
-shipShard:
-namespace shipShard
-
-include 'globaldefs.inc'
-
-include 'common.s'
-include 'array.s'
-
-
 struct ShipShard
 	.pos           Point  <?> ; 16.16 fixed point
 	.velocity      Vector <?> ; 16.16 fixed point
@@ -33,6 +23,8 @@ ship_shards ShipShard MAX_NUM_SHIP_SHARDS dup (<>)
 
 
 section '.text' code executable readable
+shipShard:
+namespace shipShard
 
 ; in:
 	; rbx - pos
@@ -220,4 +212,3 @@ draw:
 
 
 end namespace
-end if

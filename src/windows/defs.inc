@@ -1,7 +1,3 @@
-if ~ defined windows_defs
-windows_defs:
-
-
 ; constants
 
 MSVC_SHADOW_SIZE := 20h
@@ -206,6 +202,3 @@ macro callms funcname*
     add rsp, MSVC_SHADOW_SIZE
     pop rbp
 end macro
-
-
-end if

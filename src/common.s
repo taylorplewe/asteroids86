@@ -1,12 +1,7 @@
-if ~ defined common
-common:
-namespace common
-
-include 'globaldefs.inc'
-include 'data\sintab.inc'
-
-
 section '.text' code executable readable
+; TODO: have a 'comm' scope?
+; common:
+; namespace common
 
 ; Unfortunately, once I realized I can just modify the SDL surface's pixels directly and didn't need to maintain my own pixel buffer, this routine was no longer needed. Keeping it here because I'm proud of my findings.
 ; EDIT: I've sinced removed SDL calls from this project and went back to maintaining my own pixel buffer, but StretchDIBits() handles copying from a pixel buffer to the window's pixels itself, so this is still not needed
@@ -14,7 +9,7 @@ section '.text' code executable readable
 	; rdi = destination ptr
 	; rsi = source ptr
 	; ecx = count of qwords
-memcpyAligned32 macro
+macro memcpyAligned32
 	rep movsq
 	; loop duration (in clock cycles) moving 8 bytes at a time with RAX:
 		; ~7,340,032 cycles
@@ -23,7 +18,7 @@ memcpyAligned32 macro
 	; loop duration (in clock cycles) moving 8 bytes at a time with the "rep movsq" instruction:
 		; ~1,966,080 cycles
 		; my theory as to why this is faster is that it doesn't have to fetch & decode your instructions every single loop iteration
-endm
+end macro
 
 cos:
 	add al, 40h
@@ -63,7 +58,7 @@ sin:
 	; ecx - x
 ; out:
 	; al - angle in 256-based radians
-atan2 proc
+atan2:
 	push rdx
 	push r8
 	push r9
@@ -209,7 +204,7 @@ atan2 proc
 	; r10  - pointer to origin point (16.16 fixed point)
 	; r11b - rotation in 256-based radians
 	; r12d - factor to multiply vector by (16.16 fixed point)
-applyBasePointToPoint proc
+applyBasePointToPoint:
 	push rbx
 	push rcx
 
@@ -253,7 +248,7 @@ applyBasePointToPoint proc
 
 ; in:
 	; rsi - pointer to 16.16 fixed-point point
-wrapPointAroundScreen proc
+wrapPointAroundScreen:
 	cmp [rsi].Point.x, 0
 	jg @f
 	add [rsi].Point.x, SCREEN_WIDTH shl 16
@@ -278,7 +273,7 @@ wrapPointAroundScreen proc
 	; ecx  - speed vector
 ; out:
 	; rax  - (velocity.y << 32) | (velocity.x) (16.16 fixed point each)
-getVelocityFromRotAndSpeed proc
+getVelocityFromRotAndSpeed:
 	push rdx
 
 	; x
@@ -306,7 +301,7 @@ getVelocityFromRotAndSpeed proc
 
 ; out:
 	; rax - Y in upper 32 bits, X in lower; both 16.16 fixed point
-getRandomOnscreenFixedPointPos proc
+getRandomOnscreenFixedPointPos:
 	push rbx
 	push rdx
 	push r8
@@ -339,4 +334,3 @@ getRandomOnscreenFixedPointPos proc
 
 
 end namespace
-end if

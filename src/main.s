@@ -1,18 +1,36 @@
 format PE64 GUI
 entry main
 
+include 'enum.inc'
+include 'struct.inc'
 include 'globaldefs.inc'
 include 'global.s'
 
+include 'windows\defs.inc'
+include 'windows\platform.s'
+
 include 'data\flicker-alphas.inc'
+include 'data\shake-offsets.inc'
+include 'data\sintab.inc'
+include 'data\shrink-vals.inc'
+include 'data\title-points.inc'
+
 include 'common.s'
-include 'screen.s'
 include 'font.s'
+include 'array.s'
+include 'screen.s'
+
+include 'fx\shard.s'
+include 'fx\ship-shard.s'
+include 'fx\fire.s'
+include 'fx\star.s'
+include 'bullet.s'
+include 'ship.s'
+include 'ufo.s'
+include 'asteroid.s'
 
 include 'game.s'
 include 'title.s'
-
-include 'windows\platform.s'
 
 
 section '.data' data readable writeable

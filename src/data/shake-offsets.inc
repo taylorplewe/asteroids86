@@ -1,8 +1,3 @@
-if ~ defined shakeOffsets
-shakeOffsets:
-namespace shakeOffsets
-
-
 section '.data' data readable writeable
 
 bounce_offsets:
@@ -41,7 +36,3 @@ shake_offsets_x:
 	db 8
 	db -10
 	db 6
-
-
-end namespace
-end if

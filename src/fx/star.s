@@ -1,10 +1,3 @@
-if ~ defined star
-star:
-namespace star
-
-include 'global.s'
-
-
 NUM_STARS := 1024
 ; struct of arrays
 ; NOTE: this was aligned to 16 in the masm version
@@ -30,6 +23,8 @@ stars Stars <>
 
 
 section '.text' code executable readable
+star:
+namespace star
 
 ; top-level
 generateAll:
@@ -157,4 +152,3 @@ draw16:
 
 
 end namespace
-end if

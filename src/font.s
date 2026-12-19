@@ -1,12 +1,4 @@
-if ~ defined font
-font:
-namespace font
-
-include 'windows\defs.inc'
-
-include 'global.s'
-
-
+; TODO: put these under the font scope and remove `FONT_` from each one
 FONT_SM_CHAR_WIDTH    := 16
 FONT_SM_CHAR_HEIGHT   := 25
 FONT_LG_CHAR_WIDTH    := 40
@@ -70,6 +62,8 @@ font_current_char_rect  Rect  <>
 
 
 section '.text' code executable readable
+font:
+namespace font
 
 initSprData:
 	font_loadSprData font_digits_resource_name, font_digits_spr_data
@@ -84,4 +78,3 @@ initSprData:
 
 
 end namespace
-end if

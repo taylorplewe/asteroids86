@@ -1,9 +1,4 @@
-if ~ defined global
-global:
-namespace global
-
-include 'globaldefs.inc'
-
+; TODO: have a `global` scope for all these data members?
 
 GAMEOVER_TIMER_AMT := 60 * 4
 
@@ -34,6 +29,3 @@ is_in_gameover      dd    ?
 input               Input <>
 keys_prev           Keys  ?
 is_running          dd    ?
-
-end namespace
-end if

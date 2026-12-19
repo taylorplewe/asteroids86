@@ -1,15 +1,3 @@
-if ~ defined bullet
-bullet:
-namespace bullet
-
-include 'globaldefs.inc'
-
-include 'common.s'
-include 'global.s'
-include 'array.s'
-include 'screen.s'
-
-
 struct Bullet
 	.pos           Point  ? ; 16.16 fixed point x and y
 	.velocity      Vector ? ; 16.16 fixed point x and y
@@ -33,6 +21,8 @@ bullets Bullet NUM_BULLETS dup (<>)
 
 
 section '.text' code executable readable
+bullet:
+namespace bullet
 
 ; in:
 	; r8d  - X 16.16 fixed point
@@ -145,4 +135,3 @@ draw:
 
 
 end namespace
-end if

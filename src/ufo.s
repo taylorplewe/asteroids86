@@ -1,16 +1,5 @@
-if ~ defined ufo
 ufo:
 namespace ufo
-
-include 'globaldefs.inc'
-include 'windows\defs.inc'
-
-include 'global.s'
-include 'common.s'
-include 'array.s'
-include 'screen.s'
-include 'bullet.s'
-include 'ship.s'
 
 
 struct Ufo
@@ -460,4 +449,3 @@ draw:
 
 
 end namespace
-end if

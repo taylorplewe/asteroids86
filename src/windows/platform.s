@@ -1,8 +1,5 @@
-if ~ defined windows
 windows:
 namespace windows
-
-include 'defs.inc'
 
 
 section '.data' data readable writeable
@@ -589,4 +586,3 @@ process_event_bus:
 
 
 end namespace
-end if

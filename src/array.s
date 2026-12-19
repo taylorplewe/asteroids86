@@ -1,8 +1,3 @@
-if ~ defined array
-array:
-namespace array
-
-
 struct Array
     .data    FatPtr <?>
     .cap     dd     ?
@@ -11,6 +6,8 @@ ends
 
 
 section '.text' code executable readable
+array:
+namespace array
 
 ; in:
 	; rsi - pointer to Array
@@ -127,6 +124,3 @@ clear:
 	; 	inc rsi
 	; 	loop _loop
 	ret
-
-
-end if
