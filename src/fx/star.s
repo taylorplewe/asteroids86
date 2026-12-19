@@ -1,7 +1,8 @@
-if ~ defined star_h
-star_h:
+if ~ defined star
+star:
+namespace star
 
-include global.s
+include 'global.s'
 
 
 NUM_STARS := 1024
@@ -13,7 +14,7 @@ Stars struct 16
 Stars ends
 
 
-.data
+section '.data' data readable writeable
 
 ; could also just use one word for each and broadcast them into a ymm register
 one_w_256                   dw (256 / 2) dup (1)
@@ -22,15 +23,15 @@ screen_height_mi1_w_256     dw (256 / 2) dup (SCREEN_HEIGHT - 1)
 opaque_pixel_no_alpha_d_256 dd (256 / 4) dup (00ffffffh)
 
 
-.data?
+section '.bss' data readable writeable
 
 stars Stars <>
 
 
-.code
+section '.text' code executable readable
 
 ; top-level
-star_generateAll proc
+generateAll:
 	lea r13, stars + Stars.x
 	lea r14, stars + Stars.y
 	lea r15, stars + Stars.luminence
@@ -61,9 +62,8 @@ star_generateAll proc
 		inc r15
 		loop _loop
 	ret
-star_generateAll endp
 
-star_drawAll proc
+drawAll:
 	lea r13, stars + Stars.x
 	lea r14, stars + Stars.y
 	lea r15, stars + Stars.luminence
@@ -85,7 +85,7 @@ star_drawAll proc
 	je moveRightLoop
 
 	noMoveLoop:
-		call star_draw16
+		call star.draw16
 		dec edx
 		jne noMoveLoop
 	ret
@@ -99,7 +99,7 @@ star_drawAll proc
 		vmovdqu ymmword [r13], ymm0               ; store new X word values back into memory
 
 		; DRAW (8 at a time) (2 iterations)
-		call star_draw16
+		call star.draw16
 
 		dec edx
 		jne moveRightLoop
@@ -119,18 +119,17 @@ star_drawAll proc
 		vmovdqu ymmword [r14], ymm1
 
 		; DRAW (8 at a time) (2 iterations)
-		call star_draw16
+		call star.draw16
 
 		dec edx
 		jne moveRightAndDownLoop
 	ret
-star_drawAll endp
 
 ; in:
 	; r13 - pointer to X word values
 	; r14 - pointer to Y word values
 	; r15 - pointer to alpha byte values
-star_draw16 proc
+draw16:
 	; 8 LOWER words, followed by 8 UPPER words
 	repeat 2
 		; convert words to dwords
@@ -147,14 +146,14 @@ star_draw16 proc
 		vpslld ymm5, ymm5, 8
 		vpor ymm4, ymm4, ymm5
 
-		call screen_setPixelOnscreenVerifiedSimd
+		call screen.setPixelOnscreenVerifiedSimd
 
 		add r13, 16
 		add r14, 16
 		add r15, 8
 	endm
 	ret
-star_draw16 endp
 
 
+end namespace
 end if

@@ -1,15 +1,16 @@
-if ~ defined ufo_h
-ufo_h:
+if ~ defined ufo
+ufo:
+namespace ufo
 
-include globaldefs.inc
-include windows\defs.inc
+include 'globaldefs.inc'
+include 'windows\defs.inc'
 
-include global.s
-include common.s
-include array.s
-include screen.s
-include bullet.s
-include ship.s
+include 'global.s'
+include 'common.s'
+include 'array.s'
+include 'screen.s'
+include 'bullet.s'
+include 'ship.s'
 
 
 Ufo struct
@@ -38,22 +39,22 @@ UFO_SPEED              := 2
 UFO_SCORE_ADD          := 200
 
 
-.data
+section '.data' data readable writeable
 
 ufos_arr              Array { { ufos, 0 }, MAX_NUM_UFOS, sizeof Ufo } ; the game sets this capacity anyways at the start of each wave
 ufo_spr_resource_name byte  "UFOBIN", 0
 ufo_rect              Rect { { 0, 0 }, { UFO_SPR_WIDTH, UFO_SPR_HEIGHT } }
 
 
-.data?
+section '.bss' data readable writeable
 
 ufos         Ufo MAX_NUM_UFOS dup (<>)
 ufo_spr_data dq  ?
 
 
-.code
+section '.text' code executable readable
 
-ufo_initSprData proc
+initSprData:
 	push rbp
 	mov rbp, rsp
 	sub rsp, 200h
@@ -72,13 +73,12 @@ ufo_initSprData proc
  	mov rsp, rbp
 	pop rbp
 	ret
-ufo_initSprData endp
 
 ; in:
 	; rbx - pos
-ufo_create proc
+create:
 	lea rsi, ufos_arr
-	call array_push
+	call array.push
 	test eax, eax
 	je _end
 
@@ -107,19 +107,17 @@ ufo_create proc
 
 	_end:
 	ret
-ufo_create endp
 
-ufo_updateAll proc
+updateAll:
 	lea rsi, ufos_arr
 	lea r8, ufo_update
 	jmp array_forEach
-ufo_updateAll endp
 
 ; in:
 	; rdi - pointer to UFO
 ; out:
 	; eax - 1 if UFO was destroyed, 0 else
-ufo_update proc
+update:
 	push rbx
 	push rcx
 	push r8
@@ -186,7 +184,7 @@ ufo_update proc
 	jge boundsCheckEnd
 	deleteUfo:
 	lea rsi, ufos_arr
-	call array_removeEl
+	call array.removeEl
 	boundsCheckEnd:
 
 	; shoot
@@ -214,16 +212,16 @@ ufo_update proc
 		mov r9d, [rdi].Ufo.pos.y
 		mov r11d, 1
 
-		call bullet_create
+		call bullet.create
 
 		mov [rdi].Ufo.shoot_timer, UFO_SHOOT_TIMER_AMT
 	shootEnd:
 
 	; check for bullets
-	call ufo_checkBullets ; returns 1 if hit, 0 else
+	call ufo.checkBullets ; returns 1 if hit, 0 else
 	test eax, eax
 	jne _end
-	call ufo_checkAndDestroyShip ; returns 1 if hit, 0 else
+	call ufo.checkAndDestroyShip ; returns 1 if hit, 0 else
 
 	_end:
 	pop r10
@@ -232,11 +230,10 @@ ufo_update proc
 	pop rcx
 	pop rbx
 	ret
-ufo_update endp
 
 ; in:
 	; rdi - pointer to UFO
-ufo_checkBullets proc
+checkBullets:
 	push rcx
 	push rsi
 
@@ -279,9 +276,9 @@ ufo_checkBullets proc
 		push rsi
 		lea rsi, bullets_arr
 		mov eax, ecx
-		call array_removeAt
+		call array.removeAt
 		pop rsi
-		call ufo_destroy
+		call ufo.destroy
 		mov eax, 1
 		jmp _end
 
@@ -297,13 +294,12 @@ ufo_checkBullets proc
 	pop rsi
 	pop rcx
 	ret
-ufo_checkBullets endp
 
 ; in:
 	; rdi - pointer to ufo
 ; out:
 	; eax - 0 if free, -1 else
-ufo_checkShip proc
+checkShip:
 	; check if bullet is inside UFO's rectangular hitbox
 	; < x
 	xor eax, eax
@@ -333,9 +329,8 @@ ufo_checkShip proc
 	noHit:
 	xor eax, eax
 	ret
-ufo_checkShip endp
 
-ufo_checkAndDestroyShip proc
+checkAndDestroyShip:
 	cmp [ship_num_flashes_left], 0
 	jne noHit
 	cmp [is_in_gameover], 0
@@ -343,23 +338,22 @@ ufo_checkAndDestroyShip proc
 	cmp [ship].respawn_counter, 0
 	jne noHit
 
-	call ufo_checkShip
+	call ufo.checkShip
 	test eax, eax
 	je noHit
 
-	call ship_destroy
-	call ufo_destroy
+	call ship.destroy
+	call ufo.destroy
 	mov eax, 1
 	ret
 
 	noHit:
 	xor eax, eax
 	ret
-ufo_checkAndDestroyShip endp
 
 ; in:
 	; rdi - pointer to ufo
-ufo_destroy proc
+destroy:
 	push rbx
 	push rcx
 	push rdx
@@ -375,7 +369,7 @@ ufo_destroy proc
 	sub rbx, rcx
 	mov rcx, qword [rdi].Ufo.velocity
 	mov edx, 20
-	call shipShard_create
+	call shipShard.create
 
 	add r8b, UFO_DESTROY_ROT
 	mov rcx, (UFO_DESTROY_Y_DIFF) shl 48
@@ -384,21 +378,21 @@ ufo_destroy proc
 	add rbx, rcx
 	mov rcx, qword [rdi].Ufo.velocity
 	mov edx, 20
-	call shipShard_create
+	call shipShard.create
 
 	add r8b, UFO_DESTROY_ROT
 	mov rcx, ((UFO_DESTROY_Y_DIFF) shl 48) or ((UFO_DESTROY_X_DIFF) shl 16)
 	add rbx, rcx
 	mov rcx, qword [rdi].Ufo.velocity
 	mov edx, 20
-	call shipShard_create
+	call shipShard.create
 
 	mov r8b, 128 - UFO_DESTROY_ROT
 	mov rcx, (UFO_DESTROY_Y_DIFF * 2) shl 48
 	add rbx, rcx
 	mov rcx, qword [rdi].Ufo.velocity
 	mov edx, 20
-	call shipShard_create
+	call shipShard.create
 
 	add r8b, UFO_DESTROY_ROT
 	mov rcx, (UFO_DESTROY_Y_DIFF) shl 48
@@ -407,40 +401,38 @@ ufo_destroy proc
 	sub rbx, rcx
 	mov rcx, qword [rdi].Ufo.velocity
 	mov edx, 20
-	call shipShard_create
+	call shipShard.create
 
 	add r8b, UFO_DESTROY_ROT
 	mov rcx, ((UFO_DESTROY_Y_DIFF) shl 48) or ((UFO_DESTROY_X_DIFF) shl 16)
 	sub rbx, rcx
 	mov rcx, qword [rdi].Ufo.velocity
 	mov edx, 20
-	call shipShard_create
+	call shipShard.create
 
 	mov rbx, qword [rdi].Ufo.pos
 	mov rcx, qword [rdi].Ufo.velocity
-	call shard_createBurst
+	call shard.createBurst
 
 	lea rsi, ufos_arr
-	call array_removeEl
+	call array.removeEl
 
 	pop r8
 	pop rdx
 	pop rcx
 	pop rbx
 	ret
-ufo_destroy endp
 
-ufo_drawAll proc
+drawAll:
 	lea rsi, ufos_arr
 	lea r8, ufo_draw
 	jmp array_forEach
-ufo_drawAll endp
 
 ; in:
 	; rdi - pointer to UFO
 ; out:
 	; eax - 0 (UFO was not destroyed)
-ufo_draw proc
+draw:
 	push rdx
 	push rsi
 	push r8
@@ -457,7 +449,7 @@ ufo_draw proc
 	imul eax, [ufo_rect].dim.w
 	mov [ufo_rect].pos.x, eax
 
-	call screen_draw1bppSprite
+	call screen.draw1bppSprite
 
 	xor eax, eax
 	pop r9
@@ -465,8 +457,7 @@ ufo_draw proc
 	pop rsi
 	pop rdx
 	ret
-ufo_draw endp
 
 
-
+end namespace
 end if

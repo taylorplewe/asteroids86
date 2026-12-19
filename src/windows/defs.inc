@@ -1,5 +1,5 @@
-if ~ defined windows_defs_h
-windows_defs_h:
+if ~ defined windows_defs
+windows_defs:
 
 ; functions
 

@@ -1,13 +1,14 @@
-if ~ defined ship_h
-ship_h:
+if ~ defined ship
+ship:
+namespace ship
 
-include globaldefs.inc
+include 'globaldefs.inc'
 
-include data\shrink-vals.inc
-include fx\fire.s
-include fx\ship-shard.s
-include bullet.s
-include screen.s
+include 'data\shrink-vals.inc'
+include 'fx\fire.s'
+include 'fx\ship-shard.s'
+include 'bullet.s'
+include 'screen.s'
 
 
 Ship struct
@@ -30,12 +31,12 @@ SHIP_NUM_FLASHES       := 8
 SHIP_FLASH_COUNTER_AMT := 9
 
 
-.data
+section '.data' data readable writeable
 
 ship_base_points BasePoint {32, 0}, {16, 96}, {16, 160}, {11, 90}, {11, 166}
 SHIP_NUM_POINTS := ($ - ship_base_points) / sizeof BasePoint
 
-.data?
+section '.bss' data readable writeable
 
 ship                  Ship  <>
 ship_points           Point SHIP_NUM_POINTS dup (<>)
@@ -47,9 +48,9 @@ ship_teleport_shrink_vals_ind dd ?
 ship_teleport_is_growing      dd ?
 
 
-.code
+section '.text' code executable readable
 
-ship_respawn proc
+respawn:
 	mov [ship].x, SCREEN_WIDTH/2 shl 16
 	mov [ship].y, SCREEN_HEIGHT/2 shl 16
 	xor eax, eax
@@ -64,19 +65,18 @@ ship_respawn proc
 	mov [ship_teleport_is_growing], 0
 
 	ret
-ship_respawn endp
 
 ; in:
 	; rdi - pointer to Input struct
-ship_update proc
+update:
 	cmp [ship].respawn_counter, 0
 	je normalUpdate
 		dec [ship].respawn_counter
 		jne @f
-		call ship_respawn
+		call ship.respawn
 		lea r8, ship_base_points
 		lea r9, ship_points
-		call ship_setAllPoints
+		call ship.setAllPoints
 		@@:
 		ret
 	normalUpdate:
@@ -100,7 +100,7 @@ ship_update proc
 		mov r10b, [ship].rot
 		xor r11d, r11d ; not evil
 		push rdi
-		call bullet_create
+		call bullet.create
 		pop rdi
 
 		; send event (for gamepad rumble)
@@ -139,7 +139,7 @@ ship_update proc
 			cmp eax, shrink_vals_len
 			jl @f
 				inc [ship_teleport_is_growing]
-				call ship_teleport
+				call ship.teleport
 				jmp teleportAnimEnd
 			@@:
 				mov [ship_teleport_shrink_vals_ind], eax
@@ -229,7 +229,7 @@ ship_update proc
 
 	lea r8, ship_base_points
 	lea r9, ship_points
-	call ship_setAllPoints
+	call ship.setAllPoints
 
 	; draw fire lines
 	cmp [ship].is_boosting, 0
@@ -247,7 +247,7 @@ ship_update proc
 	xor ebx, ebx
 	mov bl, [ship].rot
 	add bl, 128
-	call fire_create
+	call fire.create
 	@@:
 
 	; flash (invincibility)
@@ -267,16 +267,15 @@ ship_update proc
 		mov [ship_color], eax
 	flashEnd:
 
-	call ship_checkBullets
+	call ship.checkBullets
 
 	ret
-ship_update endp
 
 ; in:
 	; r8 - pointer to first source BasePoint
 	; r9 - pointer to first destination Point
 	; TODO: I meant to make this method callable from game.s but I think I went back on that. can be refactored
-ship_setAllPoints proc
+setAllPoints:
 	push rbx
 	push r10
 	push r11
@@ -302,9 +301,8 @@ ship_setAllPoints proc
 	pop r10
 	pop rbx
 	ret
-ship_setAllPoints endp
 
-ship_destroy proc
+destroy:
 	push rbx
 	push rcx
 	push rdx
@@ -314,31 +312,31 @@ ship_destroy proc
 	mov rcx, qword [ship].velocity
 	mov edx, 36
 	mov r8b, [ship].rot
-	call shipShard_create
+	call shipShard.create
 
 	mov rbx, qword [ship]
 	mov rcx, qword [ship].velocity
 	mov edx, 16
 	add r8b, 256/5
-	call shipShard_create
+	call shipShard.create
 
 	mov rbx, qword [ship]
 	mov rcx, qword [ship].velocity
 	mov edx, 25
 	add r8b, 256/5
-	call shipShard_create
+	call shipShard.create
 
 	mov rbx, qword [ship]
 	mov rcx, qword [ship].velocity
 	mov edx, 12
 	add r8b, 256/5
-	call shipShard_create
+	call shipShard.create
 
 	mov rbx, qword [ship]
 	mov rcx, qword [ship].velocity
 	mov edx, 20
 	add r8b, 256/5
-	call shipShard_create
+	call shipShard.create
 
 	bts [event_bus], Event.ShipDestroy ; for rumble
 
@@ -357,9 +355,8 @@ ship_destroy proc
 	pop rcx
 	pop rbx
 	ret
-ship_destroy endp
 
-ship_checkBullets proc
+checkBullets:
 	push rbx
 	push rcx
 	push rsi
@@ -400,9 +397,9 @@ ship_checkBullets proc
 		push rsi
 		lea rsi, bullets_arr
 		mov eax, ecx
-		call array_removeAt
+		call array.removeAt
 		pop rsi
-		call ship_destroy
+		call ship.destroy
 		mov eax, 1
 		jmp _end
 
@@ -422,10 +419,9 @@ ship_checkBullets proc
 	pop rcx
 	pop rbx
 	ret
-ship_checkBullets endp
 
 SHIP_MAX_NUM_TELEPORT_TRIES := 32
-ship_teleport proc
+teleport:
 	push rbx
 	push rcx
 	push rsi
@@ -440,7 +436,7 @@ ship_teleport proc
 		mov ebx, 4 ; bigger asteroid radius for checking
 		lea rsi, asteroids_arr
 		lea r8, asteroid_checkShip
-		call array_forEach
+		call array.forEach
 		; eax = 0 if free, -1 else
 		test eax, eax
 		loopne checkLoop
@@ -448,7 +444,7 @@ ship_teleport proc
 		; check for ufos
 		lea rsi, ufos_arr
 		lea r8, ufo_checkShip
-		call array_forEach
+		call array.forEach
 		; eax = 0 if free, -1 else
 		test eax, eax
 		loopne checkLoop
@@ -458,7 +454,7 @@ ship_teleport proc
 	rand eax
 	and eax, 111b
 	jne @f
-		call ship_destroy
+		call ship.destroy
 	@@:
 
 	pop r8
@@ -466,10 +462,9 @@ ship_teleport proc
 	pop rcx
 	pop rbx
 	ret
-ship_teleport endp
 
 
-ship_draw proc
+draw:
 	cmp [ship].respawn_counter, 0
 	jne _end
 	mov r8d, [ship_color]
@@ -480,7 +475,7 @@ ship_draw proc
 
 	_end:
 	ret
-ship_draw endp
 
 
+end namespace
 end if

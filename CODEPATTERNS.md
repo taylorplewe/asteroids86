@@ -31,6 +31,5 @@ Following is a list of various code patterns this codebase employs for consisten
 		pop r9
 		pop rsi
 		ret
-	fire_create endp
 	```
 - There is an `Array` API which every list-of-thing should use. See `array.s`, and see `bullet.s`, `asteroid.s` and anything in `fx\` for examples of use.

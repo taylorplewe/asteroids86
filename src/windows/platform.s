@@ -1,10 +1,11 @@
-if ~ defined windows_platform_h
-windows_platform_h:
+if ~ defined windows
+windows:
+namespace windows
 
-include defs.inc
+include 'defs.inc'
 
 
-.data
+section '.data' data readable writeable
 
 class_name                 db "asteroids86", 0
 window_name                db "Asteroids86", 0
@@ -16,7 +17,7 @@ xinput_name_get_state_proc db "XInputGetState", 0
 xinput_name_set_state_proc db "XInputSetState", 0
 
 
-.data?
+section '.bss' data readable writeable
 
 ticks_start  dq          ?
 ticks_end    dq          ?
@@ -51,7 +52,7 @@ windows_vibrate_controller macro motor_val_l:req, motor_val_r:req, num_frames:re
 endm
 
 
-.code
+section '.text' code executable readable
 
 ; LRESULT CALLBACK main_window_callback(
 ;     HWND   h_wnd,
@@ -59,7 +60,7 @@ endm
 ;     WPARAM w_param,
 ;     LPARAM l_param
 ; )
-windows_wnd_proc proc
+wnd_proc:
     push rbp
     mov rbp, rsp
     sub rsp, 100h
@@ -177,7 +178,7 @@ windows_wnd_proc proc
     call BeginPaint
 
     mov rcx, rax
-    call windows_stretch_di_bits
+    call windows.stretch_di_bits
 
     mov rcx, [hwnd]
     lea rdx, paint
@@ -190,10 +191,9 @@ windows_wnd_proc proc
     mov rsp, rbp
     pop rbp
     ret
-windows_wnd_proc endp
 
 ; creates the window
-windows_init proc
+init:
     push rbp
     mov rbp, rsp
     sub rsp, 200h ; random number that should be plenty
@@ -340,10 +340,9 @@ windows_init proc
     mov rsp, rbp
     pop rbp
     ret
-windows_init endp
 
 ; execute message loop for window & get input
-windows_update proc
+update:
     push rbp
     mov rbp, rsp
     sub rsp, 100h
@@ -483,9 +482,8 @@ windows_update proc
     mov rsp, rbp
     pop rbp
     ret
-windows_update endp
 
-windows_throttle proc
+throttle:
     ; NOTE: Windows documentation "strongly recommends" you use QueryPerformanceCounter() instead of the raw `rdtsc[p]` instruction
     ; rdtsc
     ; shl rdx, 20h
@@ -509,10 +507,9 @@ windows_throttle proc
 
     _end:
     ret
-windows_throttle endp
 
 ; draw pixels to screen
-windows_draw proc
+draw:
     push rbp
     mov rbp, rsp
     sub rsp, 80h
@@ -527,7 +524,7 @@ windows_draw proc
     push rax
 
     mov rcx, rax
-    call windows_stretch_di_bits
+    call windows.stretch_di_bits
 
     mov rcx, [hwnd]
     pop rdx
@@ -536,11 +533,10 @@ windows_draw proc
     mov rsp, rbp
     pop rbp
     ret
-windows_draw endp
 
 ; in:
     ; rcx - HDC
-windows_stretch_di_bits proc
+stretch_di_bits:
     push rbp
     mov rbp, rsp
     sub rsp, 98h
@@ -570,9 +566,8 @@ windows_stretch_di_bits proc
     pop rbp
 
     ret
-windows_stretch_di_bits endp
 
-windows_process_event_bus proc
+process_event_bus:
     push rbp
     mov rbp, rsp
     sub rsp, 100h
@@ -591,7 +586,7 @@ windows_process_event_bus proc
     mov rsp, rbp
     pop rbp
     ret
-windows_process_event_bus endp
 
 
+end namespace
 end if

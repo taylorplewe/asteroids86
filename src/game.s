@@ -1,19 +1,20 @@
-if ~ defined game_h
-game_h:
+if ~ defined game
+game:
+namespace game
 
-include data\shake-offsets.inc
-include data\flicker-alphas.inc
+include 'data\shake-offsets.inc'
+include 'data\flicker-alphas.inc'
 
-include global.s
-include font.s
-include fx\shard.s
-include fx\ship-shard.s
-include fx\fire.s
-include fx\star.s
-include bullet.s
-include ship.s
-include asteroid.s
-include ufo.s
+include 'global.s'
+include 'font.s'
+include 'fx\shard.s'
+include 'fx\ship-shard.s'
+include 'fx\fire.s'
+include 'fx\star.s'
+include 'bullet.s'
+include 'ship.s'
+include 'asteroid.s'
+include 'ufo.s'
 
 
 WaveData struct
@@ -35,7 +36,7 @@ GAME_GAMEOVER_COUNTER_AMT      := 60 * 4
 GAME_PRESS_ANY_KEY_COUNTER_AMT := 60 * 7
 GAME_PRESS_ANY_KEY_Y           := ((SCREEN_HEIGHT / 2) + 64) shl 16
 
-.data
+section '.data' data readable writeable
 
 waves          WaveData { 3, 0, 0, 0 }, { 4, 1, 0, 1 }, { 3, 3, 0, 2 }, { 1, 5, 2, 2 }, { 1, 5, 5, 2 }, { 1, 3, 9, 2 }, { 2, 4, 10, 3 }, { 2, 5, 12, 3 }
 waves_end = $
@@ -44,7 +45,7 @@ game_score_pos    Point { 64 shl 16, 64 shl 16 }
 game_lives_pos    Point { 64 shl 16, 160 shl 16 }
 
 
-.data?
+section '.bss' data readable writeable
 
 current_wave      dq    ?
 flash_counter     dd    ?
@@ -65,10 +66,10 @@ game_show_press_any_key_counter dd ?
 game_gameover_flicker_inds      dd @SizeStr(GAMEOVER) dup (?)
 
 
-.code
+section '.text' code executable readable
 
-game_init proc
-	call ship_respawn
+init:
+	call ship.respawn
 	lea rax, waves
 	mov [current_wave], rax
 	mov eax, [fg_color]
@@ -102,7 +103,7 @@ game_init proc
 
 	for arr, <asteroids_arr, bullets_arr, ufos_arr, fires_arr, shards_arr, ship_shards_arr>
 		lea rsi, arr
-		call array_clear
+		call array.clear
 	endm
 
 	mov al, 0ffh
@@ -113,9 +114,8 @@ game_init proc
 	endm
 
 	; fall thru
-game_init endp
 
-game_initWave proc
+initWave:
 	push rbx
 	push rdx
 	push rsi
@@ -141,7 +141,7 @@ game_initWave proc
 	test edx, edx
 	je createLargeAsteroidsLoopEnd
 	createLargeAsteroidsLoop:
-		call asteroid_createRand
+		call asteroid.createRand
 		game_initWave_incAsteroidShapePtr
 		dec edx
 		jne createLargeAsteroidsLoop
@@ -152,7 +152,7 @@ game_initWave proc
 	test edx, edx
 	je createMediumAsteroidsLoopEnd
 	createMediumAsteroidsLoop:
-		call asteroid_createRand
+		call asteroid.createRand
 		game_initWave_incAsteroidShapePtr
 		dec edx
 		jne createMediumAsteroidsLoop
@@ -163,7 +163,7 @@ game_initWave proc
 	test edx, edx
 	je createSmallAsteroidsLoopEnd
 	createSmallAsteroidsLoop:
-		call asteroid_createRand
+		call asteroid.createRand
 		game_initWave_incAsteroidShapePtr
 		dec edx
 		jne createSmallAsteroidsLoop
@@ -179,7 +179,7 @@ game_initWave proc
 	mov [flash_counter], FLASH_COUNTER_AMT
 	mov [num_flashes_left], NUM_FLASHES
 	@@:
-	call game_setUfoGenCounter
+	call game.setUfoGenCounter
 
 	pop r15
 	pop rdi
@@ -187,18 +187,16 @@ game_initWave proc
 	pop rdx
 	pop rbx
 	ret
-game_initWave endp
 
-game_setUfoGenCounter proc
+setUfoGenCounter:
 	xor eax, eax
 	rand ax
 	and ax, GAME_UFO_GEN_COUNTER_RAND_MASK
 	add eax, GAME_UFO_GEN_COUNTER_MIN_AMT
 	mov [ufo_gen_counter], eax
 	ret
-game_setUfoGenCounter endp
 
-game_setShipLivesPoints proc
+setShipLivesPoints:
 	lea r10, game_lives_pos
 	xor r11, r11
 	mov r12d, 00010000h
@@ -221,16 +219,15 @@ game_setShipLivesPoints proc
 	endm
 
 	ret
-game_setShipLivesPoints endp
 
 ; in:
 	; rdi - pointer to Input struct
-game_tick proc
+tick:
 	cmp [rdi].Input.buttons_pressed, 0
 	je @f
 		cmp [screen_show_press_any_key], 0
 		je @f
-		call title_init
+		call title.init
 		mov [mode], Mode.Title
 		ret
 	@@:
@@ -240,14 +237,14 @@ game_tick proc
 
 	cmp [is_in_gameover], 0
 	jne @f
-	call ship_update
+	call ship.update
 	@@:
-	call bullet_updateAll
-	call asteroid_updateAll
-	call ufo_updateAll
-	call fire_updateAll
-	call shard_updateAll
-	call shipShard_updateAll
+	call bullet.updateAll
+	call asteroid.updateAll
+	call ufo.updateAll
+	call fire.updateAll
+	call shard.updateAll
+	call shipShard.updateAll
 
 	; flicker game over
 	cmp [game_gameover_flicker_inds], 0
@@ -362,7 +359,7 @@ game_tick proc
 	; generate UFOs
 	dec [ufo_gen_counter]
 	jne ufoGenEnd
-		call game_setUfoGenCounter
+		call game.setUfoGenCounter
 
 		; x
 		rand eax
@@ -386,7 +383,7 @@ game_tick proc
 
 		or rbx, rdx
 		shl rbx, 16
-		call ufo_create
+		call ufo.create
 	ufoGenEnd:
 
 	; wave complete?
@@ -400,7 +397,7 @@ game_tick proc
 		jl @f
 			sub [current_wave], sizeof WaveData
 		@@:
-		call game_initWave
+		call game.initWave
 		jmp nextWaveLogicEnd
 	decWaveCounterEnd:
 	cmp [asteroids_arr].data.len, 0
@@ -410,28 +407,26 @@ game_tick proc
 
 	_end:
 	ret
-game_tick endp
 
-game_draw proc
+draw:
 	cmp [is_in_gameover], 0
 	jne @f
-	call ship_draw
+	call ship.draw
 	@@:
-	call bullet_drawAll
-	call asteroid_drawAll
-	call ufo_drawAll
-	call fire_drawAll
-	call shard_drawAll
-	call shipShard_drawAll
-	call game_drawScore
-	call game_drawLives
-	call game_drawGameOver
+	call bullet.drawAll
+	call asteroid.drawAll
+	call ufo.drawAll
+	call fire.drawAll
+	call shard.drawAll
+	call shipShard.drawAll
+	call game.drawScore
+	call game.drawLives
+	call game.drawGameOver
 	mov [font_current_char_pos].y, GAME_PRESS_ANY_KEY_Y
-	call screen_drawPressAnyKey
+	call screen.drawPressAnyKey
 	ret
-game_draw endp
 
-game_drawScore proc
+drawScore:
 	push rbx
 	push rdx
 	push rsi
@@ -499,7 +494,7 @@ game_drawScore proc
 		imul edx, ebx
 		mov [font_current_char_rect].pos.x, edx
 		lea rdx, font_current_char_pos
-		call screen_draw1bppSprite
+		call screen.draw1bppSprite
 
 		add [font_current_char_pos].x, FONT_DIGIT_KERNING shl 16
 		saturatingSub32 r12d, 4
@@ -517,7 +512,7 @@ game_drawScore proc
 			add [font_current_char_pos].y, (FONT_DIGIT_HEIGHT - 24) shl 16
 			sub [font_current_char_pos].x, 12 shl 16
 			; lea rdx, font_current_char_pos
-			call screen_draw1bppSprite
+			call screen.draw1bppSprite
 			sub [font_current_char_pos].y, (FONT_DIGIT_HEIGHT - 24) shl 16
 			add [font_current_char_pos].x, 26 shl 16
 
@@ -538,7 +533,6 @@ game_drawScore proc
 	pop rdx
 	pop rbx
 	ret
-game_drawScore endp
 
 game_setLivesAlphas macro
 	i = 0
@@ -547,7 +541,7 @@ game_setLivesAlphas macro
 	endm
 endm
 
-game_drawLives proc
+drawLives:
 	game_setLivesAlphas
 
 	i = 0
@@ -565,7 +559,6 @@ game_drawLives proc
 		i = i + 1
 	endm
 	ret
-game_drawLives endp
 
 GAMEOVER_CHAR_KERNING := 16
 GAMEOVER_CHAR_WIDTH   := FONT_LG_CHAR_WIDTH + GAMEOVER_CHAR_KERNING
@@ -582,7 +575,7 @@ gameoverUs:
 	dw FONT_LG_X_E
 	dw FONT_LG_X_R
 
-game_drawGameOver proc
+drawGameOver:
 	cmp [game_show_gameover], 0
 	je _ret
 
@@ -638,7 +631,7 @@ game_drawGameOver proc
 		; r8d - color
 		; r9  - pointer to in-spritesheet Rect, dimensions of sprite
 		; r14 - pointer to pixel plotting routine to call
-		call screen_draw1bppSprite
+		call screen.draw1bppSprite
 
 		add [font_current_char_pos].x, GAMEOVER_CHAR_WIDTH shl 16
 		cmp ecx, 3
@@ -657,7 +650,7 @@ game_drawGameOver proc
 	pop rbx
 	_ret:
 	ret
-game_drawGameOver endp
 
 
+end namespace
 end if

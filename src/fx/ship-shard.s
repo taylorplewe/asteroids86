@@ -1,10 +1,11 @@
-if ~ defined shipShard_h
-shipShard_h:
+if ~ defined shipShard
+shipShard:
+namespace shipShard
 
-include globaldefs.inc
+include 'globaldefs.inc'
 
-include common.s
-include array.s
+include 'common.s'
+include 'array.s'
 
 
 ShipShard struct
@@ -21,28 +22,28 @@ SHIP_SHARD_MIN_TICKS_TO_LIVE := 120
 SHIP_SHARD_VELOCITY_DIFF     := 24000h
 
 
-.data
+section '.data' data readable writeable
 
 ship_shards_arr Array { { ship_shards, 0 }, MAX_NUM_SHIP_SHARDS, sizeof ShipShard }
 
 
-.data?
+section '.bss' data readable writeable
 
 ship_shards ShipShard MAX_NUM_SHIP_SHARDS dup (<>)
 
 
-.code
+section '.text' code executable readable
 
 ; in:
 	; rbx - pos
 	; rcx - velocity
 	; edx - len
 	; r8b - rotation added to base velocity to fly in
-shipShard_create proc
+create:
 	push rsi
 
 	lea rsi, ship_shards_arr
-	call array_push
+	call array.push
 	test eax, eax
 	je _end
 
@@ -87,26 +88,24 @@ shipShard_create proc
 	_end:
 	pop rsi
 	ret
-shipShard_create endp
 
-shipShard_updateAll proc
+updateAll:
 	lea rsi, ship_shards_arr
 	lea r8, shipShard_update
 	jmp array_forEach
-shipShard_updateAll endp
 
 ; in:
 	; rdi - pointer to ship shard
 ; out:
 	; eax - 1 if ship shard is destroyed, 0 else
-shipShard_update proc
+update:
 	push rsi
 
 	dec [rdi].ShipShard.ticks_to_live
 	jne @f
 		; destroy it
 		lea rsi, ship_shards_arr
-		call array_removeEl
+		call array.removeEl
 		mov eax, 1
 		jmp _end
 	@@:
@@ -131,22 +130,20 @@ shipShard_update proc
 	_end:
 	pop rsi
 	ret
-shipShard_update endp
 
-shipShard_drawAll proc
+drawAll:
 	mov r14d, SCREEN_WIDTH
 	mov r15d, SCREEN_HEIGHT
 
 	lea rsi, ship_shards_arr
 	lea r8, shipShard_draw
 	jmp array_forEach
-shipShard_drawAll endp
 
 ; in:
 	; rdi - pointer to ship shard
 ; out:
 	; eax - 0 (ship shard not destroyed)
-shipShard_draw proc
+draw:
 	push rbx
 	push rcx
 	push rsi
@@ -211,7 +208,7 @@ shipShard_draw proc
 		; or r8d, ebx
 	@@:
 
-	call screen_drawLine
+	call screen.drawLine
 
 	xor eax, eax
 	pop r8
@@ -220,7 +217,7 @@ shipShard_draw proc
 	pop rcx
 	pop rbx
 	ret
-shipShard_draw endp
 
 
+end namespace
 end if

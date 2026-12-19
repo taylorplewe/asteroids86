@@ -1,7 +1,8 @@
-if ~ defined flickerAlphas_h
-flickerAlphas_h:
+if ~ defined flickerAlphas
+flickerAlphas:
+namespace flickerAlphas
 
-include globaldefs.inc
+include 'globaldefs.inc'
 
 
 FLICKER_100 = 0ffh
@@ -18,7 +19,7 @@ FLICKER_0   = DIM_ALPHA
 
 
 
-.data
+section '.data' data readable writeable
 
 flicker_alphas:
 	db FLICKER_100
@@ -120,4 +121,5 @@ flicker_alphas:
 flicker_alphas_len = $ - flicker_alphas
 
 
+end namespace
 end if

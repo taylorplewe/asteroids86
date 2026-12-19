@@ -1,5 +1,6 @@
-if ~ defined array_h
-array_h:
+if ~ defined array
+array:
+namespace array
 
 
 Array struct
@@ -9,13 +10,13 @@ Array struct
 Array ends
 
 
-.code
+section '.text' code executable readable
 
 ; in:
 	; rsi - pointer to Array
 ; out:
     ; rax - pointer to new element if successful, 0 otherwise
-array_push proc
+push:
 	mov eax, [rsi].Array.data.len
 	cmp eax, [rsi].Array.cap
 	jge atCapacity
@@ -30,12 +31,11 @@ array_push proc
 	atCapacity:
     xor eax, eax
 	ret
-array_push endp
 
 ; in:
 	; rsi - pointer to Array
 	; eax - index to delete
-array_removeAt proc
+removeAt:
 	push rcx
 	push rdi
 
@@ -44,18 +44,17 @@ array_removeAt proc
 	mov rdi, [rsi].Array.data.pntr
 	add rdi, rax
 
-	call array_removeEl
+	call array.removeEl
 
 	pop rdi
 	pop rcx
 	ret
-array_removeAt endp
 
 ; Takes the last element in an Array and copies it to a certain slot inside the Array; presumably where an element was just deleted.
 ; in:
 	; rsi - point to Array
 	; rdi - point to destination element slot in Array's memory
-array_removeEl proc
+removeEl:
 	push rcx
 	push rsi
 	push rdi
@@ -82,7 +81,6 @@ array_removeEl proc
 	pop rsi
 	pop rcx
 	ret
-array_removeEl endp
 
 ; in:
 	; rsi - pointer to Array
@@ -90,7 +88,7 @@ array_removeEl endp
 	;       (will pass rdi as the pointer to the element)
 	;       (should return eax=1 if element was deleted during the callback, 0 otherwise)
 	;       (should return eax=-1 for break)
-array_forEach proc
+forEach:
 	push rcx
 	push rdi
 
@@ -116,11 +114,10 @@ array_forEach proc
 	pop rdi
 	pop rcx
 	ret
-array_forEach endp
 
 ; in:
 	; rsi - pointer to Array
-array_clear proc
+clear:
 	mov [rsi].Array.data.len, 0
 	; mov ecx, [rsi].Array.cap
 	; imul rcx, [rsi].Array.el_size
@@ -130,7 +127,6 @@ array_clear proc
 	; 	inc rsi
 	; 	loop _loop
 	ret
-array_clear endp
 
 
 end if

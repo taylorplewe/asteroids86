@@ -1,8 +1,9 @@
-if ~ defined shakeOffsets_h
-shakeOffsets_h:
+if ~ defined shakeOffsets
+shakeOffsets:
+namespace shakeOffsets
 
 
-.data
+section '.data' data readable writeable
 
 bounce_offsets:
 	db 0 ; logic checks that the index is NOT zero, so starts on 1
@@ -42,4 +43,5 @@ shake_offsets_x:
 	db 6
 
 
+end namespace
 end if

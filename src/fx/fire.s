@@ -1,8 +1,9 @@
-if ~ defined fire_h
-fire_h:
+if ~ defined fire
+fire:
+namespace fire
 
-include screen.s
-include array.s
+include 'screen.s'
+include 'array.s'
 
 
 FIRE_VELOCITY       := 1
@@ -10,7 +11,7 @@ FIRE_MAX_NUM_FRAMES := 30
 MAX_NUM_FIRES       := 64
 
 
-.data
+section '.data' data readable writeable
 
 Fire struct
 	num_frames_alive dd     ?
@@ -24,20 +25,20 @@ fires_arr  Array { { fires, 0 }, MAX_NUM_FIRES, sizeof Fire }
 fire_color Pixel <0, 0, 0ffh, 0ffh>
 
 
-.code
+section '.text' code executable readable
 
 ; in:
 	; r8  - point1 (as qword ptr)
 	; r10 - point2 (as qword ptr)
 	; bl  - rotation in 256-based radians
-fire_create proc
+create:
 	push rsi
 	push r9
 	push r11
 	push r13
 
 	lea rsi, fires_arr
-	call array_push
+	call array.push
 	test eax, eax
 	je _end
 
@@ -114,19 +115,17 @@ fire_create proc
 	pop rsi
 
 	ret
-fire_create endp
 
-fire_updateAll proc
+updateAll:
 	lea rsi, fires_arr
 	lea r8, fire_update
 	jmp array_forEach
-fire_updateAll endp
 
 ; in:
 	; rdi - pointer to fire
 ; out:
 	; eax - 1 if fire was destroyed
-fire_update proc
+update:
 	push rcx
 	push rsi
 
@@ -135,7 +134,7 @@ fire_update proc
 	jl @f
 		; destroy fire
 		lea rsi, fires_arr
-		call array_removeEl
+		call array.removeEl
 		mov eax, 1
 		jmp _end
 	@@:
@@ -175,19 +174,17 @@ fire_update proc
 	pop rsi
 	pop rcx
 	ret
-fire_update endp
 
-fire_drawAll proc
+drawAll:
 	lea rsi, fires_arr
 	lea r8, fire_draw
 	jmp array_forEach
-fire_drawAll endp
 
 ; in:
 	; rdi - pointer to fire
 ; out:
 	; eax - 0 (fire wasn't destroyed)
-fire_draw proc
+draw:
 	push rbx
 	push rcx
 	push rdx
@@ -255,7 +252,7 @@ fire_draw proc
 	cwde
 	mov [screen_point2].y, eax
 
-	call screen_drawLine
+	call screen.drawLine
 
 	xor eax, eax ; fire not destroyed
 	pop r10
@@ -266,7 +263,7 @@ fire_draw proc
 	pop rcx
 	pop rbx
 	ret
-fire_draw endp
 
 
+end namespace
 end if

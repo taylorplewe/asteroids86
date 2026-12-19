@@ -1,4 +1,4 @@
-.data
+section '.data' data readable writeable
 
 title_points_tab:
 	dq title_points_0
@@ -9,55 +9,55 @@ title_points_0:
 	dw 308, 416 ; A arch
 	dw 342, 313
 	dw 371, 408
-	
+
 	dw 301, 378 ; A cross
 	dw 365, 382
-	
+
 	dw 459, 316 ; S
 	dw 413, 313
 	dw 386, 348
 	dw 458, 370
 	dw 425, 409
 	dw 395, 392
-	
+
 	dw 475, 317 ; T top
 	dw 529, 317
-	
+
 	dw 500, 317 ; T pole
 	dw 500, 415
-	
+
 	dw 612, 315 ; E cage
 	dw 563, 313
 	dw 558, 412
 	dw 613, 405
-	
+
 	dw 561, 360 ; E cross
 	dw 590, 360
-	
+
 	dw 636, 408 ; R p-section
 	dw 636, 312
 	dw 690, 322
 	dw 686, 355
 	dw 636, 364
-	
+
 	dw 670, 358 ; R stem
 	dw 690, 407
-	
+
 	dw 750, 311 ; O
 	dw 723, 362
 	dw 751, 414
 	dw 776, 364
 	dw 750, 311 ; I know this is a duplicate but it makes the draw code significantly simpler
-	
+
 	dw 809, 312 ; I
 	dw 811, 407
-	
+
 	dw 848, 311 ; D
 	dw 847, 412
 	dw 900, 397
 	dw 901, 327
 	dw 848, 311
-	
+
 	dw 982, 319 ; S
 	dw 953, 307
 	dw 933, 349

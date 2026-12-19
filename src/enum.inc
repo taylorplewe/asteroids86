@@ -1,5 +1,5 @@
-if ~ defined enum_h
-enum_h:
+if ~ defined enum
+enum:
 
 
 enum_val = 0

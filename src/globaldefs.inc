@@ -1,7 +1,8 @@
-if ~ defined globaldefs_h
-globaldefs_h:
+if ~ defined globaldefs
+globaldefs:
+namespace globaldefs
 
-include enum.inc
+include 'enum.inc'
 
 
 ; SCREEN_WIDTH  := 1920
@@ -117,4 +118,5 @@ rand macro reg:req
 endm
 
 
+end namespace
 end if

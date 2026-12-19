@@ -1,15 +1,16 @@
-if ~ defined asteroid_h
-asteroid_h:
+if ~ defined asteroid
+asteroid:
+namespace asteroid
 
-include globaldefs.inc
+include 'globaldefs.inc'
 
-include common.s
-include array.s
-include fx\shard.s
-include screen.s
-include bullet.s
-include ufo.s
-include ship.s
+include 'common.s'
+include 'array.s'
+include 'fx\shard.s'
+include 'screen.s'
+include 'bullet.s'
+include 'ufo.s'
+include 'ship.s'
 
 
 Asteroid struct
@@ -25,7 +26,7 @@ Asteroid ends
 MAX_NUM_ASTEROIDS := 64
 
 
-.data
+section '.data' data readable writeable
 
 asteroids_arr           Array    { { asteroids, 0 }, MAX_NUM_ASTEROIDS, sizeof Asteroid }
 
@@ -52,18 +53,18 @@ asteroid_speed_shifts db 0, 2,                             1,                   
 asteroid_score_adds   dd 0, 100,                           50,                            20
 
 
-.data?
+section '.bss' data readable writeable
 
 asteroids               Asteroid MAX_NUM_ASTEROIDS dup (<>)
 asteroid_current_points Point    2                 dup (<?>) ; for drawing
 
 
-.code
+section '.text' code executable readable
 
 ; in:
 	; rsi  - pointer to asteroid
 	; r10b - asteroid's dir
-asteroid_setVelocity proc
+setVelocity:
 	push rcx
 
 	mov ecx, 1
@@ -80,7 +81,6 @@ asteroid_setVelocity proc
 
 	pop rcx
 	ret
-asteroid_setVelocity endp
 
 ; in:
 	; rbx  - pos
@@ -88,11 +88,11 @@ asteroid_setVelocity endp
 	; rdi  - shape_ptr
 	; r10b - dir (will be used for its velocity as well)
 	; r9b  - rot_speed
-asteroid_create proc
+create:
 	push rsi
 
 	lea rsi, asteroids_arr
-	call array_push
+	call array.push
 	test rax, rax
 	je _end
 
@@ -104,17 +104,16 @@ asteroid_create proc
 	mov [rsi].Asteroid.dir, r10b
 	mov [rsi].Asteroid.rot_speed, r9b
 
-	call asteroid_setVelocity
+	call asteroid.setVelocity
 
 	_end:
 	pop rsi
 	ret
-asteroid_create endp
 
 ; in:
 	; ecx - mass
 	; rdi - shape ptr
-asteroid_createRand proc
+createRand:
 	push rbx
 	push r9
 	push r10
@@ -128,17 +127,16 @@ asteroid_createRand proc
 	shr r9d, 8 ; ensure rot_speed is unrelated to rot
 	and r9d, 1
 
-	call asteroid_create
+	call asteroid.create
 
 	pop r10
 	pop r9
 	pop rbx
 	ret
-asteroid_createRand endp
 
 ; in:
 	; rdi - pointer to asteroid
-asteroid_addToScore proc
+addToScore:
 	push rsi
 
 	; add to score
@@ -150,13 +148,12 @@ asteroid_addToScore proc
 
 	pop rsi
 	ret
-asteroid_addToScore endp
 
 ; If this asteroid has a mass greater than 1, destroy this asteroid and spawn 2 smaller ones in its place.
 ; Otherwise, just destroy it.
 ; in:
 	; rdi - pointer to asteroid just hit
-asteroid_onHit proc
+onHit:
 	push rbx
 	push rcx
 	push rsi
@@ -167,7 +164,7 @@ asteroid_onHit proc
 	; create burst of dust
 	mov rbx, qword [rdi].Asteroid.pos
 	mov rcx, qword [rdi].Asteroid.velocity
-	call shard_createBurst
+	call shard.createBurst
 
 	cmp [rdi].Asteroid.mass, 1
 	je destroy
@@ -189,7 +186,7 @@ asteroid_onHit proc
 	sub [rdi].Asteroid.dir, 20
 	mov r10b, [rdi].Asteroid.dir
 	mov rsi, rdi
-	call asteroid_setVelocity
+	call asteroid.setVelocity
 
 	; ...and then add another one
 	mov rbx, qword [rdi].Asteroid.pos
@@ -205,13 +202,13 @@ asteroid_onHit proc
 	lea rax, asteroid_shapes
 	mov rdi, rax
 	@@:
-	call asteroid_create
+	call asteroid.create
 
 	jmp _end
 
 	destroy:
 	lea rsi, asteroids_arr
-	call array_removeEl
+	call array.removeEl
 
 	_end:
 	pop r10
@@ -221,13 +218,12 @@ asteroid_onHit proc
 	pop rcx
 	pop rbx
 	ret
-asteroid_onHit endp
 
 ; in:
 	; rdi - pointer to current asteroid
 ; out:
 	; eax - 1 if hit, 0 else
-asteroid_checkBullets proc
+checkBullets:
 	push rbx
 	push rcx
 	push rsi
@@ -265,13 +261,13 @@ asteroid_checkBullets proc
 		push rsi
 		lea rsi, bullets_arr
 		mov eax, ecx
-		call array_removeAt
+		call array.removeAt
 		pop rsi
 		cmp [rsi].Bullet.is_evil, 0
 		jne @f
-			call asteroid_addToScore
+			call asteroid.addToScore
 		@@:
-		call asteroid_onHit
+		call asteroid.onHit
 		mov eax, 1
 		jmp _end
 
@@ -290,13 +286,12 @@ asteroid_checkBullets proc
 	pop rcx
 	pop rbx
 	ret
-asteroid_checkBullets endp
 
 ; in:
 	; rdi - pointer to current asteroid
 ; out:
 	; eax - 1 if hit, 0 else
-asteroid_checkUfos proc
+checkUfos:
 	push rbx
 	push rcx
 	push rsi
@@ -333,9 +328,9 @@ asteroid_checkUfos proc
 		; hit!
 		push rdi
 		mov rdi, rsi
-		call ufo_destroy
+		call ufo.destroy
 		pop rdi
-		call asteroid_onHit
+		call asteroid.onHit
 		mov eax, 1
 		jmp _end
 
@@ -354,14 +349,13 @@ asteroid_checkUfos proc
 	pop rcx
 	pop rbx
 	ret
-asteroid_checkUfos endp
 
 ; in:
 	; rdi - pointer to Asteroid
 	; rbx - Asteroid's mass (this is a param so you could check for bigger radii if you wanted)
 ; out:
 	; eax - 0 if no collision, -1 otherwise
-asteroid_checkShip proc
+checkShip:
 	push rbx
 	push r8
 	push r9
@@ -391,10 +385,9 @@ asteroid_checkShip proc
 	pop r8
 	pop rbx
 	ret
-asteroid_checkShip endp
 
 ; Check for collision with ship, destroy it if so
-asteroid_checkAndDestroyShip proc
+checkAndDestroyShip:
 	cmp [ship].respawn_counter, 0
 	jne noHit
 	cmp [is_in_gameover], 0
@@ -411,33 +404,31 @@ asteroid_checkAndDestroyShip proc
 
 	push rbx
 	mov ebx, [rdi].Asteroid.mass
-	call asteroid_checkShip
+	call asteroid.checkShip
 	pop rbx
 	test eax, eax
 	je _end
 
 	; hit!
-	call ship_destroy
-	call asteroid_addToScore
-	call asteroid_onHit
+	call ship.destroy
+	call asteroid.addToScore
+	call asteroid.onHit
 	mov eax, 1
 
 	_end:
 	ret
-asteroid_checkAndDestroyShip endp
 
-asteroid_updateAll proc
+updateAll:
 	lea rsi, asteroids_arr
 	lea r8, asteroid_update
 	jmp array_forEach
-asteroid_updateAll endp
 
 ; Callback routine
 ; in:
 	; rdi - pointer to asteroid
 ; out:
 	; eax - 1 if asteroid was deleted, 0 otherwise
-asteroid_update proc
+update:
 	push rsi
 
 	; rotate asteroid
@@ -454,30 +445,28 @@ asteroid_update proc
 	lea rsi, [rdi].Asteroid.pos
 	call wrapPointAroundScreen
 
-	call asteroid_checkBullets ; returns 1 if hit, 0 else
+	call asteroid.checkBullets ; returns 1 if hit, 0 else
 	test eax, eax
 	jne _end
-	call asteroid_checkUfos    ; returns 1 if hit, 0 else
+	call asteroid.checkUfos    ; returns 1 if hit, 0 else
 	test eax, eax
 	jne _end
-	call asteroid_checkAndDestroyShip    ; returns 1 if hit, 0 else
+	call asteroid.checkAndDestroyShip    ; returns 1 if hit, 0 else
 
 	_end:
 	pop rsi
 	ret
-asteroid_update endp
 
-asteroid_drawAll proc
+drawAll:
 	lea rsi, asteroids_arr
 	lea r8, asteroid_draw
 	jmp array_forEach
-asteroid_drawAll endp
 
 ; in:
 	; rdi - pointer to current asteroid
 ; out:
 	; eax - 0 (asteroid not destroyed)
-asteroid_draw proc
+draw:
 	push rcx
 	push rsi
 	push r8
@@ -528,7 +517,7 @@ asteroid_draw proc
 	pop rcx
 	xor eax, eax
 	ret
-asteroid_draw endp
 
 
+end namespace
 end if

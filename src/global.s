@@ -1,13 +1,14 @@
-if ~ defined global_h
-global_h:
+if ~ defined global
+global:
+namespace global
 
-include globaldefs.inc
+include 'globaldefs.inc'
 
 
 GAMEOVER_TIMER_AMT := 60 * 4
 
 
-.data
+section '.data' data readable writeable
 
 zero64            db    64 dup (0)
 fg_color          Pixel <0ffh, 0ffh, 0ffh, 000h>
@@ -18,7 +19,7 @@ evil_color        Pixel <080h, 0a0h, 0ffh, 000h>
 bin_resource_type db    "BIN", 0
 
 
-.data?
+section '.bss' data readable writeable
 
 frame_counter       qword ?
 mode                Mode  ?
@@ -34,4 +35,5 @@ input               Input <>
 keys_prev           Keys  ?
 is_running          dd    ?
 
+end namespace
 end if

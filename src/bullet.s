@@ -1,12 +1,13 @@
-if ~ defined bullet_h
-bullet_h:
+if ~ defined bullet
+bullet:
+namespace bullet
 
-include globaldefs.inc
+include 'globaldefs.inc'
 
-include common.s
-include global.s
-include array.s
-include screen.s
+include 'common.s'
+include 'global.s'
+include 'array.s'
+include 'screen.s'
 
 
 Bullet struct
@@ -21,29 +22,29 @@ BULLET_SPEED         := 10
 BULLET_TICKS_TO_LIVE := 60
 
 
-.data
+section '.data' data readable writeable
 
 bullets_arr Array { { bullets, 0 }, NUM_BULLETS, sizeof Bullet }
 
 
-.data?
+section '.bss' data readable writeable
 
 bullets Bullet NUM_BULLETS dup (<>)
 
 
-.code
+section '.text' code executable readable
 
 ; in:
 	; r8d  - X 16.16 fixed point
 	; r9d  - Y 16.16 fixed point
 	; r10b - rotation in 256-based radians
 	; r11  - is_evil
-bullet_create proc
+create:
 	push rcx
 	push rsi
 
 	lea rsi, bullets_arr
-	call array_push
+	call array.push
 	test rax, rax
 	je _end
 
@@ -61,20 +62,18 @@ bullet_create proc
 	pop rsi
 	pop rcx
 	ret
-bullet_create endp
 
-bullet_updateAll proc
+updateAll:
 	lea rsi, bullets_arr
 	lea r8, bullet_update
 	jmp array_forEach
-bullet_updateAll endp
 
 ; Callback routine
 ; in:
 	; rdi - pointer to bullet
 ; out:
 	; eax - 1 if bullet was deleted, 0 otherwise
-bullet_update proc
+update:
 	push rsi
 
 	mov eax, [rdi].Bullet.velocity.x
@@ -92,7 +91,7 @@ bullet_update proc
 	; destroy bullet
 	mov eax, ecx
 	lea rsi, bullets_arr
-	call array_removeAt
+	call array.removeAt
 	mov eax, 1
 	jmp _end
 
@@ -102,23 +101,21 @@ bullet_update proc
 	_end:
 	pop rsi
 	ret
-bullet_update endp
 
-bullet_drawAll proc
+drawAll:
 	mov r14d, SCREEN_WIDTH
 	mov r15d, SCREEN_HEIGHT
 
 	lea rsi, bullets_arr
 	lea r8, bullet_draw
 	jmp array_forEach
-bullet_drawAll endp
 
 ; Callback routine
 ; in:
 	; rdi - pointer to bullet
 ; out:
 	; eax - 0
-bullet_draw proc
+draw:
 	push rbx
 	push rcx
 	push r8
@@ -138,14 +135,14 @@ bullet_draw proc
 
 	mov edx, 4
 
-	call screen_drawCircle
+	call screen.drawCircle
 
 	xor eax, eax ; bullet was not destroyed
 	pop r8
 	pop rcx
 	pop rbx
 	ret
-bullet_draw endp
 
 
+end namespace
 end if

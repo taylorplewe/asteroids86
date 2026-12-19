@@ -1,9 +1,10 @@
-if ~ defined font_h
-font_h:
+if ~ defined font
+font:
+namespace font
 
-include windows\defs.inc
+include 'windows\defs.inc'
 
-include global.s
+include 'global.s'
 
 
 FONT_SM_CHAR_WIDTH    := 16
@@ -42,7 +43,7 @@ font_loadSprData macro resource_name:req, dest_spr_data:req
 endm
 
 
-.data
+section '.data' data readable writeable
 
 font_digits_resource_name    db   "FONTDIGITS", 0
 font_yr_digits_resource_name db   "FONTYRDIGITS", 0
@@ -55,7 +56,7 @@ font_char_rect               Rect { { 0, 0 }, { FONT_DIGIT_WIDTH, FONT_DIGIT_HEI
 font_comma_rect              Rect { { 0, 0 }, { 8, 15 } }
 
 
-.data?
+section '.bss' data readable writeable
 
 font_digits_spr_data    dq    ?
 font_yr_digits_spr_data dq    ?
@@ -68,9 +69,9 @@ font_current_char_pos   Point <>
 font_current_char_rect  Rect  <>
 
 
-.code
+section '.text' code executable readable
 
-font_initSprData proc
+initSprData:
 	font_loadSprData font_digits_resource_name, font_digits_spr_data
 	font_loadSprData font_yr_digits_resource_name, font_yr_digits_spr_data
 	font_loadSprData font_large_resource_name, font_large_spr_data
@@ -80,7 +81,7 @@ font_initSprData proc
 	font_loadSprData font_copyright_resource_name, font_copyright_spr_data
 
 	ret
-font_initSprData endp
 
 
+end namespace
 end if

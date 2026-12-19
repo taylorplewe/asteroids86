@@ -94,7 +94,6 @@ Following is the source of truth for this codebase's style of code.
 		pop rcx
 		pop rbx
 		ret
-	george_eatBanana endp
 	```
 - MASM's unnamed labels (`@@:`) are fine to use for short, single-level blocks. MASM itself will enforce the latter, since unlike other assemblers, it doesn't support jumping over unnamed labels to get to other unnamed labels, only the immediate next one or previous one.
 	```

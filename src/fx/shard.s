@@ -1,10 +1,11 @@
-if ~ defined shard_h
-shard_h:
+if ~ defined shard
+shard:
+namespace shard
 
-include globaldefs.inc
+include 'globaldefs.inc'
 
-include array.s
-include screen.s
+include 'array.s'
+include 'screen.s'
 
 
 Shard struct
@@ -19,18 +20,18 @@ SHARD_VELOCITY_DIFF     := 20000h ; 16.16 fixed point
 SHARD_MIN_TICKS_TO_LIVE := 90
 
 
-.data
+section '.data' data readable writeable
 
 shards     Shard MAX_NUM_SHARDS dup (<>)
 shards_arr Array { { shards, 0 }, MAX_NUM_SHARDS, sizeof Shard }
 
 
-.code
+section '.text' code executable readable
 
 ; in:
 	; rbx - pos
 	; rcx - velocity
-shard_createBurst proc
+createBurst:
 	push r8
 
 	movd xmm0, rcx
@@ -42,24 +43,23 @@ shard_createBurst proc
 
 	xor r8, r8
 	while LoopInd gt 0
-		call shard_create
+		call shard.create
 		add r8d, 256/SHARD_CREATE_BURST_REPS
 		LoopInd = LoopInd - 1
 	endm
 
 	pop r8
 	ret
-shard_createBurst endp
 
 ; in:
 	; rbx - pos
 	; rcx - velocity
 	; r8b - rotation added to base velocity to fly in
-shard_create proc
+create:
 	push rbx
 
 	lea rsi, shards_arr
-	call array_push
+	call array.push
 	test eax, eax
 	je _end
 
@@ -105,26 +105,24 @@ shard_create proc
 	_end:
 	pop rbx
 	ret
-shard_create endp
 
-shard_updateAll proc
+updateAll:
 	lea rsi, shards_arr
 	lea r8, shard_update
 	jmp array_forEach
-shard_updateAll endp
 
 ; in:
 	; rdi - pointer to shard
 ; out:
 	; eax - 1 if shard was destroyed, 0 else
-shard_update proc
+update:
 	push rsi
 
 	dec [rdi].Shard.ticks_to_live
 	jne @f
 		; destroy it
 		lea rsi, shards_arr
-		call array_removeEl
+		call array.removeEl
 		mov eax, 1
 		jmp _end
 	@@:
@@ -144,22 +142,20 @@ shard_update proc
 	_end:
 	pop rsi
 	ret
-shard_update endp
 
-shard_drawAll proc
+drawAll:
 	mov r14d, SCREEN_WIDTH
 	mov r15d, SCREEN_HEIGHT
 
 	lea rsi, shards_arr
 	lea r8, shard_draw
 	jmp array_forEach
-shard_drawAll endp
 
 ; in:
 	; rdi - pointer to shard
 ; out:
 	; eax - 0 (shard was not destroyed)
-shard_draw proc
+draw:
 	push rbx
 	push rcx
 	push r8
@@ -189,14 +185,14 @@ shard_draw proc
 
 	mov edx, [rdi].Shard.radius ; circle radius
 
-	call screen_drawCircle
+	call screen.drawCircle
 
 	xor eax, eax
 	pop r8
 	pop rcx
 	pop rbx
 	ret
-shard_draw endp
 
 
+end namespace
 end if

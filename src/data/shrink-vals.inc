@@ -1,8 +1,9 @@
-if ~ defined shrinkVals_h
-shrinkVals_h:
+if ~ defined shrinkVals
+shrinkVals:
+namespace shrinkVals
 
 
-.data
+section '.data' data readable writeable
 
 shrink_vals:
 	dd 00010000h
@@ -20,4 +21,5 @@ shrink_vals:
 shrink_vals_len = ($ - shrink_vals) / 4
 
 
+end namespace
 end if

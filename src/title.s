@@ -1,11 +1,12 @@
-if ~ defined title_h
-title_h:
+if ~ defined title
+title:
+namespace title
 
-include globaldefs.inc
-include data\title-points.inc
+include 'globaldefs.inc'
+include 'data\title-points.inc'
 
-include global.s
-include screen.s
+include 'global.s'
+include 'screen.s'
 
 
 TITLE_APPEAR_DELAY_COUNTER_AMT     := 60 * 2
@@ -17,7 +18,7 @@ TITLE_PRESS_ANY_KEY_Y              := ((SCREEN_HEIGHT / 2) + (SCREEN_HEIGHT / 4)
 TITLE_PRESS_ANY_KEY_COUNTER_AMT    := 60 * 4
 
 
-.data?
+section '.bss' data readable writeable
 
 title_point1     Point <>
 title_point2     Point <>
@@ -32,9 +33,9 @@ title_86_flicker_inds            dd 2 dup (?)
 title_show_press_any_key_counter dd ?
 
 
-.code
+section '.text' code executable readable
 
-title_init proc
+init:
 	mov [title_appear_delay_counter], TITLE_APPEAR_DELAY_COUNTER_AMT
 	mov [title_num_lines_to_draw], 0
 	mov [title_anim_frame], 0
@@ -45,20 +46,19 @@ title_init proc
 	mov [screen_show_press_any_key], 0
 
 	ret
-title_init endp
 
 ; in:
 	; rdi - pointer to Input struct
-title_tick proc
+tick:
 	cmp [rdi].Input.buttons_pressed, 0
 	je anyKeyPressEnd
 		cmp [screen_show_press_any_key], 0
 		je @f
-			call game_init
+			call game.init
 			mov [mode], Mode.Game
 			ret
 		@@:
-			call title_skipAnim
+			call title.skipAnim
 	anyKeyPressEnd:
 
 	cmp [title_show_press_any_key_counter], 0
@@ -134,22 +134,20 @@ title_tick proc
 	_86FlickerDelayEnd:
 
 	ret
-title_tick endp
 
-title_draw proc
+draw:
 	; "Press any key to continue"
 	cmp [screen_show_press_any_key], 0
 	je @f
 		mov [font_current_char_pos].y, TITLE_PRESS_ANY_KEY_Y
-		call screen_drawPressAnyKey
+		call screen.drawPressAnyKey
 	@@:
-	call title_drawAsteroids
-	call title_draw86
-	call title_drawCredit
+	call title.drawAsteroids
+	call title.draw86
+	call title.drawCredit
 	ret
-title_draw endp
 
-title_skipAnim proc
+skipAnim:
 	mov [title_appear_delay_counter], 0
 	mov [title_86_flicker_delay_counter], 0
 	mov [title_show_press_any_key_counter], 0
@@ -159,11 +157,10 @@ title_skipAnim proc
 	mov [title_86_flicker_inds + 4], flicker_alphas_len - 1
 	mov [screen_show_press_any_key], 1
 	ret
-title_skipAnim endp
 
 ; in:
 	; ebx - index
-title_drawLine proc
+drawLine:
 	xor eax, eax
 	mov ax, [rsi]
 	mov [screen_point1].x, eax
@@ -174,12 +171,11 @@ title_drawLine proc
 	mov ax, [rsi + 6]
 	mov [screen_point2].y, eax
 	push rcx
-	call screen_drawLine
+	call screen.drawLine
 	pop rcx
 	ret
-title_drawLine endp
 
-title_drawAsteroids proc
+drawAsteroids:
 	cmp [title_appear_delay_counter], 0
 	jne _ret
 
@@ -195,7 +191,7 @@ title_drawAsteroids proc
 
 	mov ecx, [title_num_lines_to_draw]
 	for ind, <4, 8, 8, 4, 4, 4, 4, 8, 8, 8, 4, 4, 8, 8, 4, 4, 4, 8, 8, 4, 4, 4, 8, 8, 4, 4, 4, 8, 4, 4, 4, 4, 0>
-		call title_drawLine
+		call title.drawLine
 		add rsi, ind
 		dec ecx
 		je _end
@@ -211,7 +207,7 @@ title_drawAsteroids proc
 	mov [screen_point2].x, eax
 	mov ax, [rsi + 138]
 	mov [screen_point2].y, eax
-	call screen_drawLine
+	call screen.drawLine
 
 	_end:
 	pop r8
@@ -219,9 +215,8 @@ title_drawAsteroids proc
 	pop rcx
 	_ret:
 	ret
-title_drawAsteroids endp
 
-title_draw86 proc
+draw86:
 	cmp [title_86_flicker_inds], 0
 	je _ret
 
@@ -257,7 +252,7 @@ title_draw86 proc
 	shl eax, 8
 	or r8d, eax
 
-	call screen_draw1bppSprite
+	call screen.draw1bppSprite
 
 	add [font_current_char_pos].x, (FONT_DIGIT_WIDTH + 5) shl 16
 	mov [font_current_char_rect].pos.x, 6 * FONT_DIGIT_WIDTH
@@ -275,7 +270,7 @@ title_draw86 proc
 	shl eax, 8
 	or r8d, eax
 
-	call screen_draw1bppSprite
+	call screen.draw1bppSprite
 
 	pop r14
 	pop r9
@@ -285,13 +280,12 @@ title_draw86 proc
 	pop rdx
 	_ret:
 	ret
-title_draw86 endp
 
 TITLE_CREDIT_X := ((SCREEN_WIDTH / 2) + 248) shl 16
 TITLE_CREDIT_Y := (SCREEN_HEIGHT - 32) shl 16
 my_name db "TAYLOR PLEWE"
 my_name_len = $ - my_name
-title_drawCredit proc
+drawCredit:
 	cmp [screen_show_press_any_key], 0
 	je _ret
 
@@ -317,7 +311,7 @@ title_drawCredit proc
 	mov [font_current_char_rect].pos.y, 0
 	mov [font_current_char_rect].dim.w, FONT_COPYRIGHT_WIDTH
 	mov [font_current_char_rect].dim.h, FONT_COPYRIGHT_HEIGHT
-	call screen_draw1bppSprite
+	call screen.draw1bppSprite
 
 	add [font_current_char_pos].x, (PRESS_ANY_KEY_CHAR_WIDTH + 8) shl 16
 
@@ -348,7 +342,7 @@ title_drawCredit proc
 		nameLoopCharRectSetEnd:
 		mov [font_current_char_rect].pos.x, eax
 
-		call screen_draw1bppSprite
+		call screen.draw1bppSprite
 
 		nameLoopDrawCharEnd:
 		add [font_current_char_pos].x, PRESS_ANY_KEY_CHAR_WIDTH shl 16
@@ -367,19 +361,19 @@ title_drawCredit proc
 	mov rsi, [font_yr_digits_spr_data]
 	mov [font_current_char_rect].dim.w, FONT_SM_CHAR_WIDTH
 	mov [font_current_char_rect].pos.x, 0
-	call screen_draw1bppSprite
+	call screen.draw1bppSprite
 
 	add [font_current_char_pos].x, PRESS_ANY_KEY_CHAR_WIDTH shl 16
 	mov [font_current_char_rect].pos.x, FONT_SM_CHAR_WIDTH
-	call screen_draw1bppSprite
+	call screen.draw1bppSprite
 
 	add [font_current_char_pos].x, PRESS_ANY_KEY_CHAR_WIDTH shl 16
 	mov [font_current_char_rect].pos.x, 0
-	call screen_draw1bppSprite
+	call screen.draw1bppSprite
 
 	add [font_current_char_pos].x, PRESS_ANY_KEY_CHAR_WIDTH shl 16
 	mov [font_current_char_rect].pos.x, FONT_SM_CHAR_WIDTH * 2
-	call screen_draw1bppSprite
+	call screen.draw1bppSprite
 
 	pop r14
 	pop r10
@@ -391,7 +385,7 @@ title_drawCredit proc
 	pop rbx
 	_ret:
 	ret
-title_drawCredit endp
 
 
+end namespace
 end if

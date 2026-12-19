@@ -1,11 +1,12 @@
-if ~ defined common_h
-common_h:
+if ~ defined common
+common:
+namespace common
 
-include globaldefs.inc
-include data\sintab.inc
+include 'globaldefs.inc'
+include 'data\sintab.inc'
 
 
-.code
+section '.text' code executable readable
 
 ; Unfortunately, once I realized I can just modify the SDL surface's pixels directly and didn't need to maintain my own pixel buffer, this routine was no longer needed. Keeping it here because I'm proud of my findings.
 ; EDIT: I've sinced removed SDL calls from this project and went back to maintaining my own pixel buffer, but StretchDIBits() handles copying from a pixel buffer to the window's pixels itself, so this is still not needed
@@ -24,11 +25,10 @@ memcpyAligned32 macro
 		; my theory as to why this is faster is that it doesn't have to fetch & decode your instructions every single loop iteration
 endm
 
-cos proc
+cos:
 	add al, 40h
-cos endp
 
-sin proc
+sin:
 	cmp al, 80h
 	jb sinCos
 
@@ -55,7 +55,6 @@ sin proc
 
 	pop rdx
 	ret
-sin endp
 
 ; NOTE(9/22/26): I just learned about the `fpatan` instruction: https://www.felixcloutier.com/x86/fpatan - this may be able to be used instead of this procedure
 ; This is a translation of a "FastAtan2" method from a disassembly of Legacy of Kain: Soul Reaver (https://github.com/FedericoMilesi/soul-re/blob/8d859e8a3885e8c57f51e42bdb299fa2180258cc/src/Game/MATH3D.c#L132)
@@ -203,7 +202,6 @@ atan2 proc
 	pop r8
 	pop rdx
 	ret
-atan2 endp
 
 ; in:
 	; r8   - pointer to source BasePoint
@@ -252,7 +250,6 @@ applyBasePointToPoint proc
 	pop rcx
 	pop rbx
 	ret
-applyBasePointToPoint endp
 
 ; in:
 	; rsi - pointer to 16.16 fixed-point point
@@ -274,7 +271,6 @@ wrapPointAroundScreen proc
 	sub [rsi].Point.y, SCREEN_HEIGHT shl 16
 	@@:
 	ret
-wrapPointAroundScreen endp
 
 ; Get a 16.16 fixed point X and Y velocity (together in one 64-bit register) from an 8-bit rotation value and a speed scaling vector
 ; in:
@@ -307,7 +303,6 @@ getVelocityFromRotAndSpeed proc
 
 	pop rdx
 	ret
-getVelocityFromRotAndSpeed endp
 
 ; out:
 	; rax - Y in upper 32 bits, X in lower; both 16.16 fixed point
@@ -341,7 +336,7 @@ getRandomOnscreenFixedPointPos proc
 	pop rdx
 	pop rbx
 	ret
-getRandomOnscreenFixedPointPos endp
 
 
+end namespace
 end if

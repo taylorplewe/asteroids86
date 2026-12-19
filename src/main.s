@@ -1,52 +1,55 @@
-include globaldefs.inc
-include global.s
+format PE64 GUI
+entry main
 
-include data\flicker-alphas.inc
-include common.s
-include screen.s
-include font.s
+include 'globaldefs.inc'
+include 'global.s'
 
-include game.s
-include title.s
+include 'data\flicker-alphas.inc'
+include 'common.s'
+include 'screen.s'
+include 'font.s'
 
-include windows\platform.s
+include 'game.s'
+include 'title.s'
+
+include 'windows\platform.s'
 
 
-.data
+section '.data' data readable writeable
 
 window_title byte "asteroids86", 0
 icon_path    byte "art\asteroid_512.bmp", 0
 
 
-.data?
+section '.bss' data readable writeable
 
 ticks     dq    ?
 is_paused dd    ?
 
 
-.code
+section '.text' code executable readable
 
-main proc
+main:
 	push rbp
 	mov rbp, rsp
 	sub rsp, 200h
 	and rsp, not 8h
 
-	call screen_clearPixelBuffer
-	call star_generateAll
-	call font_initSprData
-	call ufo_initSprData
-	call game_setShipLivesPoints
-	call title_init
+	call screen.clearPixelBuffer
+	call star.generateAll
+	call font.initSprData
+	call ufo.initSprData
+	call game.setShipLivesPoints
+	call title.init
 	mov [mode], Mode.Title
 
-	call windows_init
+	call windows.init
 
 	mov [frame_counter], 0
 	mov [is_running], 1
 
 	main_loop:
-		call windows_update
+		call windows.update
 		cmp [is_running], 0
 		je quit
 
@@ -73,17 +76,17 @@ main proc
 		lea rdi, input
 		cmp [mode], Mode.Game
 		je doGameTick
-			call title_tick
+			call title.tick
 			jmp ticksEnd
 		doGameTick:
-			call game_tick
+			call game.tick
 		ticksEnd:
 
-		call windows_process_event_bus
+		call windows.process_event_bus
 
 		call draw
 
-		call windows_throttle
+		call windows.throttle
 
 		inc [frame_counter]
 		jmp main_loop
@@ -96,25 +99,23 @@ main proc
 	pop rbp
 	xor eax, eax
 	ret
-main endp
 
-draw proc
-	call screen_clearPixelBuffer
+draw:
+	call screen.clearPixelBuffer
 
-	call star_drawAll
+	call star.drawAll
 
 	cmp [mode], Mode.Game
 	je doGameDraw
-		call title_draw
+		call title.draw
 		jmp drawsEnd
 	doGameDraw:
-		call game_draw
+		call game.draw
 	drawsEnd:
 
-	call windows_draw
+	call windows.draw
 
 	ret
-draw endp
 
 
 end

@@ -1,12 +1,13 @@
-if ~ defined screen_h
-screen_h:
+if ~ defined screen
+screen:
+namespace screen
 
-include globaldefs.inc
+include 'globaldefs.inc'
 
-include font.s
+include 'font.s'
 
 
-.data
+section '.data' data readable writeable
 
 cosmic_color       Pixel <6eh, 94h, 37h, 0ffh> ; 37946e
 press_any_key_text db "PRESS ANY KEY TO CONTINUE"
@@ -16,7 +17,7 @@ screen_width_d_256 dd (256 / 4) dup (SCREEN_WIDTH)
 screen_height_d_256 dd (256 / 4) dup (SCREEN_HEIGHT)
 
 
-.data?
+section '.bss' data readable writeable
 
 align 16
 pixels                    Pixel SCREEN_WIDTH * SCREEN_HEIGHT dup (<?>)
@@ -32,7 +33,7 @@ is_ydiff_neg              db    ?
 screen_show_press_any_key dd    ?
 
 
-.code
+section '.text' code executable readable
 
 ; in:
 	; rax - pointer to pixel array
@@ -75,7 +76,7 @@ endm
 	; ecx  - y
 	; r8d  - color
 	; rdi  - point to pixels
-screen_setPixelClipped proc
+setPixelClipped:
 	test ebx, ebx
 	js _end
 	cmp ebx, SCREEN_WIDTH
@@ -88,14 +89,13 @@ screen_setPixelClipped proc
 	_end: ret
 	@@:
 	; fall thru
-screen_setPixelClipped endp
 
 ; in:
 	; ebx  - x
 	; ecx  - y
 	; r8d  - color
 	; rdi  - point to pixels
-screen_setPixelOnscreenVerified proc
+setPixelOnscreenVerified:
 	mov eax, ecx
 	imul eax, SCREEN_WIDTH
 	add eax, ebx
@@ -105,7 +105,6 @@ screen_setPixelOnscreenVerified proc
 	mov [rdi + rax], r8d
 
 	ret
-screen_setPixelOnscreenVerified endp
 
 ; Draws 8 pixels to the screen
 ; in:
@@ -113,7 +112,7 @@ screen_setPixelOnscreenVerified endp
 	; ymm3[dwords] - y
 	; ymm4[dwords] - color
 	; rdi          - point to pixels
-screen_setPixelOnscreenVerifiedSimd proc
+setPixelOnscreenVerifiedSimd:
 	push rbx
 	push rbp
 	mov rbp, rsp
@@ -137,14 +136,13 @@ screen_setPixelOnscreenVerifiedSimd proc
 	pop rbp
 	pop rbx
 	ret
-screen_setPixelOnscreenVerifiedSimd endp
 
 ; in:
 	; ebx  - x
 	; ecx  - y
 	; r8d  - color
 	; rdi  - point to pixels
-screen_draw3difiedPixelOnscreenVerified proc
+draw3difiedPixelOnscreenVerified:
 	push rbx
 	push rcx
 	push r8
@@ -155,7 +153,7 @@ screen_draw3difiedPixelOnscreenVerified proc
 	repeat 6
 	inc ebx
 	inc ecx
-	call screen_setPixelOnscreenVerified
+	call screen.setPixelOnscreenVerified
 	endm
 
 	pop r8
@@ -165,7 +163,6 @@ screen_draw3difiedPixelOnscreenVerified proc
 	jmp screen_setPixelOnscreenVerified
 
 	; ret
-screen_draw3difiedPixelOnscreenVerified endp
 
 ; in:
 	; ebx  - x
@@ -196,7 +193,7 @@ endm
 	; r8d - color
 	; r9  - pointer to in-spritesheet Rect, dimensions of sprite
 	; r14 - pointer to pixel plotting routine to call
-screen_draw1bppSprite proc
+draw1bppSprite:
 	push rbx
 	push rcx
 	push rsi
@@ -279,7 +276,6 @@ screen_draw1bppSprite proc
 	pop rcx
 	pop rbx
 	ret
-screen_draw1bppSprite endp
 
 ; TODO: this routine is pretty gnarly with the stack frame. Can probably be improved.
 ; in:
@@ -289,7 +285,7 @@ screen_draw1bppSprite endp
 	; r8d - color
 	; r14d - SCREEN_WIDTH
 	; r15d - SCREEN_HEIGHT
-screen_drawCircle proc
+drawCircle:
 	push rbp
 	push rdi
 	mov rbp, rsp
@@ -341,7 +337,6 @@ screen_drawCircle proc
 	pop rdi
 	pop rbp
 	ret
-screen_drawCircle endp
 
 screen_mDrawLine macro point1:req, point2:req
 	mov eax, [point1].Point.x
@@ -352,7 +347,7 @@ screen_mDrawLine macro point1:req, point2:req
 	mov [screen_point2].x, eax
 	mov eax, [point2].Point.y
 	mov [screen_point2].y, eax
-	call screen_drawLine
+	call screen.drawLine
 endm
 
 ; TODO: convert statically allocated bss variables to stack variables
@@ -371,7 +366,7 @@ endm
 	; r13
 	; r14
 	; r15
-screen_drawLine proc
+drawLine:
 	mov [is_xdiff_neg], 0
 	mov [is_ydiff_neg], 0
 
@@ -566,7 +561,6 @@ screen_drawLine proc
 				jne xIncYIncLoop
 			ret
 	ret
-screen_drawLine endp
 
 PRESS_ANY_KEY_KERNING    := 4
 PRESS_ANY_KEY_CHAR_WIDTH := FONT_SM_CHAR_WIDTH + PRESS_ANY_KEY_KERNING
@@ -575,7 +569,7 @@ PRESS_ANY_KEY_FIRST_X    := (((SCREEN_WIDTH / 2) - (PRESS_ANY_KEY_FULL_WIDTH / 2
 
 ; in:
 	; set [font_current_char_pos].y
-screen_drawPressAnyKey proc
+drawPressAnyKey:
 	cmp [screen_show_press_any_key], 0
 	je _ret
 
@@ -611,7 +605,7 @@ screen_drawPressAnyKey proc
 		imul eax, FONT_SM_CHAR_WIDTH
 		mov [font_current_char_rect].pos.x, eax
 
-		call screen_draw1bppSprite
+		call screen.draw1bppSprite
 
 		drawCharEnd:
 		add [font_current_char_pos].x, PRESS_ANY_KEY_CHAR_WIDTH shl 16
@@ -629,9 +623,8 @@ screen_drawPressAnyKey proc
 	pop rbx
 	_ret:
 	ret
-screen_drawPressAnyKey endp
 
-screen_clearPixelBuffer proc
+clearPixelBuffer:
 	mov ecx, (SCREEN_WIDTH*SCREEN_HEIGHT*4) / 32
 	lea rdi, pixels
 	; mov rdi, [pixels]
@@ -644,7 +637,7 @@ screen_clearPixelBuffer proc
 	; unlike the memcpy routine, the following instruction does NOT outperform the SIMD loop (see notes/clearPixelBuffer-profiling.txt)
 	; rep stosq
 	ret
-screen_clearPixelBuffer endp
 
 
+end namespace
 end if
