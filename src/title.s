@@ -42,7 +42,7 @@ init:
 ; in:
 	; rdi - pointer to Input struct
 tick:
-	cmp [rdi].Input.buttons_pressed, 0
+	cmp [rdi + Input.buttons_pressed], 0
 	je anyKeyPressEnd
 		cmp [screen_show_press_any_key], 0
 		je @f
@@ -127,7 +127,7 @@ draw:
 	; "Press any key to continue"
 	cmp [screen_show_press_any_key], 0
 	je @f
-		mov [font_current_char_pos].y, TITLE_PRESS_ANY_KEY_Y
+		mov [font_current_char_pos.y], TITLE_PRESS_ANY_KEY_Y
 		call screen.drawPressAnyKey
 	@@:
 	call title.drawAsteroids
@@ -151,13 +151,13 @@ skipAnim:
 drawLine:
 	xor eax, eax
 	mov ax, [rsi]
-	mov [screen_point1].x, eax
+	mov [screen_point1.x], eax
 	mov ax, [rsi + 2]
-	mov [screen_point1].y, eax
+	mov [screen_point1.y], eax
 	mov ax, [rsi + 4]
-	mov [screen_point2].x, eax
+	mov [screen_point2.x], eax
 	mov ax, [rsi + 6]
-	mov [screen_point2].y, eax
+	mov [screen_point2.y], eax
 	push rcx
 	call screen.drawLine
 	pop rcx
@@ -171,7 +171,7 @@ drawAsteroids:
 	push rsi
 	push r8
 
-	lea rsi, title_points_tab
+	lea rsi, [title_points_tab]
 	mov eax, [title_anim_frame]
 	shl eax, 3
 	mov rsi, [rsi + rax]
@@ -188,13 +188,13 @@ drawAsteroids:
  	; close the D
 	xor eax, eax
 	mov ax, [rsi + 148]
-	mov [screen_point1].x, eax
+	mov [screen_point1.x], eax
 	mov ax, [rsi + 150]
-	mov [screen_point1].y, eax
+	mov [screen_point1.y], eax
 	mov ax, [rsi + 136]
-	mov [screen_point2].x, eax
+	mov [screen_point2.x], eax
 	mov ax, [rsi + 138]
-	mov [screen_point2].y, eax
+	mov [screen_point2.y], eax
 	call screen.drawLine
 
 	_end:
@@ -215,21 +215,21 @@ draw86:
 	push r9
 	push r14
 
-	lea rdx, font_current_char_pos
+	lea rdx, [font_current_char_pos]
 	mov rsi, [font_digits_spr_data]
-	lea r9, font_current_char_rect
-	lea r14, screen_setPixelOnscreenVerified
+	lea r9, [font_current_char_rect]
+	lea r14, [screen_setPixelOnscreenVerified]
 
-	mov [font_current_char_pos].x, 1010 shl 16
-	mov [font_current_char_pos].y, 428 shl 16
-	mov [font_current_char_rect].pos.x, 8 * FONT_DIGIT_WIDTH
-	mov [font_current_char_rect].pos.y, 0
-	mov [font_current_char_rect].dim.w, FONT_DIGIT_WIDTH
-	mov [font_current_char_rect].dim.h, FONT_DIGIT_HEIGHT
+	mov [font_current_char_pos.x], 1010 shl 16
+	mov [font_current_char_pos.y], 428 shl 16
+	mov [font_current_char_rect.pos.x], 8 * FONT_DIGIT_WIDTH
+	mov [font_current_char_rect.pos.y], 0
+	mov [font_current_char_rect.dim.w], FONT_DIGIT_WIDTH
+	mov [font_current_char_rect.dim.h], FONT_DIGIT_HEIGHT
 
 	; flicker alpha
 	mov eax, [title_86_flicker_inds]
-	lea rdi, flicker_alphas
+	lea rdi, [flicker_alphas]
 	mov edi, [rdi + rax]
 	mov eax, 0ffh
 	sub eax, edi
@@ -242,12 +242,12 @@ draw86:
 
 	call screen.draw1bppSprite
 
-	add [font_current_char_pos].x, (FONT_DIGIT_WIDTH + 5) shl 16
-	mov [font_current_char_rect].pos.x, 6 * FONT_DIGIT_WIDTH
+	add [font_current_char_pos.x], (FONT_DIGIT_WIDTH + 5) shl 16
+	mov [font_current_char_rect.pos.x], 6 * FONT_DIGIT_WIDTH
 
 	; flicker alpha
 	mov eax, [title_86_flicker_inds + 4]
-	lea rdi, flicker_alphas
+	lea rdi, [flicker_alphas]
 	mov edi, [rdi + rax]
 	mov eax, 0ffh
 	sub eax, edi
@@ -286,26 +286,26 @@ drawCredit:
 	push r10
 	push r14
 
-	lea rdx, font_current_char_pos
-	lea r9, font_current_char_rect
+	lea rdx, [font_current_char_pos]
+	lea r9, [font_current_char_rect]
 	mov r8d, [gray_color]
-	lea r14, screen_setPixelOnscreenVerified
-	mov [font_current_char_pos].x, TITLE_CREDIT_X
-	mov [font_current_char_pos].y, TITLE_CREDIT_Y
+	lea r14, [screen_setPixelOnscreenVerified]
+	mov [font_current_char_pos.x], TITLE_CREDIT_X
+	mov [font_current_char_pos.y], TITLE_CREDIT_Y
 
 	; copyright symbol
 	mov rsi, [font_copyright_spr_data]
-	mov [font_current_char_rect].pos.x, 0
-	mov [font_current_char_rect].pos.y, 0
-	mov [font_current_char_rect].dim.w, FONT_COPYRIGHT_WIDTH
-	mov [font_current_char_rect].dim.h, FONT_COPYRIGHT_HEIGHT
+	mov [font_current_char_rect.pos.x], 0
+	mov [font_current_char_rect.pos.y], 0
+	mov [font_current_char_rect.dim.w], FONT_COPYRIGHT_WIDTH
+	mov [font_current_char_rect.dim.h], FONT_COPYRIGHT_HEIGHT
 	call screen.draw1bppSprite
 
-	add [font_current_char_pos].x, (PRESS_ANY_KEY_CHAR_WIDTH + 8) shl 16
+	add [font_current_char_pos.x], (PRESS_ANY_KEY_CHAR_WIDTH + 8) shl 16
 
 	; my name
-	mov [font_current_char_rect].dim.h, FONT_SM_CHAR_HEIGHT
-	lea rbx, my_name
+	mov [font_current_char_rect.dim.h], FONT_SM_CHAR_HEIGHT
+	lea rbx, [my_name]
 	xor ecx, ecx
 	xor r10, r10
 	nameLoop:
@@ -319,48 +319,48 @@ drawCredit:
 		je nameLoopW
 			sub al, 'A'
 			mov rsi, [font_small_spr_data]
-			mov [font_current_char_rect].dim.w, FONT_SM_CHAR_WIDTH
+			mov [font_current_char_rect.dim.w], FONT_SM_CHAR_WIDTH
 			imul eax, FONT_SM_CHAR_WIDTH
 			jmp nameLoopCharRectSetEnd
 		nameLoopW:
-			add [font_current_char_pos].x, (FONT_SM_CHAR_WIDTH / 2) shl 16
+			add [font_current_char_pos.x], (FONT_SM_CHAR_WIDTH / 2) shl 16
 			mov rsi, [font_small_w_spr_data]
-			mov [font_current_char_rect].dim.w, FONT_SM_W_WIDTH
+			mov [font_current_char_rect.dim.w], FONT_SM_W_WIDTH
 			mov eax, 0
 		nameLoopCharRectSetEnd:
-		mov [font_current_char_rect].pos.x, eax
+		mov [font_current_char_rect.pos.x], eax
 
 		call screen.draw1bppSprite
 
 		nameLoopDrawCharEnd:
-		add [font_current_char_pos].x, PRESS_ANY_KEY_CHAR_WIDTH shl 16
+		add [font_current_char_pos.x], PRESS_ANY_KEY_CHAR_WIDTH shl 16
 		test r10, r10
 		je @f
-			add [font_current_char_pos].x, (FONT_SM_CHAR_WIDTH / 2) shl 16
+			add [font_current_char_pos.x], (FONT_SM_CHAR_WIDTH / 2) shl 16
 		@@:
 
 		inc ecx
 		cmp ecx, my_name_len
 		jl nameLoop
 
-	add [font_current_char_pos].x, PRESS_ANY_KEY_CHAR_WIDTH shl 16
+	add [font_current_char_pos.x], PRESS_ANY_KEY_CHAR_WIDTH shl 16
 
 	; creation year
 	mov rsi, [font_yr_digits_spr_data]
-	mov [font_current_char_rect].dim.w, FONT_SM_CHAR_WIDTH
-	mov [font_current_char_rect].pos.x, 0
+	mov [font_current_char_rect.dim.w], FONT_SM_CHAR_WIDTH
+	mov [font_current_char_rect.pos.x], 0
 	call screen.draw1bppSprite
 
-	add [font_current_char_pos].x, PRESS_ANY_KEY_CHAR_WIDTH shl 16
-	mov [font_current_char_rect].pos.x, FONT_SM_CHAR_WIDTH
+	add [font_current_char_pos.x], PRESS_ANY_KEY_CHAR_WIDTH shl 16
+	mov [font_current_char_rect.pos.x], FONT_SM_CHAR_WIDTH
 	call screen.draw1bppSprite
 
-	add [font_current_char_pos].x, PRESS_ANY_KEY_CHAR_WIDTH shl 16
-	mov [font_current_char_rect].pos.x, 0
+	add [font_current_char_pos.x], PRESS_ANY_KEY_CHAR_WIDTH shl 16
+	mov [font_current_char_rect.pos.x], 0
 	call screen.draw1bppSprite
 
-	add [font_current_char_pos].x, PRESS_ANY_KEY_CHAR_WIDTH shl 16
-	mov [font_current_char_rect].pos.x, FONT_SM_CHAR_WIDTH * 2
+	add [font_current_char_pos.x], PRESS_ANY_KEY_CHAR_WIDTH shl 16
+	mov [font_current_char_rect.pos.x], FONT_SM_CHAR_WIDTH * 2
 	call screen.draw1bppSprite
 
 	pop r14

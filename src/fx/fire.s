@@ -31,17 +31,17 @@ create:
 	push r11
 	push r13
 
-	lea rsi, fires_arr
+	lea rsi, [fires_arr]
 	call array.push
 	test eax, eax
 	je _end
 
 	mov rsi, rax
 
-	mov [rsi].Fire.rot, bl
-	mov [rsi].Fire.num_frames_alive, 0
-	mov qword [rsi].Fire.p1, r8
-	mov qword [rsi].Fire.p2, r10
+	mov [rsi + Fire.rot], bl
+	mov [rsi + Fire.num_frames_alive], 0
+	mov qword [rsi + Fire.p1], r8
+	mov qword [rsi + Fire.p2], r10
 
 	mov r9, r8
 	shr r9, 32
@@ -93,14 +93,14 @@ create:
 		mov ebx, FIRE_MAX_NUM_FRAMES
 		cdq
 		idiv ebx
-		mov [rsi].Fire.shrink_vec.x, eax
+		mov [rsi + Fire.shrink_vec.x], eax
 	; y
 		mov eax, r13d
 		sub eax, r9d
 		mov ebx, FIRE_MAX_NUM_FRAMES
 		cdq
 		idiv ebx
-		mov [rsi].Fire.shrink_vec.y, eax
+		mov [rsi + Fire.shrink_vec.y], eax
 
 	_end:
 	pop r13
@@ -111,9 +111,9 @@ create:
 	ret
 
 updateAll:
-	lea rsi, fires_arr
-	lea r8, fire_update
-	jmp array_forEach
+	lea rsi, [fires_arr]
+	lea r8, [update]
+	jmp array.forEach
 
 ; in:
 	; rdi - pointer to fire
@@ -123,11 +123,11 @@ update:
 	push rcx
 	push rsi
 
-	inc [rdi].Fire.num_frames_alive
-	cmp [rdi].Fire.num_frames_alive, FIRE_MAX_NUM_FRAMES
+	inc [rdi + Fire.num_frames_alive]
+	cmp [rdi + Fire.num_frames_alive], FIRE_MAX_NUM_FRAMES
 	jl @f
 		; destroy fire
-		lea rsi, fires_arr
+		lea rsi, [fires_arr]
 		call array.removeEl
 		mov eax, 1
 		jmp _end
@@ -136,31 +136,31 @@ update:
 	; move fire
 	; x
 	xor rax, rax
-	mov al, [rdi].Fire.rot
+	mov al, [rdi + Fire.rot]
 	call sin
 	cdqe
 	imul rax, FIRE_VELOCITY
 	sar rax, 15
-	add [rdi].Fire.p1.x, eax
-	add [rdi].Fire.p2.x, eax
+	add [rdi + Fire.p1.x], eax
+	add [rdi + Fire.p2.x], eax
 	; y
 	xor rax, rax
-	mov al, [rdi].Fire.rot
+	mov al, [rdi + Fire.rot]
 	call cos
 	cdqe
 	imul rax, FIRE_VELOCITY
 	sar rax, 15
 	neg eax
-	add [rdi].Fire.p1.y, eax
-	add [rdi].Fire.p2.y, eax
+	add [rdi + Fire.p1.y], eax
+	add [rdi + Fire.p2.y], eax
 
 	; shrink fire
-	mov eax, [rdi].Fire.shrink_vec.x
-	add [rdi].Fire.p1.x, eax
-	sub [rdi].Fire.p2.x, eax
-	mov eax, [rdi].Fire.shrink_vec.y
-	add [rdi].Fire.p1.y, eax
-	sub [rdi].Fire.p2.y, eax
+	mov eax, [rdi + Fire.shrink_vec.x]
+	add [rdi + Fire.p1.x], eax
+	sub [rdi + Fire.p2.x], eax
+	mov eax, [rdi + Fire.shrink_vec.y]
+	add [rdi + Fire.p1.y], eax
+	sub [rdi + Fire.p2.y], eax
 
 	mov eax, 0
 
@@ -170,9 +170,9 @@ update:
 	ret
 
 drawAll:
-	lea rsi, fires_arr
-	lea r8, fire_draw
-	jmp array_forEach
+	lea rsi, [fires_arr]
+	lea r8, [draw]
+	jmp array.forEach
 
 ; in:
 	; rdi - pointer to fire
@@ -188,7 +188,7 @@ draw:
 	push r10
 
 	; color
-	mov eax, [rdi].Fire.num_frames_alive
+	mov eax, [rdi + Fire.num_frames_alive]
 	mov ebx, FIRE_MAX_NUM_FRAMES
 	mov ecx, ebx
 	mov r9d, ebx
@@ -233,18 +233,18 @@ draw:
 	@@:
 
 	xor eax, eax ; clear upper bits
-	mov ax, word [rdi].Fire.p1.x + 2
+	mov ax, word [rdi + Fire.p1.x + 2]
 	cwde
-	mov [screen_point1].x, eax
-	mov ax, word [rdi].Fire.p1.y + 2
+	mov [screen_point1.x], eax
+	mov ax, word [rdi + Fire.p1.y + 2]
 	cwde
-	mov [screen_point1].y, eax
-	mov ax, word [rdi].Fire.p2.x + 2
+	mov [screen_point1.y], eax
+	mov ax, word [rdi + Fire.p2.x + 2]
 	cwde
-	mov [screen_point2].x, eax
-	mov ax, word [rdi].Fire.p2.y + 2
+	mov [screen_point2.x], eax
+	mov ax, word [rdi + Fire.p2.y + 2]
 	cwde
-	mov [screen_point2].y, eax
+	mov [screen_point2.y], eax
 
 	call screen.drawLine
 

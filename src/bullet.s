@@ -33,20 +33,20 @@ create:
 	push rcx
 	push rsi
 
-	lea rsi, bullets_arr
+	lea rsi, [bullets_arr]
 	call array.push
 	test rax, rax
 	je _end
 
 	mov rsi, rax
-	mov [rsi].Bullet.ticks_to_live, BULLET_TICKS_TO_LIVE
-	mov [rsi].Bullet.pos.x, r8d
-	mov [rsi].Bullet.pos.y, r9d
-	mov [rsi].Bullet.is_evil, r11d
+	mov [rsi + Bullet.ticks_to_live], BULLET_TICKS_TO_LIVE
+	mov [rsi + Bullet.pos.x], r8d
+	mov [rsi + Bullet.pos.y], r9d
+	mov [rsi + Bullet.is_evil], r11d
 
 	mov ecx, BULLET_SPEED
 	call getVelocityFromRotAndSpeed
-	mov qword [rsi].Bullet.velocity, rax
+	mov qword [rsi + Bullet.velocity], rax
 
 	_end:
 	pop rsi
@@ -54,9 +54,9 @@ create:
 	ret
 
 updateAll:
-	lea rsi, bullets_arr
-	lea r8, bullet_update
-	jmp array_forEach
+	lea rsi, [bullets_arr]
+	lea r8, [update]
+	jmp array.forEach
 
 ; Callback routine
 ; in:
@@ -66,21 +66,21 @@ updateAll:
 update:
 	push rsi
 
-	mov eax, [rdi].Bullet.velocity.x
-	add [rdi].Bullet.pos.x, eax
-	mov eax, [rdi].Bullet.velocity.y
-	sub [rdi].Bullet.pos.y, eax
+	mov eax, [rdi + Bullet.velocity.x]
+	add [rdi + Bullet.pos.x], eax
+	mov eax, [rdi + Bullet.velocity.y]
+	sub [rdi + Bullet.pos.y], eax
 
 	; wrap around screen
-	lea rsi, [rdi].Bullet.pos
+	lea rsi, [rdi + Bullet.pos]
 	call wrapPointAroundScreen
 
-	dec [rdi].Bullet.ticks_to_live
+	dec [rdi + Bullet.ticks_to_live]
 	jne normalEnd
 
 	; destroy bullet
 	mov eax, ecx
-	lea rsi, bullets_arr
+	lea rsi, [bullets_arr]
 	call array.removeAt
 	mov eax, 1
 	jmp _end
@@ -96,9 +96,9 @@ drawAll:
 	mov r14d, SCREEN_WIDTH
 	mov r15d, SCREEN_HEIGHT
 
-	lea rsi, bullets_arr
-	lea r8, bullet_draw
-	jmp array_forEach
+	lea rsi, [bullets_arr]
+	lea r8, [draw]
+	jmp array.forEach
 
 ; Callback routine
 ; in:
@@ -112,10 +112,10 @@ draw:
 
 	xor ebx, ebx ; clear upper bits
 	xor ecx, ecx ; clear upper bits
-	mov bx, word [rdi].Bullet.pos.x + 2
-	mov cx, word [rdi].Bullet.pos.y + 2
+	mov bx, word [rdi + Bullet.pos.x + 2]
+	mov cx, word [rdi + Bullet.pos.y + 2]
 
-	cmp [rdi].Bullet.is_evil, 0
+	cmp [rdi + Bullet.is_evil], 0
 	je @f
 		mov r8d, [evil_color]
 		jmp decideColorEnd

@@ -196,36 +196,36 @@ draw1bppSprite:
 	push r12
 	push r13
 
-	lea rdi, pixels
+	lea rdi, [pixels]
 	; mov rdi, [pixels]
 
 	mov r13, rsi
 	add rsi, sizeof Dim
 
 	; NOTE: will need to add Y pos logic here if ever have a spritesheet with multiple rows of sprites
-	mov eax, [r9].Rect.pos.x
+	mov eax, [r9 + Rect.pos.x]
 	shr eax, 3 ; /8
 	add rsi, rax
 
 	; set x
 	xor eax, eax
-	mov ax, word [rdx].Point.x + 2
+	mov ax, word [rdx + Point.x + 2]
 	cwde
-	mov ebx, [r9].Rect.dim.w
+	mov ebx, [r9 + Rect.dim.w]
 	sar ebx, 1
 	sub eax, ebx
 	mov ebx, eax
 	; set y
 	xor eax, eax
-	mov ax, word [rdx].Point.y + 2
+	mov ax, word [rdx + Point.y + 2]
 	cwde
-	mov ecx, [r9].Rect.dim.h
+	mov ecx, [r9 + Rect.dim.h]
 	sar ecx, 1
 	sub eax, ecx
 	mov ecx, eax
 	; w and h counters
-	mov r10d, [r9].Rect.dim.w
-	mov r11d, [r9].Rect.dim.h
+	mov r10d, [r9 + Rect.dim.w]
+	mov r11d, [r9 + Rect.dim.h]
 
 	xor r12d, r12d ; bit position index
 
@@ -248,14 +248,14 @@ draw1bppSprite:
 			jne colLoop
 		rowNext:
 		; wrap around to next line of pixels in this particular rect
-		mov eax, [r13].Dim.w
+		mov eax, [r13 + Dim.w]
 		add rsi, rax
-		mov eax, [r9].Rect.dim.w
+		mov eax, [r9 + Rect.dim.w]
 		shr eax, 3 ; /8
 		sub rsi, rax
 
-		sub ebx, [r9].Rect.dim.w
-		mov r10d, [r9].Rect.dim.w
+		sub ebx, [r9 + Rect.dim.w]
+		mov r10d, [r9 + Rect.dim.w]
 		inc ecx
 		dec r11d
 		jne rowLoop
@@ -284,7 +284,7 @@ drawCircle:
 	mov rbp, rsp
 	sub rsp, 24
 
-	lea rdi, pixels
+	lea rdi, [pixels]
 	; mov rdi, [pixels]
 
 	mov dword [rsp + 8], ebx
@@ -332,14 +332,14 @@ drawCircle:
 	ret
 
 macro screen_mDrawLine point1*, point2*
-	mov eax, [point1].Point.x
-	mov [screen_point1].x, eax
-	mov eax, [point1].Point.y
-	mov [screen_point1].y, eax
-	mov eax, [point2].Point.x
-	mov [screen_point2].x, eax
-	mov eax, [point2].Point.y
-	mov [screen_point2].y, eax
+	mov eax, [point1 + Point.x]
+	mov [screen_point1.x], eax
+	mov eax, [point1 + Point.y]
+	mov [screen_point1.y], eax
+	mov eax, [point2 + Point.x]
+	mov [screen_point2.x], eax
+	mov eax, [point2 + Point.y]
+	mov [screen_point2.y], eax
 	call screen.drawLine
 end macro
 
@@ -364,14 +364,14 @@ drawLine:
 	mov [is_ydiff_neg], 0
 
 	; rdi = pointer into pixels
-	lea rdi, pixels
+	lea rdi, [pixels]
 	; mov rdi, [pixels]
 	mov r14d, SCREEN_WIDTH
 	mov r15d, SCREEN_HEIGHT
 
 	; x_diff = |p2.x - p1.x|
-	mov eax, [screen_point2].x
-	sub eax, [screen_point1].x
+	mov eax, [screen_point2.x]
+	sub eax, [screen_point1.x]
 	mov ebx, eax
 	shl ebx, 1
 	rcl [is_xdiff_neg], 1
@@ -379,8 +379,8 @@ drawLine:
 	mov [x_diff], eax
 
 	; y_diff = |p2.y - p1.y|
-	mov eax, [screen_point2].y
-	sub eax, [screen_point1].y
+	mov eax, [screen_point2.y]
+	sub eax, [screen_point1.y]
 	mov ebx, eax
 	shl ebx, 1
 	rcl [is_ydiff_neg], 1
@@ -406,8 +406,8 @@ drawLine:
 		idiv ebx
 		mov [x_add], eax
 
-		mov ebx, [screen_point1].x
-		mov ecx, [screen_point1].y
+		mov ebx, [screen_point1.x]
+		mov ecx, [screen_point1.y]
 
 		mov r11d, [y_diff]
 		mov r10d, 00008000h ; 0.5 fixed point
@@ -484,8 +484,8 @@ drawLine:
 		idiv ebx
 		mov [y_add], eax
 
-		mov ebx, [screen_point1].x
-		mov ecx, [screen_point1].y
+		mov ebx, [screen_point1.x]
+		mov ecx, [screen_point1.y]
 
 		mov r11d, [x_diff]
 		mov r10d, 00008000h ; 0.5 fixed point
@@ -561,7 +561,7 @@ PRESS_ANY_KEY_FULL_WIDTH := (press_any_key_text_len * PRESS_ANY_KEY_CHAR_WIDTH) 
 PRESS_ANY_KEY_FIRST_X    := (((SCREEN_WIDTH / 2) - (PRESS_ANY_KEY_FULL_WIDTH / 2)) + (FONT_SM_CHAR_WIDTH / 2)) shl 16
 
 ; in:
-	; set [font_current_char_pos].y
+	; set [font_current_char_pos.y]
 drawPressAnyKey:
 	cmp [screen_show_press_any_key], 0
 	je _ret
@@ -574,19 +574,19 @@ drawPressAnyKey:
 	push r9
 	push r14
 
-	lea rdx, font_current_char_pos
+	lea rdx, [font_current_char_pos]
 	mov rsi, [font_small_spr_data]
 	mov r8d, [gray_color]
-	lea r9, font_current_char_rect
-	lea r14, screen_setPixelOnscreenVerified
+	lea r9, [font_current_char_rect]
+	lea r14, [screen_setPixelOnscreenVerified]
 
-	mov [font_current_char_pos].x, PRESS_ANY_KEY_FIRST_X
-	mov [font_current_char_rect].pos.x, 0
-	mov [font_current_char_rect].pos.y, 0
-	mov [font_current_char_rect].dim.w, FONT_SM_CHAR_WIDTH
-	mov [font_current_char_rect].dim.h, FONT_SM_CHAR_HEIGHT
+	mov [font_current_char_pos.x], PRESS_ANY_KEY_FIRST_X
+	mov [font_current_char_rect.pos.x], 0
+	mov [font_current_char_rect.pos.y], 0
+	mov [font_current_char_rect.dim.w], FONT_SM_CHAR_WIDTH
+	mov [font_current_char_rect.dim.h], FONT_SM_CHAR_HEIGHT
 
-	lea rbx, press_any_key_text
+	lea rbx, [press_any_key_text]
 	xor ecx, ecx
 	charLoop:
 		xor eax, eax
@@ -596,12 +596,12 @@ drawPressAnyKey:
 		je drawCharEnd
 		sub al, 'A'
 		imul eax, FONT_SM_CHAR_WIDTH
-		mov [font_current_char_rect].pos.x, eax
+		mov [font_current_char_rect.pos.x], eax
 
 		call screen.draw1bppSprite
 
 		drawCharEnd:
-		add [font_current_char_pos].x, PRESS_ANY_KEY_CHAR_WIDTH shl 16
+		add [font_current_char_pos.x], PRESS_ANY_KEY_CHAR_WIDTH shl 16
 
 		inc ecx
 		cmp ecx, press_any_key_text_len
@@ -619,7 +619,7 @@ drawPressAnyKey:
 
 clearPixelBuffer:
 	mov ecx, (SCREEN_WIDTH*SCREEN_HEIGHT*4) / 32
-	lea rdi, pixels
+	lea rdi, [pixels]
 	; mov rdi, [pixels]
 	vmovdqu ymm0, ymmword [zero64]
 	_loop:

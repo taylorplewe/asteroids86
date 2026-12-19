@@ -41,10 +41,10 @@ xinput_vibration           XINPUT_VIBRATION <>
 
 macro windows_vibrate_controller motor_val_l*, motor_val_r*, num_frames*
     mov [stop_rumble_counter], num_frames
-    mov [xinput_vibration].w_left_motor_speed, motor_val_l
-    mov [xinput_vibration].w_right_motor_speed, motor_val_r
+    mov [xinput_vibration.w_left_motor_speed], motor_val_l
+    mov [xinput_vibration.w_right_motor_speed], motor_val_r
     mov ecx, [gamepad_ind]
-    lea rdx, xinput_vibration
+    lea rdx, [xinput_vibration]
     call [xinput_set_state_fn]
 end macro
 
@@ -84,33 +84,33 @@ wnd_proc:
     jne keys_end
     cmp r8, 'W'
     jne @f
-        bts [input].buttons_down, Keys.Boost
-        mov [input].boost_val, 7fffh
+        bts [input.buttons_down], Keys.Boost
+        mov [input.boost_val], 7fffh
         jmp keys_end
     @@:
     cmp r8, 'D'
     jne @f
-        bts [input].buttons_down, Keys.Right
+        bts [input.buttons_down], Keys.Right
         jmp keys_end
     @@:
     cmp r8, 'A'
     jne @f
-        bts [input].buttons_down, Keys.Left
+        bts [input.buttons_down], Keys.Left
         jmp keys_end
     @@:
     cmp r8, 'S'
     jne @f
-        bts [input].buttons_down, Keys.Teleport
+        bts [input.buttons_down], Keys.Teleport
         jmp keys_end
     @@:
     cmp r8, 'L'
     jne @f
-        bts [input].buttons_down, Keys.Fire
+        bts [input.buttons_down], Keys.Fire
         jmp keys_end
     @@:
     cmp r8, VK_ESCAPE
     jne @f
-        bts [input].buttons_down, Keys.Pause
+        bts [input.buttons_down], Keys.Pause
         jmp keys_end
     @@:
     jmp keys_end
@@ -122,32 +122,32 @@ wnd_proc:
     jne keys_end
     cmp r8, 'W'
     jne @f
-        btc [input].buttons_down, Keys.Boost
+        btc [input.buttons_down], Keys.Boost
         jmp keys_end
     @@:
     cmp r8, 'D'
     jne @f
-        btc [input].buttons_down, Keys.Right
+        btc [input.buttons_down], Keys.Right
         jmp keys_end
     @@:
     cmp r8, 'A'
     jne @f
-        btc [input].buttons_down, Keys.Left
+        btc [input.buttons_down], Keys.Left
         jmp keys_end
     @@:
     cmp r8, 'S'
     jne @f
-        btc [input].buttons_down, Keys.Teleport
+        btc [input.buttons_down], Keys.Teleport
         jmp keys_end
     @@:
     cmp r8, 'L'
     jne @f
-        btc [input].buttons_down, Keys.Fire
+        btc [input.buttons_down], Keys.Fire
         jmp keys_end
     @@:
     cmp r8, VK_ESCAPE
     jne @f
-        btc [input].buttons_down, Keys.Pause
+        btc [input.buttons_down], Keys.Pause
         jmp keys_end
     @@:
 
@@ -167,18 +167,18 @@ wnd_proc:
 
     wm_paint:
     mov rcx, [hwnd]
-    lea rdx, window_rect
+    lea rdx, [window_rect]
     call GetClientRect
 
     mov rcx, [hwnd]
-    lea rdx, paint
+    lea rdx, [paint]
     call BeginPaint
 
     mov rcx, rax
     call windows.stretch_di_bits
 
     mov rcx, [hwnd]
-    lea rdx, paint
+    lea rdx, [paint]
     call EndPaint
 
     xor rax, rax
@@ -195,7 +195,7 @@ init:
     mov rbp, rsp
     sub rsp, 200h ; random number that should be plenty
 
-    lea rcx, clock_freq
+    lea rcx, [clock_freq]
     call QueryPerformanceFrequency
 
     ; set timer granularity
@@ -206,17 +206,17 @@ init:
     mov [is_controller_connected], 0
     mov [is_xinput_loaded], 0
     ; try xinput1_4.dll
-    lea rcx, xinput_name_1_4_dll
+    lea rcx, [xinput_name_1_4_dll]
     call LoadLibraryA
     test rax, rax
     jne xinput_get_fns
     ; try xinput9_1_0.dll
-    lea rcx, xinput_name_9_1_0_dll
+    lea rcx, [xinput_name_9_1_0_dll]
     call LoadLibraryA
     test rax, rax
     jne xinput_get_fns
     ; try xinput1_3.dll
-    lea rcx, xinput_name_1_3_dll
+    lea rcx, [xinput_name_1_3_dll]
     call LoadLibraryA
     test rax, rax
     je xinput_load_end ; well we tried (could log error here)
@@ -224,53 +224,53 @@ init:
     inc [is_xinput_loaded]
     mov rcx, rax ; HMODULE of loaded xinput DLL
     mov [rsp + MSVC_SHADOW_SIZE], rcx
-    lea rdx, xinput_name_get_state_proc
+    lea rdx, [xinput_name_get_state_proc]
     call GetProcAddress
     mov [xinput_get_state_fn], rax
     mov rcx, [rsp + MSVC_SHADOW_SIZE]
-    lea rdx, xinput_name_set_state_proc
+    lea rdx, [xinput_name_set_state_proc]
     call GetProcAddress
     mov [xinput_set_state_fn], rax
     xinput_load_end:
 
-    mov [bitmap_info].bmi_header.bi_size, sizeof BITMAPINFOHEADER
-    mov [bitmap_info].bmi_header.bi_width, SCREEN_WIDTH
-    mov [bitmap_info].bmi_header.bi_height, -SCREEN_HEIGHT ; TODO: flip this and see if it un-breaks stuff
-    mov [bitmap_info].bmi_header.bi_planes, 1
-    mov [bitmap_info].bmi_header.bi_bit_count, 32
-    mov [bitmap_info].bmi_header.bi_compression, BI_RGB
-    mov [bitmap_info].bmi_header.bi_size_image, 0
-    mov [bitmap_info].bmi_header.bi_x_pels_per_meter, 0
-    mov [bitmap_info].bmi_header.bi_y_pels_per_meter, 0
-    mov [bitmap_info].bmi_header.bi_clr_used, 0
-    mov [bitmap_info].bmi_header.bi_clr_important, 0
+    mov [bitmap_info.bmi_header.bi_size], sizeof BITMAPINFOHEADER
+    mov [bitmap_info.bmi_header.bi_width], SCREEN_WIDTH
+    mov [bitmap_info.bmi_header.bi_height], -SCREEN_HEIGHT ; TODO: flip this and see if it un-breaks stuff
+    mov [bitmap_info.bmi_header.bi_planes], 1
+    mov [bitmap_info.bmi_header.bi_bit_count], 32
+    mov [bitmap_info.bmi_header.bi_compression], BI_RGB
+    mov [bitmap_info.bmi_header.bi_size_image], 0
+    mov [bitmap_info.bmi_header.bi_x_pels_per_meter], 0
+    mov [bitmap_info.bmi_header.bi_y_pels_per_meter], 0
+    mov [bitmap_info.bmi_header.bi_clr_used], 0
+    mov [bitmap_info.bmi_header.bi_clr_important], 0
 
     xor rcx, rcx
     call GetModuleHandleA
     mov [h_instance], rax
 
-    mov [window_class].WNDCLASS.style, CS_OWNDC or CS_HREDRAW or CS_VREDRAW
-    mov dword [window_class].WNDCLASS.style + 4, 0
-    lea rax, windows_wnd_proc
-    mov [window_class].WNDCLASS.lpfn_wnd_proc, rax
-    lea rax, class_name
-    mov [window_class].WNDCLASS.lpsz_class_name, rax
-    mov [window_class].WNDCLASS.h_instance, rcx
-    mov [window_class].WNDCLASS.cb_cls_extra, 0
-    mov [window_class].WNDCLASS.cb_wnd_extra, 0
-    mov [window_class].WNDCLASS.h_icon, 0
-    mov [window_class].WNDCLASS.h_cursor, 0
-    mov [window_class].WNDCLASS.hbr_bg, 0
-    mov [window_class].WNDCLASS.lpsz_menu_name, 0
+    mov [window_class.style], CS_OWNDC or CS_HREDRAW or CS_VREDRAW
+    mov dword [window_class.WNDCLASS.style + 4], 0
+    lea rax, [windows_wnd_proc]
+    mov [window_class.lpfn_wnd_proc], rax
+    lea rax, [class_name]
+    mov [window_class.lpsz_class_name], rax
+    mov [window_class.h_instance], rcx
+    mov [window_class.cb_cls_extra], 0
+    mov [window_class.cb_wnd_extra], 0
+    mov [window_class.h_icon], 0
+    mov [window_class.h_cursor], 0
+    mov [window_class.hbr_bg], 0
+    mov [window_class.lpsz_menu_name], 0
 
-    lea rcx, window_class
+    lea rcx, [window_class]
     call RegisterClassA
     test eax, eax
     je _end
 
     xor ecx, ecx
-    lea rdx, class_name
-    lea r8, window_name
+    lea rdx, [class_name]
+    lea r8, [window_name]
     ; mov r9d, WS_OVERLAPPEDWINDOW
     xor r9, r9
     mov qword [rsp + MSVC_SHADOW_SIZE + 38h], 0
@@ -288,14 +288,14 @@ init:
     je win_error
 
     ; fullscreen
-    mov [monitor_info].cb_size, sizeof MONITORINFO
+    mov [monitor_info.cb_size], sizeof MONITORINFO
 
     mov rcx, [hwnd]
     mov edx, MONITOR_DEFAULTTOPRIMARY
     callms MonitorFromWindow
 
     mov rcx, rax
-    lea rdx, monitor_info
+    lea rdx, [monitor_info]
     call GetMonitorInfoA
     test rax, rax
     je fullscreen_end
@@ -308,13 +308,13 @@ init:
 
     mov rcx, [hwnd]
     mov rdx, HWND_TOP
-    mov r8d, [monitor_info].rc_monitor.left
-    mov r9d, [monitor_info].rc_monitor.top
-    mov eax, [monitor_info].rc_monitor.right
-    sub eax, [monitor_info].rc_monitor.left
+    mov r8d, [monitor_info.rc_monitor.left]
+    mov r9d, [monitor_info.rc_monitor.top]
+    mov eax, [monitor_info.rc_monitor.right]
+    sub eax, [monitor_info.rc_monitor.left]
     mov qword [rsp + MSVC_SHADOW_SIZE + 00h], rax
-    mov eax, [monitor_info].rc_monitor.bottom
-    sub eax, [monitor_info].rc_monitor.top
+    mov eax, [monitor_info.rc_monitor.bottom]
+    sub eax, [monitor_info.rc_monitor.top]
     mov qword [rsp + MSVC_SHADOW_SIZE + 08h], rax
     mov qword [rsp + MSVC_SHADOW_SIZE + 10h], SWP_FRAMECHANGED or SWP_NOOWNERZORDER
     call SetWindowPos
@@ -350,12 +350,12 @@ update:
     ; or rdx, rax
     ; mov [ticks_start], rdx
 
-    lea rcx, ticks_start
+    lea rcx, [ticks_start]
     call QueryPerformanceCounter
 
     ; message loop
     _loop:
-        lea rcx, msg
+        lea rcx, [msg]
         xor rdx, rdx
         xor r8, r8
         xor r9, r9
@@ -364,16 +364,16 @@ update:
         test rax, rax ; _Out_ LPMSG lpMsg
         je loop_end
 
-        cmp [msg].message, WM_QUIT
+        cmp [msg.message], WM_QUIT
         jne @f
             mov [is_running], 0
             jmp loop_end
         @@:
 
-        lea rcx, msg
+        lea rcx, [msg]
         call TranslateMessage
 
-        lea rcx, msg
+        lea rcx, [msg]
         call DispatchMessageA
 
         jmp _loop
@@ -382,7 +382,7 @@ update:
     ; TODO: can probably get rid of is_controller_connected and just zero buttons_down if any buttons on the controller are pressed
     cmp [is_controller_connected], 0
     je @f
-        mov [input].buttons_down, 0
+        mov [input.buttons_down], 0
     @@:
     cmp [is_xinput_loaded], 0
     je xinput_controller_poll_loop_end
@@ -393,70 +393,70 @@ update:
         mov [rsp + MSVC_SHADOW_SIZE], rcx
         mov [gamepad_ind], ecx
 
-        lea rdx, xinput_state
+        lea rdx, [xinput_state]
         call [xinput_get_state_fn]
         test eax, eax
         jne xinput_controller_poll_loop_next
 
         ; buttons
-        mov ax, [xinput_state].gamepad.w_buttons
+        mov ax, [xinput_state.gamepad.w_buttons]
         test ax, ax
         je axis
         mov [is_controller_connected], 1
 
         test ax, XINPUT_GAMEPAD_A or XINPUT_GAMEPAD_B
         je @f
-            bts [input].buttons_down, Keys.Fire
+            bts [input.buttons_down], Keys.Fire
             ; rumble gamepad
         @@:
 
         test ax, XINPUT_GAMEPAD_X or XINPUT_GAMEPAD_Y or XINPUT_GAMEPAD_DPAD_DOWN
         je @f
-            bts [input].buttons_down, Keys.Teleport
+            bts [input.buttons_down], Keys.Teleport
         @@:
 
         test ax, XINPUT_GAMEPAD_DPAD_UP
         je @f
-            bts [input].buttons_down, Keys.Boost
-            mov [input].boost_val, 7fffh
+            bts [input.buttons_down], Keys.Boost
+            mov [input.boost_val], 7fffh
         @@:
 
         test ax, XINPUT_GAMEPAD_DPAD_LEFT
         je @f
-            bts [input].buttons_down, Keys.Left
+            bts [input.buttons_down], Keys.Left
         @@:
 
         test ax, XINPUT_GAMEPAD_DPAD_RIGHT
         je @f
-            bts [input].buttons_down, Keys.Right
+            bts [input.buttons_down], Keys.Right
         @@:
 
         test ax, XINPUT_GAMEPAD_START
         je @f
-            bts [input].buttons_down, Keys.Pause
+            bts [input.buttons_down], Keys.Pause
         @@:
 
         axis:
         STICK_TURN_DEADZONE_ABS := 6000h
-        mov ax, [xinput_state].gamepad.s_thumb_lx
+        mov ax, [xinput_state.gamepad.s_thumb_lx]
         cmp ax, STICK_TURN_DEADZONE_ABS
         jl @f
-            bts [input].buttons_down, Keys.Right
+            bts [input.buttons_down], Keys.Right
             jmp stick_turn_end
         @@:
         cmp ax, -STICK_TURN_DEADZONE_ABS
         jg stick_turn_end
-            bts [input].buttons_down, Keys.Left
+            bts [input.buttons_down], Keys.Left
         stick_turn_end:
 
         TRIGGER_DEADZONE := 32
-        movzx eax, [xinput_state].gamepad.b_right_trigger
+        movzx eax, [xinput_state.gamepad.b_right_trigger]
         cmp eax, TRIGGER_DEADZONE
         jb @f
-            bts [input].buttons_down, Keys.Boost
+            bts [input.buttons_down], Keys.Boost
             mov [is_controller_connected], 1
             imul eax, 128
-            mov [input].boost_val, ax
+            mov [input.boost_val], ax
         @@:
 
         jmp xinput_controller_poll_loop_end
@@ -486,7 +486,7 @@ throttle:
     ; shl rdx, 20h
     ; or rdx, rax
     ; ticks_end in rdx
-    lea rcx, ticks_end
+    lea rcx, [ticks_end]
     callms QueryPerformanceCounter
     mov rax, [ticks_end]
 
@@ -513,7 +513,7 @@ draw:
     and rsp, not 8
 
     mov rcx, [hwnd]
-    lea rdx, window_rect
+    lea rdx, [window_rect]
     call GetClientRect
 
     mov rcx, [hwnd]
@@ -542,18 +542,18 @@ stretch_di_bits:
     ; rcx (HDC) = param
     xor edx, edx
     xor r8d, r8d
-    mov r9d, [window_rect].right
-    sub r9d, [window_rect].left
-    mov r10d, [window_rect].bottom
-    sub r10d, [window_rect].top
+    mov r9d, [window_rect.right]
+    sub r9d, [window_rect.left]
+    mov r10d, [window_rect.bottom]
+    sub r10d, [window_rect.top]
     mov dword [rsp + MSVC_SHADOW_SIZE + 00h], r10d
     mov dword [rsp + MSVC_SHADOW_SIZE + 08h], 0
     mov dword [rsp + MSVC_SHADOW_SIZE + 10h], 0
     mov dword [rsp + MSVC_SHADOW_SIZE + 18h], SCREEN_WIDTH
     mov dword [rsp + MSVC_SHADOW_SIZE + 20h], SCREEN_HEIGHT
-    lea rax, pixels
+    lea rax, [pixels]
     mov qword [rsp + MSVC_SHADOW_SIZE + 28h], rax
-    lea rax, bitmap_info
+    lea rax, [bitmap_info]
     mov qword [rsp + MSVC_SHADOW_SIZE + 30h], rax
     mov dword [rsp + MSVC_SHADOW_SIZE + 38h], DIB_RGB_COLORS
     mov dword [rsp + MSVC_SHADOW_SIZE + 40h], SRCCOPY

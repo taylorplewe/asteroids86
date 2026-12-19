@@ -14,13 +14,13 @@ namespace array
 ; out:
     ; rax - pointer to new element if successful, 0 otherwise
 push:
-	mov eax, [rsi].Array.data.len
-	cmp eax, [rsi].Array.cap
+	mov eax, [rsi + Array.data.len]
+	cmp eax, [rsi + Array.cap]
 	jge atCapacity
 
-	inc [rsi].Array.data.len
-    imul rax, [rsi].Array.el_size
-    mov rsi, [rsi].Array.data.pntr
+	inc [rsi + Array.data.len]
+    imul rax, [rsi + Array.el_size]
+    mov rsi, [rsi + Array.data.pntr]
 	add rax, rsi
 
 	ret
@@ -36,9 +36,9 @@ removeAt:
 	push rcx
 	push rdi
 
-	mov rcx, [rsi].Array.el_size
+	mov rcx, [rsi + Array.el_size]
 	imul eax, ecx
-	mov rdi, [rsi].Array.data.pntr
+	mov rdi, [rsi + Array.data.pntr]
 	add rdi, rax
 
 	call array.removeEl
@@ -56,13 +56,13 @@ removeEl:
 	push rsi
 	push rdi
 
-	dec [rsi].Array.data.len
+	dec [rsi + Array.data.len]
 	je _end
 
-	mov rcx, [rsi].Array.el_size
-	mov eax, [rsi].Array.data.len
+	mov rcx, [rsi + Array.el_size]
+	mov eax, [rsi + Array.data.len]
 	imul eax, ecx
-	mov rsi, [rsi].Array.data.pntr
+	mov rsi, [rsi + Array.data.pntr]
 	add rsi, rax
 
 	xor eax, eax
@@ -89,9 +89,9 @@ forEach:
 	push rcx
 	push rdi
 
-	cmp [rsi].Array.data.len, 0
+	cmp [rsi + Array.data.len], 0
 	je _end
-	mov rdi, [rsi].Array.data.pntr
+	mov rdi, [rsi + Array.data.pntr]
 	xor ecx, ecx
 	_loop:
 		call r8
@@ -101,10 +101,10 @@ forEach:
 		cmp eax, -1
 		je _end
 
-		add rdi, [rsi].Array.el_size
+		add rdi, [rsi + Array.el_size]
 		inc ecx
 		nextCmp:
-		cmp ecx, [rsi].Array.data.len
+		cmp ecx, [rsi + Array.data.len]
 		jl _loop
 
 	_end:
@@ -115,10 +115,10 @@ forEach:
 ; in:
 	; rsi - pointer to Array
 clear:
-	mov [rsi].Array.data.len, 0
-	; mov ecx, [rsi].Array.cap
-	; imul rcx, [rsi].Array.el_size
-	; mov rsi, [rsi].Array.data.pntr
+	mov [rsi + Array.data.len], 0
+	; mov ecx, [rsi + Array.cap]
+	; imul rcx, [rsi + Array.el_size]
+	; mov rsi, [rsi + Array.data.pntr]
 	; _loop:
 	; 	mov byte [rsi], 0
 	; 	inc rsi

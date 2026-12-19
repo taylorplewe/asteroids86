@@ -35,8 +35,8 @@ include 'title.s'
 
 section '.data' data readable writeable
 
-window_title byte "asteroids86", 0
-icon_path    byte "art\asteroid_512.bmp", 0
+window_title db "asteroids86", 0
+icon_path    db "art\asteroid_512.bmp", 0
 
 
 section '.bss' data readable writeable
@@ -74,24 +74,24 @@ main:
 		; set pressed & released keys
 		; pressed = (down ^ prev) & down
 		; released = (down ^ prev) & prev
-		mov eax, [input].buttons_down
+		mov eax, [input.buttons_down]
 		mov ebx, [keys_prev]
 		xor ebx, eax
 		mov ecx, ebx
 		and ecx, [keys_prev]
-		mov [input].buttons_released, ecx
-		and ebx, [input].buttons_down
-		mov [input].buttons_pressed, ebx
+		mov [input.buttons_released], ecx
+		and ebx, [input.buttons_down]
+		mov [input.buttons_pressed], ebx
 		mov [keys_prev], eax
 
-		bt [input].buttons_pressed, Keys.Pause
+		bt [input.buttons_pressed], Keys.Pause
 		jnc @f
 			xor [is_paused], 1
 		@@:
 
 		mov [event_bus], 0
 
-		lea rdi, input
+		lea rdi, [input]
 		cmp [mode], Mode.Game
 		je doGameTick
 			call title.tick

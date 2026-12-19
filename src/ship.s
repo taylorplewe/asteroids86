@@ -41,14 +41,14 @@ ship:
 namespace ship
 
 respawn:
-	mov [ship].x, SCREEN_WIDTH/2 shl 16
-	mov [ship].y, SCREEN_HEIGHT/2 shl 16
+	mov [ship.x], SCREEN_WIDTH/2 shl 16
+	mov [ship.y], SCREEN_HEIGHT/2 shl 16
 	xor eax, eax
-	mov [ship].rot, al
-	mov [ship].velocity.x, eax
-	mov [ship].velocity.y, eax
-	mov [ship].respawn_counter, 0
-	mov [ship].is_boosting, 0
+	mov [ship.rot], al
+	mov [ship.velocity.x], eax
+	mov [ship.velocity.y], eax
+	mov [ship.respawn_counter], 0
+	mov [ship.is_boosting], 0
 	mov [ship_num_flashes_left], SHIP_NUM_FLASHES
 	mov [ship_flash_counter], SHIP_FLASH_COUNTER_AMT
 	mov [ship_teleport_shrink_vals_ind], 0
@@ -59,35 +59,35 @@ respawn:
 ; in:
 	; rdi - pointer to Input struct
 update:
-	cmp [ship].respawn_counter, 0
+	cmp [ship.respawn_counter], 0
 	je normalUpdate
-		dec [ship].respawn_counter
+		dec [ship.respawn_counter]
 		jne @f
 		call ship.respawn
-		lea r8, ship_base_points
-		lea r9, ship_points
+		lea r8, [ship_base_points]
+		lea r9, [ship_points]
 		call ship.setAllPoints
 		@@:
 		ret
 	normalUpdate:
-	bt [rdi].Input.buttons_down, Keys.Left
+	bt [rdi + Input.buttons_down], Keys.Left
 	jnc @f
-		sub [ship].rot, 3
+		sub [ship.rot], 3
 		jmp turnCheckEnd
 	@@:
-	bt [rdi].Input.buttons_down, Keys.Right
+	bt [rdi + Input.buttons_down], Keys.Right
 	jnc @f
-		add [ship].rot, 3
+		add [ship.rot], 3
 	@@:
 	turnCheckEnd:
 
-	bt [rdi].Input.buttons_pressed, Keys.Fire
+	bt [rdi + Input.buttons_pressed], Keys.Fire
 	jnc @f
-		mov r8d, [ship_points].x
+		mov r8d, [ship_points.x]
 		shl r8d, 16
-		mov r9d, [ship_points].y
+		mov r9d, [ship_points.y]
 		shl r9d, 16
-		mov r10b, [ship].rot
+		mov r10b, [ship.rot]
 		xor r11d, r11d ; not evil
 		push rdi
 		call bullet.create
@@ -98,21 +98,21 @@ update:
 
 		; kick
 		xor rax, rax
-		mov al, [ship].rot
+		mov al, [ship.rot]
 		add al, 128
 		mov bl, al
 		call sin
 		cdqe
 		imul rax, SHIP_VELOCITY_KICK
 		sar rax, 31
-		add [ship].velocity.x, eax
+		add [ship.velocity.x], eax
 		xor rax, rax
 		mov al, bl
 		call cos
 		cdqe
 		imul rax, SHIP_VELOCITY_KICK
 		sar rax, 31
-		sub [ship].velocity.y, eax
+		sub [ship.velocity.y], eax
 	@@:
 
 	; teleport animation
@@ -135,7 +135,7 @@ update:
 				mov [ship_teleport_shrink_vals_ind], eax
 	teleportAnimEnd:
 
-	bt [rdi].Input.buttons_pressed, Keys.Teleport
+	bt [rdi + Input.buttons_pressed], Keys.Teleport
 	jnc @f
 	cmp [ship_teleport_shrink_vals_ind], 0
 	jne @f
@@ -143,86 +143,86 @@ update:
 	@@:
 
 	; boost
-	mov [ship].is_boosting, 0
-	bt [rdi].Input.buttons_down, Keys.Boost
+	mov [ship.is_boosting], 0
+	bt [rdi + Input.buttons_down], Keys.Boost
 	jnc boostEnd
-		inc [ship].is_boosting
+		inc [ship.is_boosting]
 
 		; velocity bounds check
 		xor ebx, ebx
-		mov bx, [rdi].Input.boost_val
+		mov bx, [rdi + Input.boost_val]
 		imul rbx, SHIP_VELOCITY_MAX
 		shr rbx, 15  ; ebx = +max
 		mov ecx, ebx
 		neg ecx      ; ecx = -max
-		mov eax, [ship].velocity.x
+		mov eax, [ship.velocity.x]
 		cmp eax, ebx
 		jg boostEnd
 		cmp eax, ecx
 		jle boostEnd
 		yVeloCheck:
-		mov eax, [ship].velocity.y
+		mov eax, [ship.velocity.y]
 		cmp eax, ebx
 		jg boostEnd
 		cmp eax, ecx
 		jle boostEnd
 
 		xor ebx, ebx
-		mov bx, [rdi].Input.boost_val
+		mov bx, [rdi + Input.boost_val]
 		imul rbx, SHIP_VELOCITY_ACCEL
 		shr rbx, 15
 
 		xor rax, rax
-		mov al, [ship].rot
+		mov al, [ship.rot]
 		call sin
 		cdqe
 		imul rax, rbx
 		sar rax, 31
-		add [ship].velocity.x, eax
+		add [ship.velocity.x], eax
 
 		xor rax, rax
-		mov al, [ship].rot
+		mov al, [ship.rot]
 		call cos
 		cdqe
 		imul rax, rbx
 		sar rax, 31
-		sub [ship].velocity.y, eax
+		sub [ship.velocity.y], eax
 	boostEnd:
 
 	; drag
-	mov eax, [ship].velocity.x
+	mov eax, [ship.velocity.x]
 	test eax, eax
 	je @f
 		cdqe
 		imul rax, SHIP_VELOCITY_DRAG
 		sar rax, 16
-		mov [ship].velocity.x, eax
+		mov [ship.velocity.x], eax
 	@@:
-	mov eax, [ship].velocity.y
+	mov eax, [ship.velocity.y]
 	test eax, eax
 	je @f
 		cdqe
 		imul rax, SHIP_VELOCITY_DRAG
 		sar rax, 16
-		mov [ship].velocity.y, eax
+		mov [ship.velocity.y], eax
 	@@:
 
 	; add velocity to position
-	mov eax, [ship].velocity.x
-	add [ship].x, eax
-	mov eax, [ship].velocity.y
-	add [ship].y, eax
+	mov eax, [ship.velocity.x]
+	add [ship.x], eax
+	mov eax, [ship.velocity.y]
+	add [ship.y], eax
 
 	; wrap position
-	lea rsi, ship
+	lea rsi, [ship]
 	call wrapPointAroundScreen
 
-	lea r8, ship_base_points
-	lea r9, ship_points
+	lea r8, [ship_base_points]
+	lea r9, [ship_points]
 	call ship.setAllPoints
 
 	; draw fire lines
-	cmp [ship].is_boosting, 0
+	cmp [ship.is_boosting], 0
 	je @f
 	mov rax, [frame_counter]
 	and rax, 1b
@@ -235,7 +235,7 @@ update:
 	and r10, rax
 	shl r10, 16
 	xor ebx, ebx
-	mov bl, [ship].rot
+	mov bl, [ship.rot]
 	add bl, 128
 	call fire.create
 	@@:
@@ -271,11 +271,11 @@ setAllPoints:
 	push r11
 	push r12
 
-	mov r11b, [ship].rot
-	lea r10, ship
+	mov r11b, [ship.rot]
+	lea r10, [ship]
 	mov r12d, [ship_teleport_shrink_vals_ind]
 	shl r12d, 2
-	lea rax, shrink_vals
+	lea rax, [shrink_vals]
 	mov r12d, [rax + r12]
 
 	call applyBasePointToPoint
@@ -299,31 +299,31 @@ destroy:
 	push r8
 
 	mov rbx, qword [ship]
-	mov rcx, qword [ship].velocity
+	mov rcx, qword [ship.velocity]
 	mov edx, 36
-	mov r8b, [ship].rot
+	mov r8b, [ship.rot]
 	call shipShard.create
 
 	mov rbx, qword [ship]
-	mov rcx, qword [ship].velocity
+	mov rcx, qword [ship.velocity]
 	mov edx, 16
 	add r8b, 256/5
 	call shipShard.create
 
 	mov rbx, qword [ship]
-	mov rcx, qword [ship].velocity
+	mov rcx, qword [ship.velocity]
 	mov edx, 25
 	add r8b, 256/5
 	call shipShard.create
 
 	mov rbx, qword [ship]
-	mov rcx, qword [ship].velocity
+	mov rcx, qword [ship.velocity]
 	mov edx, 12
 	add r8b, 256/5
 	call shipShard.create
 
 	mov rbx, qword [ship]
-	mov rcx, qword [ship].velocity
+	mov rcx, qword [ship.velocity]
 	mov edx, 20
 	add r8b, 256/5
 	call shipShard.create
@@ -333,7 +333,7 @@ destroy:
 	dec [lives]
 	cmp [lives], 0
 	je gameover
-		mov [ship].respawn_counter, SHIP_RESPAWN_COUNTER
+		mov [ship.respawn_counter], SHIP_RESPAWN_COUNTER
 		jmp _end
 	gameover:
 		mov eax, GAMEOVER_TIMER_AMT
@@ -356,25 +356,25 @@ checkBullets:
 	cmp [ship_num_flashes_left], 0
 	jne noHit
 
-	mov eax, [bullets_arr].Array.data.len
+	mov eax, [bullets_arr.data.len]
 	test eax, eax
 	je _end
 	xor ecx, ecx
-	lea rsi, bullets
+	lea rsi, [bullets]
 	mainLoop:
-		cmp [rsi].Bullet.is_evil, 0
+		cmp [rsi + Bullet.is_evil], 0
 		je next
 
 		; check if bullet is inside this ship's circular hitbox, dictacted by it's 'mass'
 		; hit if (dx^2 + dy^2) <= r^2
 		xor eax, eax ; clear upper bits
-		mov ax, word [rsi].Bullet.pos.x + 2
-		sub ax, word [ship].x + 2
+		mov ax, word [rsi + Bullet.pos.x + 2]
+		sub ax, word [ship.x + 2]
 		cwde
 		imul eax, eax
 		mov r8d, eax
-		mov ax, word [rsi].Bullet.pos.y + 2
-		sub ax, word [ship].y + 2
+		mov ax, word [rsi + Bullet.pos.y + 2]
+		sub ax, word [ship.y + 2]
 		cwde
 		imul eax, eax
 		mov r9d, eax
@@ -385,7 +385,7 @@ checkBullets:
 
 		; hit!
 		push rsi
-		lea rsi, bullets_arr
+		lea rsi, [bullets_arr]
 		mov eax, ecx
 		call array.removeAt
 		pop rsi
@@ -396,7 +396,7 @@ checkBullets:
 		next:
 		add rsi, sizeof Bullet
 		inc ecx
-		cmp ecx, [bullets_arr].Array.data.len
+		cmp ecx, [bullets_arr.data.len]
 		jb mainLoop
 
 	noHit:
@@ -424,16 +424,16 @@ teleport:
 
 		; check for asteroids
 		mov ebx, 4 ; bigger asteroid radius for checking
-		lea rsi, asteroids_arr
-		lea r8, asteroid_checkShip
+		lea rsi, [asteroids_arr]
+		lea r8, [asteroid.checkShip]
 		call array.forEach
 		; eax = 0 if free, -1 else
 		test eax, eax
 		loopne checkLoop
 
 		; check for ufos
-		lea rsi, ufos_arr
-		lea r8, ufo_checkShip
+		lea rsi, [ufos_arr]
+		lea r8, [ufo.checkShip]
 		call array.forEach
 		; eax = 0 if free, -1 else
 		test eax, eax
@@ -455,7 +455,7 @@ teleport:
 
 
 draw:
-	cmp [ship].respawn_counter, 0
+	cmp [ship.respawn_counter], 0
 	jne _end
 	mov r8d, [ship_color]
 

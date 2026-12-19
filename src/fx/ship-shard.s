@@ -34,30 +34,30 @@ namespace shipShard
 create:
 	push rsi
 
-	lea rsi, ship_shards_arr
+	lea rsi, [ship_shards_arr]
 	call array.push
 	test eax, eax
 	je _end
 
 	mov rsi, rax
-	mov qword [rsi].ShipShard.pos, rbx
-	mov qword [rsi].ShipShard.velocity, rcx
-	sar [rsi].ShipShard.velocity.x, 2
-	sar [rsi].ShipShard.velocity.y, 2
-	mov [rsi].ShipShard.len, edx
+	mov qword [rsi + ShipShard.pos], rbx
+	mov qword [rsi + ShipShard.velocity], rcx
+	sar [rsi + ShipShard.velocity.x], 2
+	sar [rsi + ShipShard.velocity.y], 2
+	mov [rsi + ShipShard.len], edx
 
 	; randomize values
 	xor eax, eax
 	rand eax
-	mov [rsi].ShipShard.rot, ax
+	mov [rsi + ShipShard.rot], ax
 	sar eax, 16 + 5 ; upper word of eax, then "and" it with 00000111.11111111b (but signed)
-	mov [rsi].ShipShard.rot_velocity, ax
+	mov [rsi + ShipShard.rot_velocity], ax
 
 	; ticks_to_live = also random
 	rdrand eax
 	and eax, 64 - 1 ; 0 - 64 (just over one second)
 	add eax, SHIP_SHARD_MIN_TICKS_TO_LIVE
-	mov [rsi].ShipShard.ticks_to_live, eax
+	mov [rsi + ShipShard.ticks_to_live], eax
 
 	; apply velocity rotation
 	; x
@@ -67,7 +67,7 @@ create:
 	cdqe
 	imul rax, SHIP_SHARD_VELOCITY_DIFF
 	sar rax, 32
-	add [rsi].ShipShard.velocity.x, eax
+	add [rsi + ShipShard.velocity.x], eax
 	; y
 	xor eax, eax
 	mov al, r8b
@@ -75,16 +75,16 @@ create:
 	cdqe
 	imul rax, SHIP_SHARD_VELOCITY_DIFF
 	sar rax, 32
-	sub [rsi].ShipShard.velocity.y, eax
+	sub [rsi + ShipShard.velocity.y], eax
 
 	_end:
 	pop rsi
 	ret
 
 updateAll:
-	lea rsi, ship_shards_arr
-	lea r8, shipShard_update
-	jmp array_forEach
+	lea rsi, [ship_shards_arr]
+	lea r8, [update]
+	jmp array.forEach
 
 ; in:
 	; rdi - pointer to ship shard
@@ -93,10 +93,10 @@ updateAll:
 update:
 	push rsi
 
-	dec [rdi].ShipShard.ticks_to_live
+	dec [rdi + ShipShard.ticks_to_live]
 	jne @f
 		; destroy it
-		lea rsi, ship_shards_arr
+		lea rsi, [ship_shards_arr]
 		call array.removeEl
 		mov eax, 1
 		jmp _end
@@ -104,17 +104,17 @@ update:
 
 	; rotate shard
 	xor eax, eax
-	mov ax, [rdi].ShipShard.rot_velocity
-	add [rdi].ShipShard.rot, ax
+	mov ax, [rdi + ShipShard.rot_velocity]
+	add [rdi + ShipShard.rot], ax
 
 	; move shard
 	; TODO: might be able to do this with 64-bit SIMD vectors?
-	mov eax, [rdi].ShipShard.velocity.x
-	add [rdi].ShipShard.pos.x, eax
-	mov eax, [rdi].ShipShard.velocity.y
-	add [rdi].ShipShard.pos.y, eax
+	mov eax, [rdi + ShipShard.velocity.x]
+	add [rdi + ShipShard.pos.x], eax
+	mov eax, [rdi + ShipShard.velocity.y]
+	add [rdi + ShipShard.pos.y], eax
 
-	lea rsi, [rdi].ShipShard.pos
+	lea rsi, [rdi + ShipShard.pos]
 	call wrapPointAroundScreen
 
 	normalExit:
@@ -127,9 +127,9 @@ drawAll:
 	mov r14d, SCREEN_WIDTH
 	mov r15d, SCREEN_HEIGHT
 
-	lea rsi, ship_shards_arr
-	lea r8, shipShard_draw
-	jmp array_forEach
+	lea rsi, [ship_shards_arr]
+	lea r8, [draw]
+	jmp array.forEach
 
 ; in:
 	; rdi - pointer to ship shard
@@ -144,47 +144,47 @@ draw:
 
 	; x
 	xor eax, eax
-	mov al, byte [rdi].ShipShard.rot + 1
+	mov al, byte [rdi + ShipShard.rot + 1]
 	call sin
 	cdqe
-	mov ebx, [rdi].ShipShard.len
+	mov ebx, [rdi + ShipShard.len]
 	imul rax, rbx
 	sar rax, 32
 	; p1
 	xor ebx, ebx
-	mov bx, word [rdi].ShipShard.pos.x + 2
+	mov bx, word [rdi + ShipShard.pos.x + 2]
 	add ebx, eax
-	mov [screen_point1].x, ebx
+	mov [screen_point1.x], ebx
 	test ebx, ebx
 	; p2
 	xor ebx, ebx
-	mov bx, word [rdi].ShipShard.pos.x + 2
+	mov bx, word [rdi + ShipShard.pos.x + 2]
 	sub ebx, eax
-	mov [screen_point2].x, ebx
+	mov [screen_point2.x], ebx
 	test ebx, ebx
 	; y
 	xor eax, eax
-	mov al, byte [rdi].ShipShard.rot + 1
+	mov al, byte [rdi + ShipShard.rot + 1]
 	call cos
 	cdqe
-	mov ebx, [rdi].ShipShard.len
+	mov ebx, [rdi + ShipShard.len]
 	imul rax, rbx
 	sar rax, 32
 	; p1
 	xor ebx, ebx
-	mov bx, word [rdi].ShipShard.pos.y + 2
+	mov bx, word [rdi + ShipShard.pos.y + 2]
 	add ebx, eax
-	mov [screen_point1].y, ebx
+	mov [screen_point1.y], ebx
 	; p2
 	xor ebx, ebx
-	mov bx, word [rdi].ShipShard.pos.y + 2
+	mov bx, word [rdi + ShipShard.pos.y + 2]
 	sub ebx, eax
-	mov [screen_point2].y, ebx
+	mov [screen_point2.y], ebx
 
 	mov r8d, [fg_color]
 
 	; fade out
-	mov ebx, [rdi].ShipShard.ticks_to_live
+	mov ebx, [rdi + ShipShard.ticks_to_live]
 	cmp ebx, 32
 	jge @f
 	    shl ebx, 3

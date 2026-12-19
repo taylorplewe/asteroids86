@@ -23,8 +23,8 @@ FONT_LG_X_V := FONT_LG_CHAR_WIDTH * 8
 
 macro font_loadSprData resource_name*, dest_spr_data*
 	xor rcx, rcx
-	lea rdx, resource_name
-	lea r8, bin_resource_type
+	lea rdx, [resource_name]
+	lea r8, [bin_resource_type]
 	call FindResourceA
 	xor rcx, rcx
 	mov rdx, rax

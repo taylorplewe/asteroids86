@@ -50,14 +50,14 @@ createBurst:
 create:
 	push rbx
 
-	lea rsi, shards_arr
+	lea rsi, [shards_arr]
 	call array.push
 	test eax, eax
 	je _end
 
 	mov rsi, rax
-	mov qword [rsi].Shard.pos, rbx
-	mov qword [rsi].Shard.velocity, rcx
+	mov qword [rsi + Shard.pos], rbx
+	mov qword [rsi + Shard.velocity], rcx
 
 	xor eax, eax
 	rand ax ; random number from 0 - 0xffff (practicaly 1.0 in 16.16 fixed point)
@@ -73,7 +73,7 @@ create:
 	cdqe
 	imul rax, rbx
 	sar rax, 32
-	add [rsi].Shard.velocity.x, eax
+	add [rsi + Shard.velocity.x], eax
 	; y
 	xor eax, eax
 	mov al, r8b
@@ -81,27 +81,27 @@ create:
 	cdqe
 	imul rax, rbx
 	sar rax, 32
-	sub [rsi].Shard.velocity.y, eax
+	sub [rsi + Shard.velocity.y], eax
 
 	rand eax
 	and eax, 11b
 	add eax, 2
-	mov [rsi].Shard.radius, eax
+	mov [rsi + Shard.radius], eax
 
 	; ticks_to_live = also random
 	rand eax
 	and eax, 64 - 1 ; 0 - 64 (just over one second)
 	add eax, SHARD_MIN_TICKS_TO_LIVE
-	mov [rsi].Shard.ticks_to_live, eax
+	mov [rsi + Shard.ticks_to_live], eax
 
 	_end:
 	pop rbx
 	ret
 
 updateAll:
-	lea rsi, shards_arr
-	lea r8, shard_update
-	jmp array_forEach
+	lea rsi, [shards_arr]
+	lea r8, [update]
+	jmp array.forEach
 
 ; in:
 	; rdi - pointer to shard
@@ -110,10 +110,10 @@ updateAll:
 update:
 	push rsi
 
-	dec [rdi].Shard.ticks_to_live
+	dec [rdi + Shard.ticks_to_live]
 	jne @f
 		; destroy it
-		lea rsi, shards_arr
+		lea rsi, [shards_arr]
 		call array.removeEl
 		mov eax, 1
 		jmp _end
@@ -121,12 +121,12 @@ update:
 
 	; move shard
 	; TODO: might be able to do this with 64-bit SIMD vectors?
-	mov eax, [rdi].ShipShard.velocity.x
-	add [rdi].ShipShard.pos.x, eax
-	mov eax, [rdi].ShipShard.velocity.y
-	add [rdi].ShipShard.pos.y, eax
+	mov eax, [rdi + ShipShard.velocity.x]
+	add [rdi + ShipShard.pos.x], eax
+	mov eax, [rdi + ShipShard.velocity.y]
+	add [rdi + ShipShard.pos.y], eax
 
-	lea rsi, [rdi].ShipShard.pos
+	lea rsi, [rdi + ShipShard.pos]
 	call wrapPointAroundScreen
 
 	normalExit:
@@ -139,9 +139,9 @@ drawAll:
 	mov r14d, SCREEN_WIDTH
 	mov r15d, SCREEN_HEIGHT
 
-	lea rsi, shards_arr
-	lea r8, shard_draw
-	jmp array_forEach
+	lea rsi, [shards_arr]
+	lea r8, [draw]
+	jmp array.forEach
 
 ; in:
 	; rdi - pointer to shard
@@ -154,7 +154,7 @@ draw:
 
 	mov r8d, [fg_color]
 	; fade out
-	mov ebx, [rdi].Shard.ticks_to_live
+	mov ebx, [rdi + Shard.ticks_to_live]
 	cmp ebx, 64
 	jge @f
 	    shl ebx, 2
@@ -172,10 +172,10 @@ draw:
 
 	xor ebx, ebx
 	xor ecx, ecx
-	mov bx, word [rdi].Shard.pos.x + 2
-	mov cx, word [rdi].Shard.pos.y + 2
+	mov bx, word [rdi + Shard.pos.x + 2]
+	mov cx, word [rdi + Shard.pos.y + 2]
 
-	mov edx, [rdi].Shard.radius ; circle radius
+	mov edx, [rdi + Shard.radius ; circle radius]
 
 	call screen.drawCircle
 

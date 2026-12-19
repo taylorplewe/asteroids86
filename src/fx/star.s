@@ -28,9 +28,9 @@ namespace star
 
 ; top-level
 generateAll:
-	lea r13, stars + Stars.x
-	lea r14, stars + Stars.y
-	lea r15, stars + Stars.luminence
+	lea r13, [stars] + Stars.x
+	lea r14, [stars] + Stars.y
+	lea r15, [stars] + Stars.luminence
 	mov ecx, NUM_STARS
 	_loop:
 		; x
@@ -60,11 +60,11 @@ generateAll:
 	ret
 
 drawAll:
-	lea r13, stars + Stars.x
-	lea r14, stars + Stars.y
-	lea r15, stars + Stars.luminence
+	lea r13, [stars] + Stars.x
+	lea r14, [stars] + Stars.y
+	lea r15, [stars] + Stars.luminence
 
-	lea rdi, pixels
+	lea rdi, [pixels]
 	; mov rdi, [pixels]
 	mov r8d, [fg_color]
 	xor ebx, ebx

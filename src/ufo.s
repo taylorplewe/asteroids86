@@ -31,8 +31,8 @@ UFO_SCORE_ADD          := 200
 section '.data' data readable writeable
 
 ufos_arr              Array { { ufos, 0 }, MAX_NUM_UFOS, sizeof Ufo } ; the game sets this capacity anyways at the start of each wave
-ufo_spr_resource_name byte  "UFOBIN", 0
-ufo_rect              Rect { { 0, 0 }, { UFO_SPR_WIDTH, UFO_SPR_HEIGHT } }
+ufo_spr_resource_name db    "UFOBIN", 0
+ufo_rect              Rect  { { 0, 0 }, { UFO_SPR_WIDTH, UFO_SPR_HEIGHT } }
 
 
 section '.bss' data readable writeable
@@ -49,8 +49,8 @@ initSprData:
 	sub rsp, 200h
 
 	xor rcx, rcx
-	lea rdx, ufo_spr_resource_name
-	lea r8, bin_resource_type
+	lea rdx, [ufo_spr_resource_name]
+	lea r8, [bin_resource_type]
 	call FindResourceA
 	xor rcx, rcx
 	mov rdx, rax
@@ -66,20 +66,20 @@ initSprData:
 ; in:
 	; rbx - pos
 create:
-	lea rsi, ufos_arr
+	lea rsi, [ufos_arr]
 	call array.push
 	test eax, eax
 	je _end
 
 	mov rsi, rax
-	mov qword [rsi].Ufo.pos, rbx
-	mov [rsi].Ufo.frame_ind, 0
-	mov [rsi].Ufo.frame_ctr, UFO_FRAME_CTR_AMT
-	mov [rsi].Ufo.shoot_timer, UFO_SHOOT_TIMER_AMT
-	mov [rsi].Ufo.turn_timer, UFO_TURN_TIMER_MIN_AMT
+	mov qword [rsi + Ufo.pos], rbx
+	mov [rsi + Ufo.frame_ind], 0
+	mov [rsi + Ufo.frame_ctr], UFO_FRAME_CTR_AMT
+	mov [rsi + Ufo.shoot_timer], UFO_SHOOT_TIMER_AMT
+	mov [rsi + Ufo.turn_timer], UFO_TURN_TIMER_MIN_AMT
 
 	; determine which way to fly based on which side of the screen we're on
-	cmp [rsi].Ufo.pos.x, 0
+	cmp [rsi + Ufo.pos.x], 0
 	jg @f
 		mov al, 64
 		jmp rotSet
@@ -87,20 +87,20 @@ create:
 		mov al, 192
 	rotSet:
 
-	mov [rsi].Ufo.rot, al
+	mov [rsi + Ufo.rot], al
 	xor r10, r10
-	mov r10b, [rsi].Ufo.rot
+	mov r10b, [rsi + Ufo.rot]
 	mov ecx, UFO_SPEED
 	call getVelocityFromRotAndSpeed
-	mov qword [rsi].Ufo.velocity, rax
+	mov qword [rsi + Ufo.velocity], rax
 
 	_end:
 	ret
 
 updateAll:
-	lea rsi, ufos_arr
-	lea r8, ufo_update
-	jmp array_forEach
+	lea rsi, [ufos_arr]
+	lea r8, [update]
+	jmp array.forEach
 
 ; in:
 	; rdi - pointer to UFO
@@ -114,21 +114,21 @@ update:
 	push r10
 
 	; advance frame
-	dec [rdi].Ufo.frame_ctr
+	dec [rdi + Ufo.frame_ctr]
 	jne frameCtrIncEnd
-		mov [rdi].Ufo.frame_ctr, UFO_FRAME_CTR_AMT
-		inc [rdi].Ufo.frame_ind
-		and [rdi].Ufo.frame_ind, 11b
+		mov [rdi + Ufo.frame_ctr], UFO_FRAME_CTR_AMT
+		inc [rdi + Ufo.frame_ind]
+		and [rdi + Ufo.frame_ind], 11b
 	frameCtrIncEnd:
 
 	; turn
 	xor r10, r10
-	dec [rdi].Ufo.turn_timer
+	dec [rdi + Ufo.turn_timer]
 	jne turnEnd
-		mov [rdi].Ufo.turn_timer, UFO_TURN_TIMER_MIN_AMT
-		cmp [rdi].Ufo.velocity.y, 0
+		mov [rdi + Ufo.turn_timer], UFO_TURN_TIMER_MIN_AMT
+		cmp [rdi + Ufo.velocity.y], 0
 		jne turnStraight
-			mov r10b, [rdi].Ufo.rot
+			mov r10b, [rdi + Ufo.rot]
 			rand eax
 			and eax, 1
 			dec eax
@@ -137,7 +137,7 @@ update:
 			add r10b, al
 			jmp doTurn
 		turnStraight:
-		cmp [rdi].Ufo.velocity.x, 0
+		cmp [rdi + Ufo.velocity.x], 0
 		jge turnRight
 		; turnLeft:
 			mov r10b, 192
@@ -145,65 +145,65 @@ update:
 		turnRight:
 			mov r10b, 64
 		doTurn:
-		mov [rdi].Ufo.rot, r10b
+		mov [rdi + Ufo.rot], r10b
 		mov ecx, UFO_SPEED
 		call getVelocityFromRotAndSpeed
-		mov qword [rdi].Ufo.velocity, rax
+		mov qword [rdi + Ufo.velocity], rax
 	turnEnd:
 
 	; move
-	movd xmm0, [rdi].Ufo.pos
-	movd xmm1, [rdi].Ufo.velocity
+	movd xmm0, [rdi + Ufo.pos]
+	movd xmm1, [rdi + Ufo.velocity]
 	paddd xmm0, xmm1
-	movd [rdi].Ufo.pos, xmm0
+	movd [rdi + Ufo.pos], xmm0
 
 	; out of bounds?
 	xor eax, eax
-	mov ax, word [rdi].Ufo.pos.x + 2
+	mov ax, word [rdi + Ufo.pos.x + 2]
 	cwde
 	cmp eax, SCREEN_WIDTH + UFO_BBOX_WIDTH / 2
 	jge deleteUfo
 	cmp eax, -UFO_BBOX_WIDTH / 2
 	jl deleteUfo
-	mov ax, word [rdi].Ufo.pos.y + 2
+	mov ax, word [rdi + Ufo.pos.y + 2]
 	cwde
 	cmp eax, SCREEN_HEIGHT + UFO_BBOX_HEIGHT / 2
 	jge deleteUfo
 	cmp eax, -UFO_BBOX_HEIGHT / 2
 	jge boundsCheckEnd
 	deleteUfo:
-	lea rsi, ufos_arr
+	lea rsi, [ufos_arr]
 	call array.removeEl
 	boundsCheckEnd:
 
 	; shoot
-	cmp [ship].respawn_counter, 0
+	cmp [ship.respawn_counter], 0
 	jne shootEnd
 	cmp [is_in_gameover], 0
 	jne shootEnd
-	dec [rdi].Ufo.shoot_timer
+	dec [rdi + Ufo.shoot_timer]
 	jne shootEnd
 		; r8d - X 16.16 fixed point
 		; r9d - Y 16.16 fixed point
 		; r10b - rotation in 256-based radians
 
-		mov ebx, [ship].y
-		sub ebx, [rdi].Ufo.pos.y
+		mov ebx, [ship.y]
+		sub ebx, [rdi + Ufo.pos.y]
 		sar ebx, 16
-		mov ecx, [ship].x
-		sub ecx, [rdi].Ufo.pos.x
+		mov ecx, [ship.x]
+		sub ecx, [rdi + Ufo.pos.x]
 		sar ecx, 16
 		call atan2
 		xor r10, r10
 		mov r10b, al
 
-		mov r8d, [rdi].Ufo.pos.x
-		mov r9d, [rdi].Ufo.pos.y
+		mov r8d, [rdi + Ufo.pos.x]
+		mov r9d, [rdi + Ufo.pos.y]
 		mov r11d, 1
 
 		call bullet.create
 
-		mov [rdi].Ufo.shoot_timer, UFO_SHOOT_TIMER_AMT
+		mov [rdi + Ufo.shoot_timer], UFO_SHOOT_TIMER_AMT
 	shootEnd:
 
 	; check for bullets
@@ -226,36 +226,36 @@ checkBullets:
 	push rcx
 	push rsi
 
-	mov eax, [bullets_arr].Array.data.len
+	mov eax, [bullets_arr.data.len]
 	test eax, eax
 	je noHit
 	xor ecx, ecx
-	lea rsi, bullets
+	lea rsi, [bullets]
 	mainLoop:
 		; must not be evil to hit
-		cmp [rsi].Bullet.is_evil, 0
+		cmp [rsi + Bullet.is_evil], 0
 		jne next
 
 		; check if bullet is inside UFO's rectangular hitbox
 		; < x
 		xor eax, eax
-		mov ax, word [rdi].Ufo.pos.x + 2
+		mov ax, word [rdi + Ufo.pos.x + 2]
 		sub eax, UFO_BBOX_WIDTH / 2
-		cmp ax, word [rsi].Bullet.pos.x + 2
+		cmp ax, word [rsi + Bullet.pos.x + 2]
 		jg next
 		; > x
 		add eax, UFO_BBOX_WIDTH
-		cmp ax, word [rsi].Bullet.pos.x + 2
+		cmp ax, word [rsi + Bullet.pos.x + 2]
 		jl next
 		; < y
 		xor eax, eax
-		mov ax, word [rdi].Ufo.pos.y + 2
+		mov ax, word [rdi + Ufo.pos.y + 2]
 		sub eax, UFO_BBOX_HEIGHT / 2
-		cmp ax, word [rsi].Bullet.pos.y + 2
+		cmp ax, word [rsi + Bullet.pos.y + 2]
 		jg next
 		; > y
 		add eax, UFO_BBOX_HEIGHT
-		cmp ax, word [rsi].Bullet.pos.y + 2
+		cmp ax, word [rsi + Bullet.pos.y + 2]
 		jl next
 
 		; hit!
@@ -263,7 +263,7 @@ checkBullets:
 		add [score], eax
 
 		push rsi
-		lea rsi, bullets_arr
+		lea rsi, [bullets_arr]
 		mov eax, ecx
 		call array.removeAt
 		pop rsi
@@ -274,7 +274,7 @@ checkBullets:
 		next:
 		add rsi, sizeof Bullet
 		inc ecx
-		cmp ecx, [bullets_arr].Array.data.len
+		cmp ecx, [bullets_arr.data.len]
 		jb mainLoop
 
 	noHit:
@@ -292,23 +292,23 @@ checkShip:
 	; check if bullet is inside UFO's rectangular hitbox
 	; < x
 	xor eax, eax
-	mov ax, word [rdi].Ufo.pos.x + 2
+	mov ax, word [rdi + Ufo.pos.x + 2]
 	sub eax, UFO_BBOX_WIDTH / 2
-	cmp ax, word [ship].x + 2
+	cmp ax, word [ship.x + 2]
 	jg noHit
 	; > x
 	add eax, UFO_BBOX_WIDTH
-	cmp ax, word [ship].x + 2
+	cmp ax, word [ship.x + 2]
 	jl noHit
 	; < y
 	xor eax, eax
-	mov ax, word [rdi].Ufo.pos.y + 2
+	mov ax, word [rdi + Ufo.pos.y + 2]
 	sub eax, UFO_BBOX_HEIGHT / 2
-	cmp ax, word [ship].y + 2
+	cmp ax, word [ship.y + 2]
 	jg noHit
 	; > y
 	add eax, UFO_BBOX_HEIGHT
-	cmp ax, word [ship].y + 2
+	cmp ax, word [ship.y + 2]
 	jl noHit
 
 	; hit!
@@ -324,7 +324,7 @@ checkAndDestroyShip:
 	jne noHit
 	cmp [is_in_gameover], 0
 	jne noHit
-	cmp [ship].respawn_counter, 0
+	cmp [ship.respawn_counter], 0
 	jne noHit
 
 	call ufo.checkShip
@@ -354,9 +354,9 @@ destroy:
 
 	mov r8b, -UFO_DESTROY_ROT
 	mov rcx, ((UFO_DESTROY_Y_DIFF) shl 48) or ((UFO_DESTROY_X_DIFF) shl 16)
-	mov rbx, qword [rdi].Ufo.pos
+	mov rbx, qword [rdi + Ufo.pos]
 	sub rbx, rcx
-	mov rcx, qword [rdi].Ufo.velocity
+	mov rcx, qword [rdi + Ufo.velocity]
 	mov edx, 20
 	call shipShard.create
 
@@ -365,21 +365,21 @@ destroy:
 	sub rbx, rcx
 	mov rcx, (UFO_DESTROY_X_DIFF) shl 16
 	add rbx, rcx
-	mov rcx, qword [rdi].Ufo.velocity
+	mov rcx, qword [rdi + Ufo.velocity]
 	mov edx, 20
 	call shipShard.create
 
 	add r8b, UFO_DESTROY_ROT
 	mov rcx, ((UFO_DESTROY_Y_DIFF) shl 48) or ((UFO_DESTROY_X_DIFF) shl 16)
 	add rbx, rcx
-	mov rcx, qword [rdi].Ufo.velocity
+	mov rcx, qword [rdi + Ufo.velocity]
 	mov edx, 20
 	call shipShard.create
 
 	mov r8b, 128 - UFO_DESTROY_ROT
 	mov rcx, (UFO_DESTROY_Y_DIFF * 2) shl 48
 	add rbx, rcx
-	mov rcx, qword [rdi].Ufo.velocity
+	mov rcx, qword [rdi + Ufo.velocity]
 	mov edx, 20
 	call shipShard.create
 
@@ -388,22 +388,22 @@ destroy:
 	add rbx, rcx
 	mov rcx, (UFO_DESTROY_X_DIFF) shl 16
 	sub rbx, rcx
-	mov rcx, qword [rdi].Ufo.velocity
+	mov rcx, qword [rdi + Ufo.velocity]
 	mov edx, 20
 	call shipShard.create
 
 	add r8b, UFO_DESTROY_ROT
 	mov rcx, ((UFO_DESTROY_Y_DIFF) shl 48) or ((UFO_DESTROY_X_DIFF) shl 16)
 	sub rbx, rcx
-	mov rcx, qword [rdi].Ufo.velocity
+	mov rcx, qword [rdi + Ufo.velocity]
 	mov edx, 20
 	call shipShard.create
 
-	mov rbx, qword [rdi].Ufo.pos
-	mov rcx, qword [rdi].Ufo.velocity
+	mov rbx, qword [rdi + Ufo.pos]
+	mov rcx, qword [rdi + Ufo.velocity]
 	call shard.createBurst
 
-	lea rsi, ufos_arr
+	lea rsi, [ufos_arr]
 	call array.removeEl
 
 	pop r8
@@ -413,9 +413,9 @@ destroy:
 	ret
 
 drawAll:
-	lea rsi, ufos_arr
-	lea r8, ufo_draw
-	jmp array_forEach
+	lea rsi, [ufos_arr]
+	lea r8, [draw]
+	jmp array.forEach
 
 ; in:
 	; rdi - pointer to UFO
@@ -427,16 +427,16 @@ draw:
 	push r8
 	push r9
 
-	lea rdx, [rdi].Ufo.pos
+	lea rdx, [rdi + Ufo.pos]
 	mov rsi, [ufo_spr_data]
 	mov r8d, [fg_color]
-	lea r9, ufo_rect
-	lea r14, screen_setPixelClipped
+	lea r9, [ufo_rect]
+	lea r14, [screen_setPixelClipped]
 
 	; set (U, V) (V is always zero)
-	mov eax, [rdi].Ufo.frame_ind
-	imul eax, [ufo_rect].dim.w
-	mov [ufo_rect].pos.x, eax
+	mov eax, [rdi + Ufo.frame_ind]
+	imul eax, [ufo_rect.dim.w]
+	mov [ufo_rect.pos.x], eax
 
 	call screen.draw1bppSprite
 

@@ -53,7 +53,7 @@ namespace game
 
 init:
 	call ship.respawn
-	lea rax, waves
+	lea rax, [waves]
 	mov [current_wave], rax
 	mov eax, [fg_color]
 	mov [flash_color], eax
@@ -83,7 +83,7 @@ init:
 	mov [gameover_visibility], 0
 
 	iterate arr, asteroids_arr, bullets_arr, ufos_arr, fires_arr, shards_arr, ship_shards_arr
-		lea rsi, arr
+		lea rsi, [arr]
 		call array.clear
 	end iterate
 
@@ -103,20 +103,20 @@ initWave:
 
 	mov rsi, [current_wave]
 
-	lea rdi, asteroid_shapes
-	lea r15, asteroid_shapes_end
+	lea rdi, [asteroid_shapes]
+	lea r15, [asteroid_shapes_end]
 
 	macro initWave_incAsteroidShapePtr
 		local _end
 		add rdi, sizeof FatPtr
 		cmp rdi, r15
 		jl _end
-		lea rdi, asteroid_shapes
+		lea rdi, [asteroid_shapes]
 		_end:
 	end macro
 
 	mov ecx, 3
-	mov edx, [rsi].WaveData.num_large_asteroids
+	mov edx, [rsi + WaveData.num_large_asteroids]
 	test edx, edx
 	je createLargeAsteroidsLoopEnd
 	createLargeAsteroidsLoop:
@@ -127,7 +127,7 @@ initWave:
 	createLargeAsteroidsLoopEnd:
 
 	dec ecx
-	mov edx, [rsi].WaveData.num_medium_asteroids
+	mov edx, [rsi + WaveData.num_medium_asteroids]
 	test edx, edx
 	je createMediumAsteroidsLoopEnd
 	createMediumAsteroidsLoop:
@@ -138,7 +138,7 @@ initWave:
 	createMediumAsteroidsLoopEnd:
 
 	dec ecx
-	mov edx, [rsi].WaveData.num_small_asteroids
+	mov edx, [rsi + WaveData.num_small_asteroids]
 	test edx, edx
 	je createSmallAsteroidsLoopEnd
 	createSmallAsteroidsLoop:
@@ -148,11 +148,11 @@ initWave:
 		jne createSmallAsteroidsLoop
 	createSmallAsteroidsLoopEnd:
 
-	mov eax, [rsi].WaveData.num_ufos
-	mov [ufos_arr].cap, eax
+	mov eax, [rsi + WaveData.num_ufos]
+	mov [ufos_arr.cap], eax
 
 	mov rax, [current_wave]
-	lea rdx, waves
+	lea rdx, [waves]
 	cmp rax, rdx
 	je @f
 	mov [flash_counter], FLASH_COUNTER_AMT
@@ -176,13 +176,13 @@ setUfoGenCounter:
 	ret
 
 setShipLivesPoints:
-	lea r10, game_lives_pos
+	lea r10, [game_lives_pos]
 	xor r11, r11
 	mov r12d, 00010000h
 
 	repeat 4, i:0
-		lea r8, ship_base_points
-		lea r9, game_lives_points + (i * (sizeof Point * 5))
+		lea r8, [ship_base_points]
+		lea r9, [game_lives_points] + (i * (sizeof Point * 5))
 		call applyBasePointToPoint
 
 		repeat 4
@@ -192,7 +192,7 @@ setShipLivesPoints:
 		end repeat
 
 		mov eax, 36 shl 16
-		add [game_lives_pos].x, eax
+		add [game_lives_pos.x], eax
 	end repeat
 
 	ret
@@ -200,7 +200,7 @@ setShipLivesPoints:
 ; in:
 	; rdi - pointer to Input struct
 tick:
-	cmp [rdi].Input.buttons_pressed, 0
+	cmp [rdi + Input.buttons_pressed], 0
 	je @f
 		cmp [screen_show_press_any_key], 0
 		je @f
@@ -273,10 +273,10 @@ tick:
 	je @f
 		xor eax, eax
 		mov al, byte [game_lives_flicker_ind + 1]
-		lea rsi, flicker_alphas
+		lea rsi, [flicker_alphas]
 		mov dl, [rsi + rax]
 		mov ebx, [lives]
-		lea rsi, game_lives_alphas
+		lea rsi, [game_lives_alphas]
 		mov [rsi + rbx], dl
 		mov ax, GAME_LIVES_FLICKER_INC
 		add [game_lives_flicker_ind], ax
@@ -365,7 +365,7 @@ tick:
 		dec [next_wave_counter]
 		jne nextWaveLogicEnd
 		add [current_wave], sizeof WaveData
-		lea rax, waves_end
+		lea rax, [waves_end]
 		cmp [current_wave], rax
 		jl @f
 			sub [current_wave], sizeof WaveData
@@ -373,7 +373,7 @@ tick:
 		call game.initWave
 		jmp nextWaveLogicEnd
 	decWaveCounterEnd:
-	cmp [asteroids_arr].data.len, 0
+	cmp [asteroids_arr.data.len], 0
 	jne nextWaveLogicEnd
 		mov [next_wave_counter], GAME_NEXT_WAVE_COUNTER_AMT
 	nextWaveLogicEnd:
@@ -395,7 +395,7 @@ draw:
 	call game.drawScore
 	call game.drawLives
 	call game.drawGameOver
-	mov [font_current_char_pos].y, GAME_PRESS_ANY_KEY_Y
+	mov [font_current_char_pos.y], GAME_PRESS_ANY_KEY_Y
 	call screen.drawPressAnyKey
 	ret
 
@@ -411,16 +411,16 @@ drawScore:
 
 	mov rsi, [font_digits_spr_data]
 	mov r8d, [fg_color]
-	lea r9, font_current_char_rect
-	lea r14, screen_draw3difiedPixelOnscreenVerified
+	lea r9, [font_current_char_rect]
+	lea r14, [screen_draw3difiedPixelOnscreenVerified]
 
 	mov rax, [game_score_pos]
 	mov [font_current_char_pos], rax
 
-	mov [font_current_char_rect].pos.x, 0
-	mov [font_current_char_rect].pos.y, 0
-	mov [font_current_char_rect].dim.w, FONT_DIGIT_WIDTH
-	mov [font_current_char_rect].dim.h, FONT_DIGIT_HEIGHT
+	mov [font_current_char_rect.pos.x], 0
+	mov [font_current_char_rect.pos.y], 0
+	mov [font_current_char_rect.dim.w], FONT_DIGIT_WIDTH
+	mov [font_current_char_rect.dim.h], FONT_DIGIT_HEIGHT
 
 	xor r10, r10
 	mov r11d, 1000000
@@ -452,24 +452,24 @@ drawScore:
 		@@:
 
 		; reset onscreen y
-		mov eax, [game_score_pos].y
-		mov [font_current_char_pos].y, eax
+		mov eax, [game_score_pos.y]
+		mov [font_current_char_pos.y], eax
 
 		; bounce
-		lea rax, bounce_offsets
+		lea rax, [bounce_offsets]
 		; mov r12, 0
 		xor ebx, ebx
 		mov bl, [rax + r12]
 		shl ebx, 16
-		sub [font_current_char_pos].y, ebx
+		sub [font_current_char_pos.y], ebx
 
-		mov ebx, [font_current_char_rect].dim.w
+		mov ebx, [font_current_char_rect.dim.w]
 		imul edx, ebx
-		mov [font_current_char_rect].pos.x, edx
-		lea rdx, font_current_char_pos
+		mov [font_current_char_rect.pos.x], edx
+		lea rdx, [font_current_char_pos]
 		call screen.draw1bppSprite
 
-		add [font_current_char_pos].x, FONT_DIGIT_KERNING shl 16
+		add [font_current_char_pos.x], FONT_DIGIT_KERNING shl 16
 		saturatingSub32 r12d, 4
 
 		; if numDigitsDrawn == 4 then draw comma
@@ -480,14 +480,14 @@ drawScore:
 			push rsi
 			push r9
 
-			lea r9, font_comma_rect
+			lea r9, [font_comma_rect]
 			mov rsi, [font_comma_spr_data]
-			add [font_current_char_pos].y, (FONT_DIGIT_HEIGHT - 24) shl 16
-			sub [font_current_char_pos].x, 12 shl 16
-			; lea rdx, font_current_char_pos
+			add [font_current_char_pos.y], (FONT_DIGIT_HEIGHT - 24) shl 16
+			sub [font_current_char_pos.x], 12 shl 16
+			; lea rdx, [font_current_char_pos]
 			call screen.draw1bppSprite
-			sub [font_current_char_pos].y, (FONT_DIGIT_HEIGHT - 24) shl 16
-			add [font_current_char_pos].x, 26 shl 16
+			sub [font_current_char_pos.y], (FONT_DIGIT_HEIGHT - 24) shl 16
+			add [font_current_char_pos.x], 26 shl 16
 
 			pop r9
 			pop rsi
@@ -549,34 +549,34 @@ drawGameOver:
 	; cmp [game_show_gameover], 0
 	; je _end
 
-	lea rdx, font_current_char_pos
+	lea rdx, [font_current_char_pos]
 	mov rsi, [font_large_spr_data]
-	lea r9, font_current_char_rect
-	lea r14, screen_setPixelOnscreenVerified
+	lea r9, [font_current_char_rect]
+	lea r14, [screen_setPixelOnscreenVerified]
 
-	mov [font_current_char_rect].pos.y, 0
-	mov [font_current_char_rect].dim.w, FONT_LG_CHAR_WIDTH
-	mov [font_current_char_rect].dim.h, FONT_LG_CHAR_HEIGHT
-	mov [font_current_char_pos].y, ((SCREEN_HEIGHT / 2) - (FONT_LG_CHAR_HEIGHT / 2)) shl 16
-	mov [font_current_char_pos].x, GAMEOVER_FIRST_X
+	mov [font_current_char_rect.pos.y], 0
+	mov [font_current_char_rect.dim.w], FONT_LG_CHAR_WIDTH
+	mov [font_current_char_rect.dim.h], FONT_LG_CHAR_HEIGHT
+	mov [font_current_char_pos.y], ((SCREEN_HEIGHT / 2) - (FONT_LG_CHAR_HEIGHT / 2)) shl 16
+	mov [font_current_char_pos.x], GAMEOVER_FIRST_X
 
 	xor ecx, ecx
 	charLoop:
 		; set U coordinate of char sprite
-		lea rdi, gameoverUs
+		lea rdi, [gameoverUs]
 		xor eax, eax
 		mov ax, cx
 		shl ax, 1
 		mov ax, [rdi + rax]
-		mov [font_current_char_rect].pos.x, eax
+		mov [font_current_char_rect.pos.x], eax
 
 		; set alpha of char
-		lea rdi, game_gameover_flicker_inds
+		lea rdi, [game_gameover_flicker_inds]
 		mov eax, ecx
 		shl eax, 2
 		mov eax, [rdi + rax]
 
-		lea rbx, flicker_alphas
+		lea rbx, [flicker_alphas]
 		mov bl, [rbx + rax]
 
 		xor eax, eax
@@ -595,10 +595,10 @@ drawGameOver:
 		; r14 - pointer to pixel plotting routine to call
 		call screen.draw1bppSprite
 
-		add [font_current_char_pos].x, GAMEOVER_CHAR_WIDTH shl 16
+		add [font_current_char_pos.x], GAMEOVER_CHAR_WIDTH shl 16
 		cmp ecx, 3
 		jne @f
-			add [font_current_char_pos].x, GAMEOVER_CHAR_KERNING shl 16 ; add the space
+			add [font_current_char_pos.x], GAMEOVER_CHAR_KERNING shl 16 ; add the space
 		@@:
 
 		inc ecx

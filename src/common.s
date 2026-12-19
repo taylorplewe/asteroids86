@@ -45,7 +45,7 @@ sin:
 
 	shl eax, 2 ; 4-byte values
 
-	lea rdx, sintab
+	lea rdx, [sintab]
 	mov eax, dword [rdx + rax]
 
 	pop rdx
@@ -209,38 +209,38 @@ applyBasePointToPoint:
 	push rcx
 
 	xor rax, rax
-	mov al, [r8].BasePoint.rad
+	mov al, [r8 + BasePoint.rad]
 	add al, r11b
 	mov bl, al
 	; x
 	mov al, bl
 	call sin
-	mov ecx, [r8].BasePoint.vec
+	mov ecx, [r8 + BasePoint.vec]
 	cdqe
 	imul rax, rcx
 	sar rax, 31
 	imul rax, r12
 	sar rax, 16
 	mov ecx, eax
-	mov eax, [r10].Point.x
+	mov eax, [r10 + Point.x]
 	shr eax, 16
 	add eax, ecx
-	mov [r9].Point.x, eax
+	mov [r9 + Point.x], eax
 	; y
 	xor eax, eax ; clear upper bits
 	mov al, bl
 	call cos
-	mov ecx, [r8].BasePoint.vec
+	mov ecx, [r8 + BasePoint.vec]
 	cdqe
 	imul rax, rcx
 	sar rax, 31
 	imul rax, r12
 	sar rax, 16
 	mov ecx, eax
-	mov eax, [r10].Point.y
+	mov eax, [r10 + Point.y]
 	shr eax, 16
 	sub eax, ecx
-	mov [r9].Point.y, eax
+	mov [r9 + Point.y], eax
 
 	pop rcx
 	pop rbx
@@ -249,21 +249,21 @@ applyBasePointToPoint:
 ; in:
 	; rsi - pointer to 16.16 fixed-point point
 wrapPointAroundScreen:
-	cmp [rsi].Point.x, 0
+	cmp [rsi + Point.x], 0
 	jg @f
-	add [rsi].Point.x, SCREEN_WIDTH shl 16
+	add [rsi + Point.x], SCREEN_WIDTH shl 16
 	@@:
-	cmp [rsi].Point.x, SCREEN_WIDTH shl 16
+	cmp [rsi + Point.x], SCREEN_WIDTH shl 16
 	jb @f
-	sub [rsi].Point.x, SCREEN_WIDTH shl 16
+	sub [rsi + Point.x], SCREEN_WIDTH shl 16
 	@@:
-	cmp [rsi].Point.y, 0
+	cmp [rsi + Point.y], 0
 	jg @f
-	add [rsi].Point.y, SCREEN_HEIGHT shl 16
+	add [rsi + Point.y], SCREEN_HEIGHT shl 16
 	@@:
-	cmp [rsi].Point.y, SCREEN_HEIGHT shl 16
+	cmp [rsi + Point.y], SCREEN_HEIGHT shl 16
 	jb @f
-	sub [rsi].Point.y, SCREEN_HEIGHT shl 16
+	sub [rsi + Point.y], SCREEN_HEIGHT shl 16
 	@@:
 	ret
 
