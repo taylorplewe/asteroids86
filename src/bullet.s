@@ -10,12 +10,12 @@ include 'array.s'
 include 'screen.s'
 
 
-Bullet struct
-	pos           Point  <?> ; 16.16 fixed point x and y
-	velocity      Vector <?> ; 16.16 fixed point x and y
-	ticks_to_live dd ?
-	is_evil       dd ?
-Bullet ends
+struct Bullet
+	.pos           Point  ? ; 16.16 fixed point x and y
+	.velocity      Vector ? ; 16.16 fixed point x and y
+	.ticks_to_live dd     ?
+	.is_evil       dd     ?
+ends
 
 NUM_BULLETS          := 5
 BULLET_SPEED         := 10

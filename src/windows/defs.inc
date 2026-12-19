@@ -1,242 +1,6 @@
 if ~ defined windows_defs
 windows_defs:
 
-; functions
-
-extern ExitProcess               : proto
-
-; https://learn.microsoft.com/en-us/windows/win32/api/libloaderapi/nf-libloaderapi-loadlibrarya
-; HMODULE LoadLibraryA(
-;   [in] LPCSTR lpLibFileName
-; );
-extern LoadLibraryA              : proto
-
-; https://learn.microsoft.com/en-us/windows/win32/api/libloaderapi/nf-libloaderapi-getprocaddress
-; FARPROC GetProcAddress(
-;   [in] HMODULE hModule,
-;   [in] LPCSTR  lpProcName
-; );
-extern GetProcAddress            : proto
-
-; https://learn.microsoft.com/en-us/windows/win32/api/timeapi/nf-timeapi-timebeginperiod
-; MMRESULT timeBeginPeriod(
-;   UINT uPeriod
-; );
-extern timeBeginPeriod           : proto
-
-extern QueryPerformanceCounter   : proto
-
-; https://learn.microsoft.com/en-us/windows/win32/api/profileapi/nf-profileapi-queryperformancefrequency
-; BOOL QueryPerformanceFrequency(
-;   [out] LARGE_INTEGER *lpFrequency
-; );
-extern QueryPerformanceFrequency : proto
-
-; https://learn.microsoft.com/en-us/windows/win32/api/synchapi/nf-synchapi-sleep
-; VOID Sleep(
-;   [in] DWORD dwMilliseconds
-; );
-extern Sleep                     : proto
-
-; https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-findresourcea
-; HRSRC FindResourceA(
-;   [in, optional] HMODULE hModule,
-;   [in]           LPCSTR  lpName,
-;   [in]           LPCSTR  lpType
-; );
-extern FindResourceA             : proto
-
-; https://learn.microsoft.com/en-us/windows/win32/api/libloaderapi/nf-libloaderapi-loadresource
-; HGLOBAL LoadResource(
-;   [in, optional] HMODULE hModule,
-;   [in]           HRSRC   hResInfo
-; );
-extern LoadResource              : proto
-
-; https://learn.microsoft.com/en-us/windows/win32/api/libloaderapi/nf-libloaderapi-lockresource
-; LPVOID LockResource(
-;   [in] HGLOBAL hResData
-; );
-extern LockResource              : proto
-
-; https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setcursor
-; HCURSOR SetCursor(
-;   [in, optional] HCURSOR hCursor
-; );
-extern SetCursor                 : proto
-
-; https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerclassa
-; ATOM RegisterClassA(
-;   [in] const WNDCLASSA *lpWndClass
-; );
-extern RegisterClassA            : proto
-
-; https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-createwindowexa
-; HWND CreateWindowExA(
-;   [in]           DWORD     dwExStyle,
-;   [in, optional] LPCSTR    lpClassName,
-;   [in, optional] LPCSTR    lpWindowName,
-;   [in]           DWORD     dwStyle,
-;   [in]           int       X,
-;   [in]           int       Y,
-;   [in]           int       nWidth,
-;   [in]           int       nHeight,
-;   [in, optional] HWND      hWndParent,
-;   [in, optional] HMENU     hMenu,
-;   [in, optional] HINSTANCE hInstance,
-;   [in, optional] LPVOID    lpParam
-; );
-extern CreateWindowExA           : proto
-
-; https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-peekmessagea
-; BOOL PeekMessageA(
-;   [out]          LPMSG lpMsg,
-;   [in, optional] HWND  hWnd,
-;   [in]           UINT  wMsgFilterMin,
-;   [in]           UINT  wMsgFilterMax,
-;   [in]           UINT  wRemoveMsg
-; );
-extern PeekMessageA              : proto
-
-; https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-translatemessage
-; BOOL TranslateMessage(
-;   [in] const MSG *lpMsg
-; );
-extern TranslateMessage          : proto
-
-; https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-dispatchmessagea
-; LRESULT DispatchMessageA(
-;   [in] const MSG *lpMsg
-; );
-extern DispatchMessageA          : proto
-
-; https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-defwindowproca
-; LRESULT DefWindowProcA(
-;   [in] HWND   hWnd,
-;   [in] UINT   Msg,
-;   [in] WPARAM wParam,
-;   [in] LPARAM lParam
-; );
-extern DefWindowProcA            : proto
-
-; https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-messageboxa
-; int MessageBoxA(
-;   [in, optional] HWND   hWnd,
-;   [in, optional] LPCSTR lpText,
-;   [in, optional] LPCSTR lpCaption,
-;   [in]           UINT   uType
-; );
-extern MessageBoxA               : proto
-
-; https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-showwindow
-; BOOL ShowWindow(
-;   [in] HWND hWnd,
-;   [in] int  nCmdShow
-; );
-extern ShowWindow                : proto
-
-; https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-updatewindow
-; BOOL UpdateWindow(
-;   [in] HWND hWnd
-; );
-extern UpdateWindow              : proto
-
-; https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setwindowlonga
-; LONG SetWindowLongA(
-;   [in] HWND hWnd,
-;   [in] int  nIndex,
-;   [in] LONG dwNewLong
-; );
-extern SetWindowLongA            : proto
-
-; https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setwindowpos
-; BOOL SetWindowPos(
-;   [in]           HWND hWnd,
-;   [in, optional] HWND hWndInsertAfter,
-;   [in]           int  X,
-;   [in]           int  Y,
-;   [in]           int  cx,
-;   [in]           int  cy,
-;   [in]           UINT uFlags
-; );
-extern SetWindowPos              : proto
-
-; https://learn.microsoft.com/en-us/windows/win32/api/libloaderapi/nf-libloaderapi-getmodulehandlea
-; HMODULE GetModuleHandleA(
-;   [in, optional] LPCSTR lpModuleName
-; );
-extern GetModuleHandleA          : proto
-
-; https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getmonitorinfoa
-; BOOL GetMonitorInfoA(
-;   [in]  HMONITOR      hMonitor,
-;   [out] LPMONITORINFO lpmi
-; );
-extern GetMonitorInfoA           : proto
-
-; https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-monitorfromwindow
-; HMONITOR MonitorFromWindow(
-;   [in] HWND  hwnd,
-;   [in] DWORD dwFlags
-; );
-extern MonitorFromWindow         : proto
-
-; https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-stretchdibits
-; int StretchDIBits(
-;   [in] HDC              hdc,
-;   [in] int              xDest,
-;   [in] int              yDest,
-;   [in] int              DestWidth,
-;   [in] int              DestHeight,
-;   [in] int              xSrc,
-;   [in] int              ySrc,
-;   [in] int              SrcWidth,
-;   [in] int              SrcHeight,
-;   [in] const VOID       *lpBits,
-;   [in] const BITMAPINFO *lpbmi,
-;   [in] UINT             iUsage,
-;   [in] DWORD            rop
-; );
-extern StretchDIBits             : proto
-
-; https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getclientrect
-; BOOL GetClientRect(
-;   [in]  HWND   hWnd,
-;   [out] LPRECT lpRect
-; );
-extern GetClientRect             : proto
-
-; https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getdc
-; HDC GetDC(
-;   [in] HWND hWnd
-; );
-extern GetDC                     : proto
-
-; https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-releasedc
-; int ReleaseDC(
-;   [in] HWND hWnd,
-;   [in] HDC  hDC
-; );
-extern ReleaseDC                 : proto
-
-; https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-beginpaint
-; HDC BeginPaint(
-;   [in]  HWND          hWnd,
-;   [out] LPPAINTSTRUCT lpPaint
-; );
-extern BeginPaint                : proto
-
-; https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-endpaint
-; BOOL EndPaint(
-;   [in] HWND              hWnd,
-;   [in] const PAINTSTRUCT *lpPaint
-; );
-extern EndPaint                  : proto
-
-; https://learn.microsoft.com/en-us/windows/win32/api/errhandlingapi/nf-errhandlingapi-getlasterror
-; _Post_equals_last_error_ DWORD GetLastError();
-extern GetLastError              : proto
-
 
 ; constants
 
@@ -327,120 +91,121 @@ XUSER_MAX_COUNT := 4
 ; structs
 
 ; https://learn.microsoft.com/en-us/windows/win32/api/winuser/ns-winuser-wndclassa
-WNDCLASS struct
-    style           dd ?
-                    dd ?
-    lpfn_wnd_proc   dq ?
-    cb_cls_extra    dd ?
-    cb_wnd_extra    dd ?
-    h_instance      dq ?
-    h_icon          dq ?
-    h_cursor        dq ?
-    hbr_bg          dq ?
-    lpsz_menu_name  dq ?
-    lpsz_class_name dq ?
-WNDCLASS ends
+struct WNDCLASS
+    .style           dd ?
+                     dd ?
+    .lpfn_wnd_proc   dq ?
+    .cb_cls_extra    dd ?
+    .cb_wnd_extra    dd ?
+    .h_instance      dq ?
+    .h_icon          dq ?
+    .h_cursor        dq ?
+    .hbr_bg          dq ?
+    .lpsz_menu_name  dq ?
+    .lpsz_class_name dq ?
+ends
 
 ; https://learn.microsoft.com/en-us/windows/win32/api/windef/ns-windef-point
-POINT struct
-    x dd ?
-    y dd ?
-POINT ends
+struct POINT
+    .x dd ?
+    .y dd ?
+ends
 
 ; https://learn.microsoft.com/en-us/windows/win32/api/windef/ns-windef-rect
-RECT struct
-    left   dd ?
-    top    dd ?
-    right  dd ?
-    bottom dd ?
-RECT ends
+struct RECT
+    .left   dd ?
+    .top    dd ?
+    .right  dd ?
+    .bottom dd ?
+ends
 
 ; https://learn.microsoft.com/en-us/windows/win32/api/winuser/ns-winuser-msg
-MSG struct
-    h_wnd     dq    ?
-    message   dd    ?
-              dd    ?
-    w_param   dq    ?
-    l_param   dq    ?
-    time      dd    ?
-    pt        POINT <?>
-    l_private dd    ?
-MSG ends
+struct MSG
+    .h_wnd     dq    ?
+    .message   dd    ?
+               dd    ?
+    .w_param   dq    ?
+    .l_param   dq    ?
+    .time      dd    ?
+    .pt        POINT <?>
+    .l_private dd    ?
+ends
 
 ; https://learn.microsoft.com/en-us/windows/win32/api/winuser/ns-winuser-monitorinfo
-MONITORINFO struct
-    cb_size    dd   ?
-    rc_monitor RECT <?>
-    rc_work    RECT <?>
-    dw_flags   dd   ?
-MONITORINFO ends
+struct MONITORINFO
+    .cb_size    dd   ?
+    .rc_monitor RECT <?>
+    .rc_work    RECT <?>
+    .dw_flags   dd   ?
+ends
 
 ; https://learn.microsoft.com/en-us/windows/win32/api/winuser/ns-winuser-paintstruct
-PAINTSTRUCT struct
-    hdc          dq   ?
-    f_erase      dd   ?
-    rc_paint     RECT <?>
-    f_restore    dd   ?
-    f_inc_update dd   ?
-    rgb_reserved db   32  dup (?)
-PAINTSTRUCT ends
+struct PAINTSTRUCT
+    .hdc          dq   ?
+    .f_erase      dd   ?
+    .rc_paint     RECT <?>
+    .f_restore    dd   ?
+    .f_inc_update dd   ?
+    .rgb_reserved db   32  dup (?)
+ends
 
 ; https://learn.microsoft.com/en-us/windows/win32/api/wingdi/ns-wingdi-bitmapinfoheader
-BITMAPINFOHEADER struct
-    bi_size             dd ?
-    bi_width            dd ?
-    bi_height           dd ?
-    bi_planes           dw ?
-    bi_bit_count        dw ?
-    bi_compression      dd ?
-    bi_size_image       dd ?
-    bi_x_pels_per_meter dd ?
-    bi_y_pels_per_meter dd ?
-    bi_clr_used         dd ?
-    bi_clr_important    dd ?
-BITMAPINFOHEADER ends
+struct BITMAPINFOHEADER
+    .bi_size             dd ?
+    .bi_width            dd ?
+    .bi_height           dd ?
+    .bi_planes           dw ?
+    .bi_bit_count        dw ?
+    .bi_compression      dd ?
+    .bi_size_image       dd ?
+    .bi_x_pels_per_meter dd ?
+    .bi_y_pels_per_meter dd ?
+    .bi_clr_used         dd ?
+    .bi_clr_important    dd ?
+ends
 
 ; https://learn.microsoft.com/en-us/windows/win32/api/wingdi/ns-wingdi-rgbquad
-RGBQUAD struct
-    rgb_blue     db ?
-    rgb_green    db ?
-    rgb_red      db ?
-    rgb_reserved db ?
-RGBQUAD ends
+struct RGBQUAD
+    .rgb_blue     db ?
+    .rgb_green    db ?
+    .rgb_red      db ?
+    .rgb_reserved db ?
+ends
 
 ; https://learn.microsoft.com/en-us/windows/win32/api/wingdi/ns-wingdi-bitmapinfo
-BITMAPINFO struct
-    bmi_header BITMAPINFOHEADER <?>
-    bmi_colors RGBQUAD          <?>
-BITMAPINFO ends
+struct BITMAPINFO
+    .bmi_header BITMAPINFOHEADER <?>
+    .bmi_colors RGBQUAD          <?>
+ends
 
-XINPUT_GAMEPAD struct
-    w_buttons       dw ?
-    b_left_trigger  db ?
-    b_right_trigger db ?
-    s_thumb_lx      dw ?
-    s_thumb_ly      dw ?
-    s_thumb_rx      dw ?
-    s_thumb_ry      dw ?
-XINPUT_GAMEPAD ends
+struct XINPUT_GAMEPAD
+    .w_buttons       dw ?
+    .b_left_trigger  db ?
+    .b_right_trigger db ?
+    .s_thumb_lx      dw ?
+    .s_thumb_ly      dw ?
+    .s_thumb_rx      dw ?
+    .s_thumb_ry      dw ?
+ends
 
-XINPUT_STATE struct
-    dw_packet_number dd             ?
-    gamepad          XINPUT_GAMEPAD <?>
-XINPUT_STATE ends
+struct XINPUT_STATE
+    .dw_packet_number dd             ?
+    .gamepad          XINPUT_GAMEPAD <?>
+ends
 
-XINPUT_VIBRATION struct
-    w_left_motor_speed  dw ?
-    w_right_motor_speed dw ?
-XINPUT_VIBRATION ends
+struct XINPUT_VIBRATION
+    .w_left_motor_speed  dw ?
+    .w_right_motor_speed dw ?
+ends
 
-callms macro funcname:req
+macro callms funcname*
     push rbp
     mov rbp, rsp
     sub rsp, MSVC_SHADOW_SIZE
     call funcname
     add rsp, MSVC_SHADOW_SIZE
     pop rbp
-endm
+end macro
+
 
 end if

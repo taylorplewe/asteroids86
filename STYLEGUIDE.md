@@ -41,26 +41,26 @@ Following is the source of truth for this codebase's style of code.
 - Contiguous definitions (no empty line separating them) of the same definition syntax should have all their columns aligned with spaces.
   - Good:
 	```
-	Ship struct
+	struct Ship
 		x           dd     ?   ; 16.16 fixed point
 		y           dd     ?   ; 16.16 fixed point
 		rot         db     ?
 		is_boosting db     ?
 		velocity    Vector <?> ; 16.16 fixed point
-	Ship ends
+	ends
 
   	bullets     Bullet NUM_BULLETS dup (<>)
 	bullets_len dd     0
 	```
   - Bad:
 	```
-	Ship struct
+	struct Ship
 		x dd ? ; 16.16 fixed point
 		y dd ? ; 16.16 fixed point
 		rot db ?
 		is_boosting db ?
 		velocity Vector <?> ; 16.16 fixed point
-	Ship ends
+	ends
 
   	bullets Bullet NUM_BULLETS dup (<>)
 	bullets_len dd 0

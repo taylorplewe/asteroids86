@@ -8,12 +8,12 @@ include 'array.s'
 include 'screen.s'
 
 
-Shard struct
-	pos           Point  <?> ; 16.16 fixed point
-	velocity      Vector <?> ; 16.16 fixed point
-	radius        dd ?
-	ticks_to_live dd ?
-Shard ends
+struct Shard
+	.pos           Point  ? ; 16.16 fixed point
+	.velocity      Vector ? ; 16.16 fixed point
+	.radius        dd     ?
+	.ticks_to_live dd     ?
+ends
 
 MAX_NUM_SHARDS          := 128
 SHARD_VELOCITY_DIFF     := 20000h ; 16.16 fixed point

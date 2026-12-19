@@ -13,15 +13,15 @@ include 'ufo.s'
 include 'ship.s'
 
 
-Asteroid struct
-	pos       Point  <?> ; 16.16 fixed point
-	velocity  Vector <?> ; 16.16 fixed point
-	mass      dd     ?   ; 0 when dead ; 'size' is a reserved word
-	shape_ptr dq     ?
-	dir       db     ?   ; which way this asteroid is flying, in 256-based radians
-	rot       db     ?
-	rot_speed db     ?
-Asteroid ends
+struct Asteroid
+	.pos       Point  ? ; 16.16 fixed point
+	.velocity  Vector ? ; 16.16 fixed point
+	.mass      dd     ? ; 0 when dead ; 'size' is a reserved word
+	.shape_ptr dq     ?
+	.dir       db     ? ; which way this asteroid is flying, in 256-based radians
+	.rot       db     ?
+	.rot_speed db     ?
+ends
 
 MAX_NUM_ASTEROIDS := 64
 

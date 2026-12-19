@@ -7,11 +7,12 @@ include 'global.s'
 
 NUM_STARS := 1024
 ; struct of arrays
-Stars struct 16
-	x         dw NUM_STARS dup (?)
-	y         dw NUM_STARS dup (?)
-	luminence db NUM_STARS dup (?)
-Stars ends
+; NOTE: this was aligned to 16 in the masm version
+struct Stars
+	.x         dw NUM_STARS dup (?)
+	.y         dw NUM_STARS dup (?)
+	.luminence db NUM_STARS dup (?)
+ends
 
 
 section '.data' data readable writeable

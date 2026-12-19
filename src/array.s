@@ -3,11 +3,11 @@ array:
 namespace array
 
 
-Array struct
-    data    FatPtr <?>
-    cap     dd     ?
-    el_size dq     ?
-Array ends
+struct Array
+    .data    FatPtr <?>
+    .cap     dd     ?
+    .el_size dq     ?
+ends
 
 
 section '.text' code executable readable

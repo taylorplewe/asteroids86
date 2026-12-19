@@ -13,16 +13,16 @@ include 'bullet.s'
 include 'ship.s'
 
 
-Ufo struct
-	pos         Point  <?>
-	velocity    Vector <?>
-	targ_pos    Point  <?>
-	shoot_timer dd     ?
-	frame_ind   dd     ?
-	frame_ctr   dd     ?
-	turn_timer  dd     ?
-	rot         db     ?
-Ufo ends
+struct Ufo
+	.pos         Point  <?>
+	.velocity    Vector <?>
+	.targ_pos    Point  <?>
+	.shoot_timer dd     ?
+	.frame_ind   dd     ?
+	.frame_ctr   dd     ?
+	.turn_timer  dd     ?
+	.rot         db     ?
+ends
 
 MAX_NUM_UFOS           := 4
 UFO_NUM_FRAMES         := 4

@@ -13,13 +13,13 @@ MAX_NUM_FIRES       := 64
 
 section '.data' data readable writeable
 
-Fire struct
-	num_frames_alive dd     ?
-	p1               Point  <?> ; 16.16 fixed point
-	p2               Point  <?> ; 16.16 fixed point
-    shrink_vec       Vector <?> ; p1 will ADD this value to get towards the center, p2 will SUBTRACT
-	rot              db     ?
-Fire ends
+struct Fire
+    .num_frames_alive dd     ?
+    .p1               Point  <?> ; 16.16 fixed point
+    .p2               Point  <?> ; 16.16 fixed point
+    .shrink_vec       Vector <?> ; p1 will ADD this value to get towards the center, p2 will SUBTRACT
+    .rot              db     ?
+ends
 fires      Fire  MAX_NUM_FIRES dup (<?>)
 fires_arr  Array { { fires, 0 }, MAX_NUM_FIRES, sizeof Fire }
 fire_color Pixel <0, 0, 0ffh, 0ffh>

@@ -11,14 +11,14 @@ include 'bullet.s'
 include 'screen.s'
 
 
-Ship struct
-	x                dd     ?   ; 16.16 fixed point
-	y                dd     ?   ; 16.16 fixed point
-	rot              db     ?
-	is_boosting      db     ?
-	respawn_counter  dd     ?
-	velocity         Vector <?> ; 16.16 fixed point
-Ship ends
+struct Ship
+	.x                dd     ?   ; 16.16 fixed point
+	.y                dd     ?   ; 16.16 fixed point
+	.rot              db     ?
+	.is_boosting      db     ?
+	.respawn_counter  dd     ?
+	.velocity         Vector <?> ; 16.16 fixed point
+ends
 
 SHIP_RESPAWN_COUNTER   := 60 * 4
 SHIP_VELOCITY_ACCEL    := 00005000h ; 16.16 fixed point

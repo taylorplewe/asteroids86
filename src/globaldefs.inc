@@ -3,6 +3,7 @@ globaldefs:
 namespace globaldefs
 
 include 'enum.inc'
+include 'struct.inc'
 
 
 ; SCREEN_WIDTH  := 1920
@@ -25,49 +26,49 @@ enum Mode
 	emem Game
 ende
 
-FatPtr struct
-	pntr qword ?
-	len  dd    ?
-FatPtr ends
+struct FatPtr
+	.pntr qword ?
+	.len  dd    ?
+ends
 
 ; SDL version:
-; Pixel struct
+; struct Pixel
 ; 	r db ?
 ; 	g db ?
 ; 	b db ?
 ; 	a db ?
-; Pixel ends
+; ends
 ; Windows version:
-Pixel struct
-	b db ?
-	g db ?
-	r db ?
-	a db ?
-Pixel ends
+struct Pixel
+	.b db ?
+	.g db ?
+	.r db ?
+	.a db ?
+ends
 
-Point struct
-	x dd ?
-	y dd ?
-Point ends
-Point16 struct
-	x dw ?
-	y dw ?
-Point16 ends
+struct Point
+	.x dd ?
+	.y dd ?
+ends
+struct Point16
+	.x dw ?
+	.y dw ?
+ends
 Vector typedef Point ; ??
-Dim struct
-	w dd ?
-	h dd ?
-Dim ends
-Rect struct
-	pos Point <>
-	dim Dim   <>
-Rect ends
+struct Dim
+	.w dd ?
+	.h dd ?
+ends
+struct Rect
+	.pos Point <>
+	.dim Dim   <>
+ends
 
 ; rotations and line lengths for drawing things
-BasePoint struct
-	vec dd ?
-	rad db ? ; 256-based radians; 256 = 360 degrees
-BasePoint ends
+struct BasePoint
+	.vec dd ?
+	.rad db ? ; 256-based radians; 256 = 360 degrees
+ends
 
 enum Keys
 	emem Boost
@@ -80,12 +81,12 @@ enum Keys
 	emem Other ; for detecting if any key was pressed
 ende
 
-Input struct
-	buttons_down     Keys ?
-	buttons_pressed  Keys ?
-	buttons_released Keys ?
-	boost_val        dw   ?
-Input ends
+struct Input
+	.buttons_down     Keys ?
+	.buttons_pressed  Keys ?
+	.buttons_released Keys ?
+	.boost_val        dw   ?
+ends
 
 enum Event
 	emem Fire

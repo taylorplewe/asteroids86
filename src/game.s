@@ -17,12 +17,12 @@ include 'asteroid.s'
 include 'ufo.s'
 
 
-WaveData struct
-	num_large_asteroids  dd ?
-	num_medium_asteroids dd ?
-	num_small_asteroids  dd ?
-	num_ufos             dd ?
-WaveData ends
+struct WaveData
+	.num_large_asteroids  dd ?
+	.num_medium_asteroids dd ?
+	.num_small_asteroids  dd ?
+	.num_ufos             dd ?
+ends
 
 NUM_FLASHES                    := 8
 FLASH_COUNTER_AMT              := 9

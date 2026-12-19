@@ -8,14 +8,14 @@ include 'common.s'
 include 'array.s'
 
 
-ShipShard struct
-	pos           Point  <?> ; 16.16 fixed point
-	velocity      Vector <?> ; 16.16 fixed point
-	len           dd     ?
-	rot           dw     ?   ; 8.8 fixed point
-	rot_velocity  dw     ?   ; 8.8 fixed point
-	ticks_to_live dd ?
-ShipShard ends
+struct ShipShard
+	.pos           Point  <?> ; 16.16 fixed point
+	.velocity      Vector <?> ; 16.16 fixed point
+	.len           dd     ?
+	.rot           dw     ?   ; 8.8 fixed point
+	.rot_velocity  dw     ?   ; 8.8 fixed point
+	.ticks_to_live dd ?
+ends
 
 MAX_NUM_SHIP_SHARDS          := 64
 SHIP_SHARD_MIN_TICKS_TO_LIVE := 120
