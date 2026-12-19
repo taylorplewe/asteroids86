@@ -147,7 +147,7 @@ draw16:
 		add r13, 16
 		add r14, 16
 		add r15, 8
-	endm
+	end repeat
 	ret
 
 

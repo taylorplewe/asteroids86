@@ -67,11 +67,9 @@ init:
 	mov [game_show_gameover], 0
 	mov [game_show_press_any_key_counter], 0
 
-	i = 0
-	repeat @SizeStr(GAMEOVER)
+	repeat lengthof "GAMEOVER", i:0
 		mov [game_gameover_flicker_inds + i * 4], 0
-		i = i + 1
-	endm
+	end repeat
 
 	mov eax, [lives]
 	mov [game_lives_prev], eax
@@ -84,17 +82,15 @@ init:
 	mov [gameover_timer], 0
 	mov [gameover_visibility], 0
 
-	for arr, <asteroids_arr, bullets_arr, ufos_arr, fires_arr, shards_arr, ship_shards_arr>
+	iterate arr, asteroids_arr, bullets_arr, ufos_arr, fires_arr, shards_arr, ship_shards_arr
 		lea rsi, arr
 		call array.clear
-	endm
+	end iterate
 
 	mov al, 0ffh
-	i = 0
-	repeat GAME_START_NUM_LIVES
+	repeat GAME_START_NUM_LIVES, i:0
 		mov [game_lives_alphas + i], al
-		i = i + 1
-	endm
+	end repeat
 
 	; fall thru
 
@@ -184,22 +180,20 @@ setShipLivesPoints:
 	xor r11, r11
 	mov r12d, 00010000h
 
-	i = 0
-	repeat 4
+	repeat 4, i:0
 		lea r8, ship_base_points
 		lea r9, game_lives_points + (i * (sizeof Point * 5))
 		call applyBasePointToPoint
 
 		repeat 4
-		add r8, sizeof BasePoint
-		add r9, sizeof Point
-		call applyBasePointToPoint
-		endm
+    		add r8, sizeof BasePoint
+    		add r9, sizeof Point
+    		call applyBasePointToPoint
+		end repeat
 
 		mov eax, 36 shl 16
 		add [game_lives_pos].x, eax
-		i = i + 1
-	endm
+	end repeat
 
 	ret
 
@@ -232,15 +226,13 @@ tick:
 	; flicker game over
 	cmp [game_gameover_flicker_inds], 0
 	je gameoverFlickerEnd
-		i = 0
-		repeat 8
+		repeat 8, i:0
 			local next
 			cmp [game_gameover_flicker_inds + i * 4], flicker_alphas_len
 			jge next
 			inc [game_gameover_flicker_inds + i * 4]
 			next:
-			i = i + 1
-		endm
+		end repeat
 	gameoverFlickerEnd:
 
 	; gameover counter
@@ -249,14 +241,12 @@ tick:
 		dec [game_show_gameover_counter]
 		jne gameoverCounterEnd
 		inc [game_show_gameover]
-		i = 0
-		repeat 8
+		repeat 8, i:0
 			rand eax
 			and eax, 11111b
 			inc eax
 			mov [game_gameover_flicker_inds + i * 4], eax
-			i = i + 1
-		endm
+		end repeat
 	gameoverCounterEnd:
 
 	; "press any key" counter
@@ -518,8 +508,7 @@ drawScore:
 	ret
 
 drawLives:
-	i = 0
-	repeat GAME_START_NUM_LIVES
+	repeat GAME_START_NUM_LIVES, i:0
 		xor eax, eax
 		mov al, [game_lives_alphas + i]
 		mov r8d, eax
@@ -530,8 +519,7 @@ drawLives:
 		screen_mDrawLine (game_lives_points + (i * (5 * sizeof Point))) + sizeof Point*0, (game_lives_points + (i * (5 * sizeof Point))) + sizeof Point*1
 		screen_mDrawLine (game_lives_points + (i * (5 * sizeof Point))) + sizeof Point*0, (game_lives_points + (i * (5 * sizeof Point))) + sizeof Point*2
 		screen_mDrawLine (game_lives_points + (i * (5 * sizeof Point))) + sizeof Point*3, (game_lives_points + (i * (5 * sizeof Point))) + sizeof Point*4
-		i = i + 1
-	endm
+	end repeat
 	ret
 
 GAMEOVER_CHAR_KERNING := 16

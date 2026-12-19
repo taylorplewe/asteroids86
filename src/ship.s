@@ -281,10 +281,10 @@ setAllPoints:
 	call applyBasePointToPoint
 
 	repeat 4
-	add r8, sizeof BasePoint
-	add r9, sizeof Point
-	call applyBasePointToPoint
-	endm
+    	add r8, sizeof BasePoint
+    	add r9, sizeof Point
+    	call applyBasePointToPoint
+	end repeat
 
 	pop r12
 	pop r11

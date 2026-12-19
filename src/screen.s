@@ -123,7 +123,7 @@ setPixelOnscreenVerifiedSimd:
 		mov ebx, [rsp + 32 + i]
 		mov [rdi + rax], ebx
 		i = i + 4
-	endm
+	end repeat
 
 	mov rsp, rbp
 	pop rbp
@@ -144,10 +144,10 @@ draw3difiedPixelOnscreenVerified:
 	mov r8d, [cosmic_color]
 
 	repeat 6
-	inc ebx
-	inc ecx
-	call screen.setPixelOnscreenVerified
-	endm
+    	inc ebx
+    	inc ecx
+    	call screen.setPixelOnscreenVerified
+	end repeat
 
 	pop r8
 	pop rcx
@@ -341,7 +341,7 @@ macro screen_mDrawLine point1*, point2*
 	mov eax, [point2].Point.y
 	mov [screen_point2].y, eax
 	call screen.drawLine
-endm
+end macro
 
 ; TODO: convert statically allocated bss variables to stack variables
 ; in:

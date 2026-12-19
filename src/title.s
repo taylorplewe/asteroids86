@@ -97,16 +97,14 @@ tick:
 	; advance 86 flicker
 	cmp [title_86_flicker_inds], 0
 	je @f
-		i = 0
-		repeat 2
+		repeat 2, i:0
 			local next
 			cmp [title_86_flicker_inds + i * 4], flicker_alphas_len
 			jge next
 			inc [title_86_flicker_inds + i * 4]
 
 			next:
-			i = i + 1
-		endm
+		end repeat
 	@@:
 
 	; count down 86 appear delay
@@ -115,14 +113,12 @@ tick:
 		dec [title_86_flicker_delay_counter]
 		jne _86FlickerDelayEnd
 		; generate 2 random indexes into the flicker array
-		i = 0
-		repeat 2
+		repeat 2, i:0
 			rand eax
 			and eax, 11111b
 			inc eax
 			mov [title_86_flicker_inds + i * 4], eax
-			i = i + 1
-		endm
+		end repeat
 	_86FlickerDelayEnd:
 
 	ret
@@ -182,12 +178,12 @@ drawAsteroids:
 	mov r8d, [fg_color]
 
 	mov ecx, [title_num_lines_to_draw]
-	for ind, <4, 8, 8, 4, 4, 4, 4, 8, 8, 8, 4, 4, 8, 8, 4, 4, 4, 8, 8, 4, 4, 4, 8, 8, 4, 4, 4, 8, 4, 4, 4, 4, 0>
+	iterate ind, 4, 8, 8, 4, 4, 4, 4, 8, 8, 8, 4, 4, 8, 8, 4, 4, 4, 8, 8, 4, 4, 4, 8, 8, 4, 4, 4, 8, 4, 4, 4, 4, 0
 		call title.drawLine
 		add rsi, ind
 		dec ecx
 		je _end
-	endm
+	end iterate
 
  	; close the D
 	xor eax, eax

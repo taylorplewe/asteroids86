@@ -85,27 +85,27 @@ enum Event
 	emem ShipDestroy
 ende
 
-abseax macro
+macro abseax
 	push rbx
 	mov ebx, eax
 	sar ebx, 31 ; 00000000h or 0ffffffffh
 	xor eax, ebx
 	sub eax, ebx
 	pop rbx
-endm
+end macro
 
 macro saturatingSub32 reg*, val*
 	sub reg, val
 	cmovs reg, dword ptr [zero64]
-endm
+end macro
 
 macro brk
 	int 3
-endm
+end macro
 
 macro rand reg*
 	local randCheck
 	randCheck:
 	rdrand reg
 	jnc randCheck ; random value ready? (https://www.felixcloutier.com/x86/rdrand#description)
-endm
+end macro

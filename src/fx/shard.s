@@ -31,14 +31,14 @@ createBurst:
 	movd rcx, xmm0
 
 	SHARD_CREATE_BURST_REPS := 14
-	LoopInd = SHARD_CREATE_BURST_REPS
+	loop_ind = SHARD_CREATE_BURST_REPS
 
 	xor r8, r8
-	while LoopInd gt 0
+	while loop_ind > 0
 		call shard.create
 		add r8d, 256/SHARD_CREATE_BURST_REPS
-		LoopInd = LoopInd - 1
-	endm
+		loop_ind = loop_ind - 1
+	end while
 
 	pop r8
 	ret
