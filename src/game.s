@@ -231,7 +231,7 @@ game_tick proc
 		cmp [screen_show_press_any_key], 0
 		je @f
 		call title_init
-		mov [mode], Mode_Title
+		mov [mode], Mode.Title
 		ret
 	@@:
 

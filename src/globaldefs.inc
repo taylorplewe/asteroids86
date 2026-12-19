@@ -22,6 +22,7 @@ DIM_ALPHA := 20h
 enum Mode
 	emem Title
 	emem Game
+ende
 
 FatPtr struct
 	pntr qword ?
@@ -76,6 +77,7 @@ enum Keys
 	emem Quit
 	emem Pause
 	emem Other ; for detecting if any key was pressed
+ende
 
 Input struct
 	buttons_down     Keys ?
@@ -87,6 +89,7 @@ Input ends
 enum Event
 	emem Fire
 	emem ShipDestroy
+ende
 
 abseax macro
 	push rbx

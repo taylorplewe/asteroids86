@@ -80,18 +80,18 @@ ship_update proc
 		@@:
 		ret
 	normalUpdate:
-	bt [rdi].Input.buttons_down, Keys_Left
+	bt [rdi].Input.buttons_down, Keys.Left
 	jnc @f
 		sub [ship].rot, 3
 		jmp turnCheckEnd
 	@@:
-	bt [rdi].Input.buttons_down, Keys_Right
+	bt [rdi].Input.buttons_down, Keys.Right
 	jnc @f
 		add [ship].rot, 3
 	@@:
 	turnCheckEnd:
 
-	bt [rdi].Input.buttons_pressed, Keys_Fire
+	bt [rdi].Input.buttons_pressed, Keys.Fire
 	jnc @f
 		mov r8d, [ship_points].x
 		shl r8d, 16
@@ -104,7 +104,7 @@ ship_update proc
 		pop rdi
 
 		; send event (for gamepad rumble)
-		bts [event_bus], Event_Fire
+		bts [event_bus], Event.Fire
 
 		; kick
 		xor rax, rax
@@ -145,7 +145,7 @@ ship_update proc
 				mov [ship_teleport_shrink_vals_ind], eax
 	teleportAnimEnd:
 
-	bt [rdi].Input.buttons_pressed, Keys_Teleport
+	bt [rdi].Input.buttons_pressed, Keys.Teleport
 	jnc @f
 	cmp [ship_teleport_shrink_vals_ind], 0
 	jne @f
@@ -154,7 +154,7 @@ ship_update proc
 
 	; boost
 	mov [ship].is_boosting, 0
-	bt [rdi].Input.buttons_down, Keys_Boost
+	bt [rdi].Input.buttons_down, Keys.Boost
 	jnc boostEnd
 		inc [ship].is_boosting
 
@@ -340,7 +340,7 @@ ship_destroy proc
 	add r8b, 256/5
 	call shipShard_create
 
-	bts [event_bus], Event_ShipDestroy ; for rumble
+	bts [event_bus], Event.ShipDestroy ; for rumble
 
 	dec [lives]
 	cmp [lives], 0

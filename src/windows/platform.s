@@ -86,33 +86,33 @@ windows_wnd_proc proc
     jne keys_end
     cmp r8, 'W'
     jne @f
-        bts [input].buttons_down, Keys_Boost
+        bts [input].buttons_down, Keys.Boost
         mov [input].boost_val, 7fffh
         jmp keys_end
     @@:
     cmp r8, 'D'
     jne @f
-        bts [input].buttons_down, Keys_Right
+        bts [input].buttons_down, Keys.Right
         jmp keys_end
     @@:
     cmp r8, 'A'
     jne @f
-        bts [input].buttons_down, Keys_Left
+        bts [input].buttons_down, Keys.Left
         jmp keys_end
     @@:
     cmp r8, 'S'
     jne @f
-        bts [input].buttons_down, Keys_Teleport
+        bts [input].buttons_down, Keys.Teleport
         jmp keys_end
     @@:
     cmp r8, 'L'
     jne @f
-        bts [input].buttons_down, Keys_Fire
+        bts [input].buttons_down, Keys.Fire
         jmp keys_end
     @@:
     cmp r8, VK_ESCAPE
     jne @f
-        bts [input].buttons_down, Keys_Pause
+        bts [input].buttons_down, Keys.Pause
         jmp keys_end
     @@:
     jmp keys_end
@@ -124,32 +124,32 @@ windows_wnd_proc proc
     jne keys_end
     cmp r8, 'W'
     jne @f
-        btc [input].buttons_down, Keys_Boost
+        btc [input].buttons_down, Keys.Boost
         jmp keys_end
     @@:
     cmp r8, 'D'
     jne @f
-        btc [input].buttons_down, Keys_Right
+        btc [input].buttons_down, Keys.Right
         jmp keys_end
     @@:
     cmp r8, 'A'
     jne @f
-        btc [input].buttons_down, Keys_Left
+        btc [input].buttons_down, Keys.Left
         jmp keys_end
     @@:
     cmp r8, 'S'
     jne @f
-        btc [input].buttons_down, Keys_Teleport
+        btc [input].buttons_down, Keys.Teleport
         jmp keys_end
     @@:
     cmp r8, 'L'
     jne @f
-        btc [input].buttons_down, Keys_Fire
+        btc [input].buttons_down, Keys.Fire
         jmp keys_end
     @@:
     cmp r8, VK_ESCAPE
     jne @f
-        btc [input].buttons_down, Keys_Pause
+        btc [input].buttons_down, Keys.Pause
         jmp keys_end
     @@:
 
@@ -410,34 +410,34 @@ windows_update proc
 
         test ax, XINPUT_GAMEPAD_A or XINPUT_GAMEPAD_B
         je @f
-            bts [input].buttons_down, Keys_Fire
+            bts [input].buttons_down, Keys.Fire
             ; rumble gamepad
         @@:
 
         test ax, XINPUT_GAMEPAD_X or XINPUT_GAMEPAD_Y or XINPUT_GAMEPAD_DPAD_DOWN
         je @f
-            bts [input].buttons_down, Keys_Teleport
+            bts [input].buttons_down, Keys.Teleport
         @@:
 
         test ax, XINPUT_GAMEPAD_DPAD_UP
         je @f
-            bts [input].buttons_down, Keys_Boost
+            bts [input].buttons_down, Keys.Boost
             mov [input].boost_val, 7fffh
         @@:
 
         test ax, XINPUT_GAMEPAD_DPAD_LEFT
         je @f
-            bts [input].buttons_down, Keys_Left
+            bts [input].buttons_down, Keys.Left
         @@:
 
         test ax, XINPUT_GAMEPAD_DPAD_RIGHT
         je @f
-            bts [input].buttons_down, Keys_Right
+            bts [input].buttons_down, Keys.Right
         @@:
 
         test ax, XINPUT_GAMEPAD_START
         je @f
-            bts [input].buttons_down, Keys_Pause
+            bts [input].buttons_down, Keys.Pause
         @@:
 
         axis:
@@ -445,19 +445,19 @@ windows_update proc
         mov ax, [xinput_state].gamepad.s_thumb_lx
         cmp ax, STICK_TURN_DEADZONE_ABS
         jl @f
-            bts [input].buttons_down, Keys_Right
+            bts [input].buttons_down, Keys.Right
             jmp stick_turn_end
         @@:
         cmp ax, -STICK_TURN_DEADZONE_ABS
         jg stick_turn_end
-            bts [input].buttons_down, Keys_Left
+            bts [input].buttons_down, Keys.Left
         stick_turn_end:
 
         TRIGGER_DEADZONE := 32
         movzx eax, [xinput_state].gamepad.b_right_trigger
         cmp eax, TRIGGER_DEADZONE
         jb @f
-            bts [input].buttons_down, Keys_Boost
+            bts [input].buttons_down, Keys.Boost
             mov [is_controller_connected], 1
             imul eax, 128
             mov [input].boost_val, ax
@@ -579,11 +579,11 @@ windows_process_event_bus proc
     and rsp, not 8
 
 	; rumble gamepad for events that happened this frame
-	bt [event_bus], Event_Fire
+	bt [event_bus], Event.Fire
 	jnc @f
         windows_vibrate_controller 8000h, 0, 4
 	@@:
-	bt [event_bus], Event_ShipDestroy
+	bt [event_bus], Event.ShipDestroy
 	jnc @f
 	    windows_vibrate_controller 3fffh, 0afffh, 43
 	@@:

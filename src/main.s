@@ -38,7 +38,7 @@ main proc
 	call ufo_initSprData
 	call game_setShipLivesPoints
 	call title_init
-	mov [mode], Mode_Title
+	mov [mode], Mode.Title
 
 	call windows_init
 
@@ -63,7 +63,7 @@ main proc
 		mov [input].buttons_pressed, ebx
 		mov [keys_prev], eax
 
-		bt [input].buttons_pressed, Keys_Pause
+		bt [input].buttons_pressed, Keys.Pause
 		jnc @f
 			xor [is_paused], 1
 		@@:
@@ -71,7 +71,7 @@ main proc
 		mov [event_bus], 0
 
 		lea rdi, input
-		cmp [mode], Mode_Game
+		cmp [mode], Mode.Game
 		je doGameTick
 			call title_tick
 			jmp ticksEnd
@@ -103,7 +103,7 @@ draw proc
 
 	call star_drawAll
 
-	cmp [mode], Mode_Game
+	cmp [mode], Mode.Game
 	je doGameDraw
 		call title_draw
 		jmp drawsEnd
