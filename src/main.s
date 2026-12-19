@@ -4,11 +4,13 @@ include global.s
 
 include windows\defs.inc
 include windows\platform.s
+
 include data\flicker-alphas.inc
 include data\shake-offsets.inc
 include data\sintab.inc
 include data\shrink-vals.inc
 include data\title-points.inc
+
 include common.s
 include font.s
 include array.s
