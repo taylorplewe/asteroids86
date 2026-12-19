@@ -1,9 +1,3 @@
-ifndef global_h
-global_h = 1
-
-include globaldefs.inc
-
-
 GAMEOVER_TIMER_AMT = 60 * 4
 
 
@@ -33,5 +27,3 @@ is_in_gameover      dd    ?
 input               Input <>
 keys_prev           Keys  ?
 is_running          dd    ?
-
-endif

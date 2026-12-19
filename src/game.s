@@ -1,21 +1,3 @@
-ifndef game_h
-game_h = 1
-
-include data\shake-offsets.inc
-include data\flicker-alphas.inc
-
-include global.s
-include font.s
-include fx\shard.s
-include fx\ship-shard.s
-include fx\fire.s
-include fx\star.s
-include bullet.s
-include ship.s
-include asteroid.s
-include ufo.s
-
-
 WaveData struct
 	num_large_asteroids  dd ?
 	num_medium_asteroids dd ?
@@ -658,6 +640,3 @@ game_drawGameOver proc
 	_ret:
 	ret
 game_drawGameOver endp
-
-
-endif

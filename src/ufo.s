@@ -1,17 +1,3 @@
-ifndef ufo_h
-ufo_h = 1
-
-include globaldefs.inc
-include windows\defs.inc
-
-include global.s
-include common.s
-include array.s
-include screen.s
-include bullet.s
-include ship.s
-
-
 Ufo struct
 	pos         Point  <?>
 	velocity    Vector <?>
@@ -466,7 +452,3 @@ ufo_draw proc
 	pop rdx
 	ret
 ufo_draw endp
-
-
-
-endif

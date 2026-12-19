@@ -2,12 +2,7 @@
 
 Following is the source of truth for this codebase's style of code.
 
-- Each file `include`s all the files it needs; as opposed to `main.s` importing all files itself, in the proper order.
-  - As a result, each file must be `ifndef` guarded.
 - Each file may contain any number of the following sections, in order:
-  - Header
-    - `ifndef` guard
-    - `include` statements
   - Constant definitions
     - `struct`s, `union`s, `typedef`s
     - numerical constants

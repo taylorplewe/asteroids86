@@ -1,12 +1,3 @@
-ifndef shipShard_h
-shipShard_h = 1
-
-include globaldefs.inc
-
-include common.s
-include array.s
-
-
 ShipShard struct
 	pos           Point  <?> ; 16.16 fixed point
 	velocity      Vector <?> ; 16.16 fixed point
@@ -221,6 +212,3 @@ shipShard_draw proc
 	pop rbx
 	ret
 shipShard_draw endp
-
-
-endif

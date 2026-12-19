@@ -1,9 +1,3 @@
-ifndef windows_platform_h
-windows_platform_h = 1
-
-include defs.inc
-
-
 .data
 
 class_name                 db "asteroids86", 0
@@ -592,6 +586,3 @@ windows_process_event_bus proc
     pop rbp
     ret
 windows_process_event_bus endp
-
-
-endif

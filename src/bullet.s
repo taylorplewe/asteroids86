@@ -1,14 +1,3 @@
-ifndef bullet_h
-bullet_h = 1
-
-include globaldefs.inc
-
-include common.s
-include global.s
-include array.s
-include screen.s
-
-
 Bullet struct
 	pos           Point  <?> ; 16.16 fixed point x and y
 	velocity      Vector <?> ; 16.16 fixed point x and y
@@ -146,6 +135,3 @@ bullet_draw proc
 	pop rbx
 	ret
 bullet_draw endp
-
-
-endif

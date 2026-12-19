@@ -1,10 +1,3 @@
-ifndef common_h
-common_h = 1
-
-include globaldefs.inc
-include data\sintab.inc
-
-
 .code
 
 ; Unfortunately, once I realized I can just modify the SDL surface's pixels directly and didn't need to maintain my own pixel buffer, this routine was no longer needed. Keeping it here because I'm proud of my findings.
@@ -342,6 +335,3 @@ getRandomOnscreenFixedPointPos proc
 	pop rbx
 	ret
 getRandomOnscreenFixedPointPos endp
-
-
-endif

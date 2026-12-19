@@ -1,11 +1,3 @@
-ifndef screen_h
-screen_h = 1
-
-include globaldefs.inc
-
-include font.s
-
-
 .data
 
 cosmic_color       Pixel <6eh, 94h, 37h, 0ffh> ; 37946e
@@ -645,6 +637,3 @@ screen_clearPixelBuffer proc
 	; rep stosq
 	ret
 screen_clearPixelBuffer endp
-
-
-endif

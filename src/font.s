@@ -1,11 +1,3 @@
-ifndef font_h
-font_h = 1
-
-include windows\defs.inc
-
-include global.s
-
-
 FONT_SM_CHAR_WIDTH    = 16
 FONT_SM_CHAR_HEIGHT   = 25
 FONT_LG_CHAR_WIDTH    = 40
@@ -81,6 +73,3 @@ font_initSprData proc
 
 	ret
 font_initSprData endp
-
-
-endif

@@ -1,15 +1,3 @@
-ifndef ship_h
-ship_h = 1
-
-include globaldefs.inc
-
-include data\shrink-vals.inc
-include fx\fire.s
-include fx\ship-shard.s
-include bullet.s
-include screen.s
-
-
 Ship struct
 	x                dd     ?   ; 16.16 fixed point
 	y                dd     ?   ; 16.16 fixed point
@@ -481,6 +469,3 @@ ship_draw proc
 	_end:
 	ret
 ship_draw endp
-
-
-endif

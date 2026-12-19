@@ -1,12 +1,3 @@
-ifndef shard_h
-shard_h = 1
-
-include globaldefs.inc
-
-include array.s
-include screen.s
-
-
 Shard struct
 	pos           Point  <?> ; 16.16 fixed point
 	velocity      Vector <?> ; 16.16 fixed point
@@ -197,6 +188,3 @@ shard_draw proc
 	pop rbx
 	ret
 shard_draw endp
-
-
-endif

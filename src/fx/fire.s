@@ -1,10 +1,3 @@
-ifndef fire_h
-fire_h = 1
-
-include screen.s
-include array.s
-
-
 FIRE_VELOCITY       = 1
 FIRE_MAX_NUM_FRAMES = 30
 MAX_NUM_FIRES       = 64
@@ -267,6 +260,3 @@ fire_draw proc
 	pop rbx
 	ret
 fire_draw endp
-
-
-endif

@@ -1,12 +1,6 @@
-ifndef star_h
-star_h = 1
-
-include global.s
-
-
 NUM_STARS = 1024
 ; struct of arrays
-Stars struct 16
+Stars struct
 	x         dw NUM_STARS dup (?)
 	y         dw NUM_STARS dup (?)
 	luminence db NUM_STARS dup (?)
@@ -155,6 +149,3 @@ star_draw16 proc
 	endm
 	ret
 star_draw16 endp
-
-
-endif

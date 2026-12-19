@@ -1,9 +1,3 @@
-ifndef globaldefs_h
-globaldefs_h = 1
-
-include enum.inc
-
-
 ; SCREEN_WIDTH  = 1920
 ; SCREEN_HEIGHT = 1080
 
@@ -112,6 +106,3 @@ rand macro reg:req
 	rdrand reg
 	jnc randCheck ; random value ready? (https://www.felixcloutier.com/x86/rdrand#description)
 endm
-
-
-endif

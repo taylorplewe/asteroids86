@@ -1,17 +1,3 @@
-ifndef asteroid_h
-asteroid_h = 1
-
-include globaldefs.inc
-
-include common.s
-include array.s
-include fx\shard.s
-include screen.s
-include bullet.s
-include ufo.s
-include ship.s
-
-
 Asteroid struct
 	pos       Point  <?> ; 16.16 fixed point
 	velocity  Vector <?> ; 16.16 fixed point
@@ -529,6 +515,3 @@ asteroid_draw proc
 	xor eax, eax
 	ret
 asteroid_draw endp
-
-
-endif
