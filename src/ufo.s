@@ -1,5 +1,5 @@
-ifndef ufo_h
-ufo_h = 1
+if ~ defined ufo_h
+ufo_h:
 
 include globaldefs.inc
 include windows\defs.inc
@@ -469,4 +469,4 @@ ufo_draw endp
 
 
 
-endif
+end if

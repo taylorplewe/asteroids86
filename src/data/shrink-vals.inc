@@ -1,5 +1,5 @@
-ifndef shrinkVals_h
-shrinkVals_h = 1
+if ~ defined shrinkVals_h
+shrinkVals_h:
 
 
 .data
@@ -20,4 +20,4 @@ shrink_vals:
 shrink_vals_len = ($ - shrink_vals) / 4
 
 
-endif
+end if

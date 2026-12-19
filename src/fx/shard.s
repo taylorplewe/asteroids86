@@ -1,5 +1,5 @@
-ifndef shard_h
-shard_h = 1
+if ~ defined shard_h
+shard_h:
 
 include globaldefs.inc
 
@@ -199,4 +199,4 @@ shard_draw proc
 shard_draw endp
 
 
-endif
+end if

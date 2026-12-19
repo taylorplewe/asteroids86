@@ -1,5 +1,5 @@
-ifndef font_h
-font_h = 1
+if ~ defined font_h
+font_h:
 
 include windows\defs.inc
 
@@ -83,4 +83,4 @@ font_initSprData proc
 font_initSprData endp
 
 
-endif
+end if

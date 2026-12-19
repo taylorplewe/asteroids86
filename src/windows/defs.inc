@@ -1,5 +1,5 @@
-ifndef windows_defs_h
-windows_defs_h = 1
+if ~ defined windows_defs_h
+windows_defs_h:
 
 ; functions
 
@@ -443,4 +443,4 @@ callms macro funcname:req
     pop rbp
 endm
 
-endif
+end if

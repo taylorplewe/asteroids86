@@ -1,5 +1,5 @@
-ifndef ship_h
-ship_h = 1
+if ~ defined ship_h
+ship_h:
 
 include globaldefs.inc
 
@@ -483,4 +483,4 @@ ship_draw proc
 ship_draw endp
 
 
-endif
+end if

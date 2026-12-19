@@ -1,5 +1,5 @@
-ifndef asteroid_h
-asteroid_h = 1
+if ~ defined asteroid_h
+asteroid_h:
 
 include globaldefs.inc
 
@@ -531,4 +531,4 @@ asteroid_draw proc
 asteroid_draw endp
 
 
-endif
+end if

@@ -1,5 +1,5 @@
-ifndef globaldefs_h
-globaldefs_h = 1
+if ~ defined globaldefs_h
+globaldefs_h:
 
 include enum.inc
 
@@ -114,4 +114,4 @@ rand macro reg:req
 endm
 
 
-endif
+end if

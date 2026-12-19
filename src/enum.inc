@@ -1,5 +1,5 @@
-ifndef enum_h
-enum_h = 1
+if ~ defined enum_h
+enum_h:
 
 
 enum_name textequ <>
@@ -29,4 +29,4 @@ emem macro name:req, val:=<>
 endm
 
 
-endif
+end if

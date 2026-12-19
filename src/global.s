@@ -1,5 +1,5 @@
-ifndef global_h
-global_h = 1
+if ~ defined global_h
+global_h:
 
 include globaldefs.inc
 
@@ -34,4 +34,4 @@ input               Input <>
 keys_prev           Keys  ?
 is_running          dd    ?
 
-endif
+end if

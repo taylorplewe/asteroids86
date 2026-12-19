@@ -1,5 +1,5 @@
-ifndef game_h
-game_h = 1
+if ~ defined game_h
+game_h:
 
 include data\shake-offsets.inc
 include data\flicker-alphas.inc
@@ -660,4 +660,4 @@ game_drawGameOver proc
 game_drawGameOver endp
 
 
-endif
+end if

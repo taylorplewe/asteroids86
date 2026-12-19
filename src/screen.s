@@ -1,5 +1,5 @@
-ifndef screen_h
-screen_h = 1
+if ~ defined screen_h
+screen_h:
 
 include globaldefs.inc
 
@@ -647,4 +647,4 @@ screen_clearPixelBuffer proc
 screen_clearPixelBuffer endp
 
 
-endif
+end if

@@ -1,5 +1,5 @@
-ifndef bullet_h
-bullet_h = 1
+if ~ defined bullet_h
+bullet_h:
 
 include globaldefs.inc
 
@@ -148,4 +148,4 @@ bullet_draw proc
 bullet_draw endp
 
 
-endif
+end if

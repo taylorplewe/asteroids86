@@ -1,5 +1,5 @@
-ifndef fire_h
-fire_h = 1
+if ~ defined fire_h
+fire_h:
 
 include screen.s
 include array.s
@@ -269,4 +269,4 @@ fire_draw proc
 fire_draw endp
 
 
-endif
+end if

@@ -1,5 +1,5 @@
-ifndef windows_platform_h
-windows_platform_h = 1
+if ~ defined windows_platform_h
+windows_platform_h:
 
 include defs.inc
 
@@ -594,4 +594,4 @@ windows_process_event_bus proc
 windows_process_event_bus endp
 
 
-endif
+end if

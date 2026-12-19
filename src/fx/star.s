@@ -1,5 +1,5 @@
-ifndef star_h
-star_h = 1
+if ~ defined star_h
+star_h:
 
 include global.s
 
@@ -157,4 +157,4 @@ star_draw16 proc
 star_draw16 endp
 
 
-endif
+end if

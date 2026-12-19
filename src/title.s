@@ -1,5 +1,5 @@
-ifndef title_h
-title_h = 1
+if ~ defined title_h
+title_h:
 
 include globaldefs.inc
 include data\title-points.inc
@@ -394,4 +394,4 @@ title_drawCredit proc
 title_drawCredit endp
 
 
-endif
+end if

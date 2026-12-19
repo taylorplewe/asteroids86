@@ -1,5 +1,5 @@
-ifndef array_h
-array_h = 1
+if ~ defined array_h
+array_h:
 
 
 Array struct
@@ -133,4 +133,4 @@ array_clear proc
 array_clear endp
 
 
-endif
+end if

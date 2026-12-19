@@ -1,5 +1,5 @@
-ifndef flickerAlphas_h
-flickerAlphas_h = 1
+if ~ defined flickerAlphas_h
+flickerAlphas_h:
 
 include globaldefs.inc
 
@@ -120,4 +120,4 @@ flicker_alphas:
 flicker_alphas_len = $ - flicker_alphas
 
 
-endif
+end if

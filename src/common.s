@@ -1,5 +1,5 @@
-ifndef common_h
-common_h = 1
+if ~ defined common_h
+common_h:
 
 include globaldefs.inc
 include data\sintab.inc
@@ -344,4 +344,4 @@ getRandomOnscreenFixedPointPos proc
 getRandomOnscreenFixedPointPos endp
 
 
-endif
+end if
