@@ -94,16 +94,16 @@ abseax macro
 	pop rbx
 endm
 
-saturatingSub32 macro reg:req, val:req
+macro saturatingSub32 reg*, val*
 	sub reg, val
 	cmovs reg, dword ptr [zero64]
 endm
 
-brk macro
+macro brk
 	int 3
 endm
 
-rand macro reg:req
+macro rand reg*
 	local randCheck
 	randCheck:
 	rdrand reg

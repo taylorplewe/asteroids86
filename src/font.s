@@ -21,7 +21,7 @@ FONT_LG_X_E := FONT_LG_CHAR_WIDTH * 6
 FONT_LG_X_O := FONT_LG_CHAR_WIDTH * 7
 FONT_LG_X_V := FONT_LG_CHAR_WIDTH * 8
 
-font_loadSprData macro resource_name:req, dest_spr_data:req
+macro font_loadSprData resource_name*, dest_spr_data*
 	xor rcx, rcx
 	lea rdx, resource_name
 	lea r8, bin_resource_type
@@ -32,7 +32,7 @@ font_loadSprData macro resource_name:req, dest_spr_data:req
 	mov rcx, rax
 	call LockResource
 	mov [dest_spr_data], rax
-endm
+end macro
 
 
 section '.data' data readable writeable

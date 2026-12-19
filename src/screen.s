@@ -30,9 +30,9 @@ namespace screen
 
 ; in:
 	; rax - pointer to pixel array
-screen_setPixelPtr macro
+macro screen_setPixelPtr
 	mov [pixels], rax
-endm
+end macro
 
 ; in:
 	; ebx  - x
@@ -44,7 +44,7 @@ endm
 ; clobbers:
 	; rdx
 	; r13
-screen_setPixelWrapped macro
+macro screen_setPixelWrapped
 	; wrap x
 	mov eax, ebx
 	add eax, r14d
@@ -62,7 +62,7 @@ screen_setPixelWrapped macro
 	; plot pixel
 	mov [rdi + r13], r8d
 	; NOTE: I tried changing the above instruction to an 'add' to get transparent objects on top of each other to work. It mostly worked, but is funky with colors, like the fire.
-endm
+end macro
 
 ; in:
 	; ebx  - x
@@ -164,7 +164,7 @@ draw3difiedPixelOnscreenVerified:
 	; rdi  - point to pixels
 	; r14d - SCREEN_WIDTH
 	; r15d - SCREEN_HEIGHT
-screen_plotPoint macro
+macro screen_plotPoint
 	screen_setPixelWrapped
 	dec ebx
 	screen_setPixelWrapped
@@ -176,7 +176,7 @@ screen_plotPoint macro
 	add ecx, 2
 	screen_setPixelWrapped
 	dec ecx
-endm
+end macro
 
 ; Draws a 1bpp sprite comprised of a bitplane; one byte represents 8 pixels in a row.
 ; Position should be in the center of the drawn sprite.
@@ -331,7 +331,7 @@ drawCircle:
 	pop rbp
 	ret
 
-screen_mDrawLine macro point1:req, point2:req
+macro screen_mDrawLine point1*, point2*
 	mov eax, [point1].Point.x
 	mov [screen_point1].x, eax
 	mov eax, [point1].Point.y

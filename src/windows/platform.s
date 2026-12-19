@@ -39,14 +39,14 @@ align 16
 xinput_state               XINPUT_STATE     <>
 xinput_vibration           XINPUT_VIBRATION <>
 
-windows_vibrate_controller macro motor_val_l:req, motor_val_r:req, num_frames:req
+macro windows_vibrate_controller motor_val_l*, motor_val_r*, num_frames*
     mov [stop_rumble_counter], num_frames
     mov [xinput_vibration].w_left_motor_speed, motor_val_l
     mov [xinput_vibration].w_right_motor_speed, motor_val_r
     mov ecx, [gamepad_ind]
     lea rdx, xinput_vibration
     call [xinput_set_state_fn]
-endm
+end macro
 
 
 section '.text' code executable readable

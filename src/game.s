@@ -110,14 +110,14 @@ initWave:
 	lea rdi, asteroid_shapes
 	lea r15, asteroid_shapes_end
 
-	game_initWave_incAsteroidShapePtr macro
+	macro initWave_incAsteroidShapePtr
 		local _end
 		add rdi, sizeof FatPtr
 		cmp rdi, r15
 		jl _end
 		lea rdi, asteroid_shapes
 		_end:
-	endm
+	end macro
 
 	mov ecx, 3
 	mov edx, [rsi].WaveData.num_large_asteroids
@@ -125,7 +125,7 @@ initWave:
 	je createLargeAsteroidsLoopEnd
 	createLargeAsteroidsLoop:
 		call asteroid.createRand
-		game_initWave_incAsteroidShapePtr
+		initWave_incAsteroidShapePtr
 		dec edx
 		jne createLargeAsteroidsLoop
 	createLargeAsteroidsLoopEnd:
@@ -136,7 +136,7 @@ initWave:
 	je createMediumAsteroidsLoopEnd
 	createMediumAsteroidsLoop:
 		call asteroid.createRand
-		game_initWave_incAsteroidShapePtr
+		initWave_incAsteroidShapePtr
 		dec edx
 		jne createMediumAsteroidsLoop
 	createMediumAsteroidsLoopEnd:
@@ -147,7 +147,7 @@ initWave:
 	je createSmallAsteroidsLoopEnd
 	createSmallAsteroidsLoop:
 		call asteroid.createRand
-		game_initWave_incAsteroidShapePtr
+		initWave_incAsteroidShapePtr
 		dec edx
 		jne createSmallAsteroidsLoop
 	createSmallAsteroidsLoopEnd:
@@ -517,16 +517,7 @@ drawScore:
 	pop rbx
 	ret
 
-game_setLivesAlphas macro
-	i = 0
-	repeat GAME_START_NUM_LIVES
-
-	endm
-endm
-
 drawLives:
-	game_setLivesAlphas
-
 	i = 0
 	repeat GAME_START_NUM_LIVES
 		xor eax, eax
