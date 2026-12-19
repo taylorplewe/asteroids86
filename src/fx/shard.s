@@ -14,9 +14,9 @@ Shard struct
 	ticks_to_live dd ?
 Shard ends
 
-MAX_NUM_SHARDS          = 128
-SHARD_VELOCITY_DIFF     = 20000h ; 16.16 fixed point
-SHARD_MIN_TICKS_TO_LIVE = 90
+MAX_NUM_SHARDS          := 128
+SHARD_VELOCITY_DIFF     := 20000h ; 16.16 fixed point
+SHARD_MIN_TICKS_TO_LIVE := 90
 
 
 .data
@@ -37,7 +37,7 @@ shard_createBurst proc
 	psrad xmm0, 2
 	movd rcx, xmm0
 
-	SHARD_CREATE_BURST_REPS = 14
+	SHARD_CREATE_BURST_REPS := 14
 	LoopInd = SHARD_CREATE_BURST_REPS
 
 	xor r8, r8

@@ -5,9 +5,9 @@ include screen.s
 include array.s
 
 
-FIRE_VELOCITY       = 1
-FIRE_MAX_NUM_FRAMES = 30
-MAX_NUM_FIRES       = 64
+FIRE_VELOCITY       := 1
+FIRE_MAX_NUM_FRAMES := 30
+MAX_NUM_FIRES       := 64
 
 
 .data

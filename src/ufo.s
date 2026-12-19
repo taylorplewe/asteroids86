@@ -23,19 +23,19 @@ Ufo struct
 	rot         db     ?
 Ufo ends
 
-MAX_NUM_UFOS           = 4
-UFO_NUM_FRAMES         = 4
-UFO_FRAME_CTR_AMT      = 6
-UFO_SPR_WIDTH          = 80
-UFO_SPR_HEIGHT         = 112
-UFO_BBOX_WIDTH         = 84
-UFO_BBOX_HEIGHT        = 124
-UFO_SHOOT_TIMER_AMT    = 64
-UFO_TURN_TIMER_MIN_AMT = 60 * 1
-UFO_TURN_TIMER_MAX_AMT = 60 * 6
-UFO_TURN_ROT           = 32
-UFO_SPEED              = 2
-UFO_SCORE_ADD          = 200
+MAX_NUM_UFOS           := 4
+UFO_NUM_FRAMES         := 4
+UFO_FRAME_CTR_AMT      := 6
+UFO_SPR_WIDTH          := 80
+UFO_SPR_HEIGHT         := 112
+UFO_BBOX_WIDTH         := 84
+UFO_BBOX_HEIGHT        := 124
+UFO_SHOOT_TIMER_AMT    := 64
+UFO_TURN_TIMER_MIN_AMT := 60 * 1
+UFO_TURN_TIMER_MAX_AMT := 60 * 6
+UFO_TURN_ROT           := 32
+UFO_SPEED              := 2
+UFO_SCORE_ADD          := 200
 
 
 .data
@@ -365,9 +365,9 @@ ufo_destroy proc
 	push rdx
 	push r8
 
-	UFO_DESTROY_Y_DIFF = UFO_BBOX_HEIGHT / 9
-	UFO_DESTROY_X_DIFF = UFO_BBOX_WIDTH / 6
-	UFO_DESTROY_ROT    = 30
+	UFO_DESTROY_Y_DIFF := UFO_BBOX_HEIGHT / 9
+	UFO_DESTROY_X_DIFF := UFO_BBOX_WIDTH / 6
+	UFO_DESTROY_ROT    := 30
 
 	mov r8b, -UFO_DESTROY_ROT
 	mov rcx, ((UFO_DESTROY_Y_DIFF) shl 48) or ((UFO_DESTROY_X_DIFF) shl 16)

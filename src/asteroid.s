@@ -22,7 +22,7 @@ Asteroid struct
 	rot_speed db     ?
 Asteroid ends
 
-MAX_NUM_ASTEROIDS = 64
+MAX_NUM_ASTEROIDS := 64
 
 
 .data

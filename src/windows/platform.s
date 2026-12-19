@@ -441,7 +441,7 @@ windows_update proc
         @@:
 
         axis:
-        STICK_TURN_DEADZONE_ABS = 6000h
+        STICK_TURN_DEADZONE_ABS := 6000h
         mov ax, [xinput_state].gamepad.s_thumb_lx
         cmp ax, STICK_TURN_DEADZONE_ABS
         jl @f
@@ -453,7 +453,7 @@ windows_update proc
             bts [input].buttons_down, Keys_Left
         stick_turn_end:
 
-        TRIGGER_DEADZONE = 32
+        TRIGGER_DEADZONE := 32
         movzx eax, [xinput_state].gamepad.b_right_trigger
         cmp eax, TRIGGER_DEADZONE
         jb @f

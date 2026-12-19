@@ -4,7 +4,7 @@ global_h = 1
 include globaldefs.inc
 
 
-GAMEOVER_TIMER_AMT = 60 * 4
+GAMEOVER_TIMER_AMT := 60 * 4
 
 
 .data

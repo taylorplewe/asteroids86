@@ -8,13 +8,13 @@ include global.s
 include screen.s
 
 
-TITLE_APPEAR_DELAY_COUNTER_AMT     = 60 * 2
-TITLE_MAX_NUM_LINES_TO_DRAW        = 33
-TITLE_NUM_FRAMES                   = 3
-TITLE_FRAME_TIME                   = 12
-TITLE_86_FLICKER_DELAY_COUNTER_AMT = 60 * 2
-TITLE_PRESS_ANY_KEY_Y              = ((SCREEN_HEIGHT / 2) + (SCREEN_HEIGHT / 4)) shl 16
-TITLE_PRESS_ANY_KEY_COUNTER_AMT    = 60 * 4
+TITLE_APPEAR_DELAY_COUNTER_AMT     := 60 * 2
+TITLE_MAX_NUM_LINES_TO_DRAW        := 33
+TITLE_NUM_FRAMES                   := 3
+TITLE_FRAME_TIME                   := 12
+TITLE_86_FLICKER_DELAY_COUNTER_AMT := 60 * 2
+TITLE_PRESS_ANY_KEY_Y              := ((SCREEN_HEIGHT / 2) + (SCREEN_HEIGHT / 4)) shl 16
+TITLE_PRESS_ANY_KEY_COUNTER_AMT    := 60 * 4
 
 
 .data?
@@ -287,8 +287,8 @@ title_draw86 proc
 	ret
 title_draw86 endp
 
-TITLE_CREDIT_X = ((SCREEN_WIDTH / 2) + 248) shl 16
-TITLE_CREDIT_Y = (SCREEN_HEIGHT - 32) shl 16
+TITLE_CREDIT_X := ((SCREEN_WIDTH / 2) + 248) shl 16
+TITLE_CREDIT_Y := (SCREEN_HEIGHT - 32) shl 16
 my_name db "TAYLOR PLEWE"
 my_name_len = $ - my_name
 title_drawCredit proc

@@ -4,7 +4,7 @@ star_h = 1
 include global.s
 
 
-NUM_STARS = 1024
+NUM_STARS := 1024
 ; struct of arrays
 Stars struct 16
 	x         dw NUM_STARS dup (?)
