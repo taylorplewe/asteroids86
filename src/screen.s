@@ -575,7 +575,7 @@ drawPressAnyKey:
 	push r14
 
 	lea rdx, [font_current_char_pos]
-	mov rsi, [font_small_spr_data]
+	lea rsi, [font_small_spr_data]
 	mov r8d, [gray_color]
 	lea r9, [font_current_char_rect]
 	lea r14, [setPixelOnscreenVerified]

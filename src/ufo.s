@@ -26,41 +26,19 @@ UFO_SCORE_ADD          := 200
 
 section '.data' data readable writeable
 
-ufos_arr              Array ufos, MAX_NUM_UFOS, sizeof Ufo ; the game sets this capacity anyways at the start of each wave
-ufo_spr_resource_name db    "UFOBIN", 0
-ufo_rect              Rect  0, 0, UFO_SPR_WIDTH, UFO_SPR_HEIGHT
+ufos_arr     Array ufos, MAX_NUM_UFOS, sizeof Ufo ; the game sets this capacity anyways at the start of each wave
+ufo_rect     Rect  0, 0, UFO_SPR_WIDTH, UFO_SPR_HEIGHT
+ufo_spr_data file '../resources/ufo.bin'
 
 
 section '.bss' data readable writeable
 
 ufos         db MAX_NUM_UFOS * sizeof Ufo dup (?)
-ufo_spr_data dq  ?
 
 
 section '.text' code executable readable
 ufo:
 namespace ufo
-
-initSprData:
-	push rbp
-	mov rbp, rsp
-	sub rsp, 200h
-
-	; TODO: incbin instead of resource system
-	; xor rcx, rcx
-	; lea rdx, [ufo_spr_resource_name]
-	; lea r8, [bin_resource_type]
-	; call FindResourceA
-	; xor rcx, rcx
-	; mov rdx, rax
-	; call LoadResource
-	; mov rcx, rax
-	; call LockResource
-	; mov [ufo_spr_data], rax
-
- 	mov rsp, rbp
-	pop rbp
-	ret
 
 ; in:
 	; rbx - pos
@@ -427,7 +405,7 @@ draw:
 	push r9
 
 	lea rdx, [rdi + Ufo.pos]
-	mov rsi, [ufo_spr_data]
+	lea rsi, [ufo_spr_data]
 	mov r8d, [fg_color]
 	lea r9, [ufo_rect]
 	lea r14, [screen.setPixelClipped]

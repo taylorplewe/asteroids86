@@ -214,7 +214,7 @@ draw86:
 	push r14
 
 	lea rdx, [font_current_char_pos]
-	mov rsi, [font_digits_spr_data]
+	lea rsi, [font_digits_spr_data]
 	lea r9, [font_current_char_rect]
 	lea r14, [screen.setPixelOnscreenVerified]
 
@@ -292,7 +292,7 @@ drawCredit:
 	mov [font_current_char_pos.y], TITLE_CREDIT_Y
 
 	; copyright symbol
-	mov rsi, [font_copyright_spr_data]
+	lea rsi, [font_copyright_spr_data]
 	mov [font_current_char_rect.pos.x], 0
 	mov [font_current_char_rect.pos.y], 0
 	mov [font_current_char_rect.dim.w], FONT_COPYRIGHT_WIDTH
@@ -316,13 +316,13 @@ drawCredit:
 		sete r10b
 		je .nameLoopW
 			sub al, 'A'
-			mov rsi, [font_small_spr_data]
+			lea rsi, [font_small_spr_data]
 			mov [font_current_char_rect.dim.w], FONT_SM_CHAR_WIDTH
 			imul eax, FONT_SM_CHAR_WIDTH
 			jmp .nameLoopCharRectSetEnd
 		.nameLoopW:
 			add [font_current_char_pos.x], (FONT_SM_CHAR_WIDTH / 2) shl 16
-			mov rsi, [font_small_w_spr_data]
+			lea rsi, [font_small_w_spr_data]
 			mov [font_current_char_rect.dim.w], FONT_SM_W_WIDTH
 			mov eax, 0
 		.nameLoopCharRectSetEnd:
@@ -344,7 +344,7 @@ drawCredit:
 	add [font_current_char_pos.x], screen.PRESS_ANY_KEY_CHAR_WIDTH shl 16
 
 	; creation year
-	mov rsi, [font_yr_digits_spr_data]
+	lea rsi, [font_yr_digits_spr_data]
 	mov [font_current_char_rect.dim.w], FONT_SM_CHAR_WIDTH
 	mov [font_current_char_rect.pos.x], 0
 	call screen.draw1bppSprite

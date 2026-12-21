@@ -416,7 +416,7 @@ drawScore:
 	push r11 ; t (100,000 -> 1)
 	push r12 ; char index (for bouncing)
 
-	mov rsi, [font_digits_spr_data]
+	lea rsi, [font_digits_spr_data]
 	mov r8d, [fg_color]
 	lea r9, [font_current_char_rect]
 	lea r14, [screen.draw3difiedPixelOnscreenVerified]
@@ -488,7 +488,7 @@ drawScore:
 			push r9
 
 			lea r9, [font_comma_rect]
-			mov rsi, [font_comma_spr_data]
+			lea rsi, [font_comma_spr_data]
 			add [font_current_char_pos.y], (FONT_DIGIT_HEIGHT - 24) shl 16
 			sub [font_current_char_pos.x], 12 shl 16
 			; lea rdx, [font_current_char_pos]
@@ -557,7 +557,7 @@ drawGameOver:
 	; je .end
 
 	lea rdx, [font_current_char_pos]
-	mov rsi, [font_large_spr_data]
+	lea rsi, [font_large_spr_data]
 	lea r9, [font_current_char_rect]
 	lea r14, [screen.setPixelOnscreenVerified]
 

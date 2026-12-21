@@ -38,44 +38,19 @@ FONT_LG_X_V := FONT_LG_CHAR_WIDTH * 8
 
 section '.data' data readable writeable
 
-font_digits_resource_name    db   "FONTDIGITS", 0
-font_yr_digits_resource_name db   "FONTYRDIGITS", 0
-font_large_resource_name     db   "FONTBIG", 0
-font_small_resource_name     db   "FONTSMALL", 0
-font_small_w_resource_name   db   "FONTSMALLW", 0
-font_comma_resource_name     db   "COMMA", 0
-font_copyright_resource_name db   "COPYRIGHT", 0
 font_char_rect               Rect 0, 0, FONT_DIGIT_WIDTH, FONT_DIGIT_HEIGHT
 font_comma_rect              Rect 0, 0, 8, 15
+
+font_digits_spr_data    file '../resources/font-digits.bin'
+font_yr_digits_spr_data file '../resources/font-year-digits.bin'
+font_large_spr_data     file '../resources/font-big.bin'
+font_small_spr_data     file '../resources/font-small.bin'
+font_small_w_spr_data   file '../resources/font-small-w.bin'
+font_comma_spr_data     file '../resources/comma.bin'
+font_copyright_spr_data file '../resources/copyright.bin'
 
 
 section '.bss' data readable writeable
 
-font_digits_spr_data    dq    ?
-font_yr_digits_spr_data dq    ?
-font_large_spr_data     dq    ?
-font_small_spr_data     dq    ?
-font_small_w_spr_data   dq    ?
-font_comma_spr_data     dq    ?
-font_copyright_spr_data dq    ?
 font_current_char_pos   Point
 font_current_char_rect  Rect
-
-
-section '.text' code executable readable
-font:
-namespace font
-
-initSprData:
-	; font_loadSprData font_digits_resource_name, font_digits_spr_data
-	; font_loadSprData font_yr_digits_resource_name, font_yr_digits_spr_data
-	; font_loadSprData font_large_resource_name, font_large_spr_data
-	; font_loadSprData font_small_resource_name, font_small_spr_data
-	; font_loadSprData font_small_w_resource_name, font_small_w_spr_data
-	; font_loadSprData font_comma_resource_name, font_comma_spr_data
-	; font_loadSprData font_copyright_resource_name, font_copyright_spr_data
-
-	ret
-
-
-end namespace

@@ -62,8 +62,6 @@ main:
 
 	call screen.clearPixelBuffer
 	call star.generateAll
-	call font.initSprData
-	call ufo.initSprData
 	call game.setShipLivesPoints
 	call title.init
 	mov [mode], Mode.Title
