@@ -1,62 +1,19 @@
-![Title image](art/title.gif)
+> [!IMPORTANT]
+> This is the `fasm-windows` research branch, written for the [fasm g](https://flatassembler.net/) assembler, targeting **Windows.** I can successfully build the project but can't get it to run and have abandoned trying to. Please see the [main branch](https://github.com/taylorplewe/asteroids86) for running the game on Windows, and for other operating systems running on x86 like **Mac** or **Linux**, see the [`nasm-sdl`](https://github.com/taylorplewe/asteroids86/tree/nasm-sdl) branch.
 
-My implementation of the classic Asteroids arcade game, written by hand in pure x86_64 assembly with zero dependencies.
+In my research into various x86 assemblers, I heard some people speak highly of fasm (flat assembler), so I wanted to try it out. Luckily, I already had a large x86 project to try it on, this one. Following is my findings after re-writing the whole project for fasmg.
 
-The whole game compiles to an executable binary about __40KB__ in size.
+### Why fasmg and not fasm 1?
+Honestly, mostly for [the `namespace` keyword](https://flatassembler.net/docs.php?article=fasmg_manual#2). My ideal development experience when writing assembly is to have modules (files) that all contain their own scope (for the most part). e.g., I want to write code for the player character in a file called `player.s`, and all the functions therein belong to a scope called `player`. The syntax for calling these functions from another module would be something like `call player::update` or `call player.update`. To my pleasant surprise, fasm supports exactly this syntax. But, fasm 1 requires you to prepend every symbol in a scope with `.` for it to belong to that scope.
 
-If you want to try it out, grab the .exe from the [Releases](https://github.com/taylorplewe/asteroids86/releases) page, or see the [Building](#building) section to build from source!
-
-> [!NOTE]
-> This is the main branch targeting **Windows.** For other operating systems running on x86 like **Mac** or **Linux**, see the [`nasm-sdl`](https://github.com/taylorplewe/asteroids86/tree/nasm-sdl) branch.
-
-## Controls
-Controllers & rumble are supported!
-| Action | Keyboard | Controller (Xbox/PlayStation) |
-| - | - | - |
-| Boost | `w`, Up arrow | RT/R2, D-pad up |
-| Fire | `l`, Spacebar | A/Cross, B/Circle |
-| Hyperspace | `s`, Down arrow | X/Square, Y/Triangle, D-pad down |
-| Turn | `a`/`d`, Left/Right arrow | Left thumbstick, D-pad left, D-pad right |
-| Pause | `Esc` | Start |
-| Quit | `q` | - |
-
-### See more gameplay 👉 [https://youtu.be/xbh1nvG8m4U](https://youtu.be/xbh1nvG8m4U)
-
-![Gameplay](art/gameplay.gif)
-
-## Building
-
-### Requirements
-- MSVC toolchain. See the [docs](https://learn.microsoft.com/en-us/cpp/build/building-on-the-command-line) for how to acquire them. Then make sure they're on your PATH--this is easily done on Windows 11 via Windows Terminal by clicking the dropdown arrow next to the new tab button and selecting "Developer Command Prompt for VS 2022" or its PowerShell equivelant. On Windows 10, see if you have a "x64 Native Tools Command Prompt for VS 2022" shortcut in your Start menu. The required binaries are:
-  - `ml64.exe`. The 64-bit MASM assembler, which itself invokes the linker afterwards.
-  - `link.exe`, the linker.
-  - `rc.exe`, for compiling binary resources in the `resources\` directory. I don't love this method of including binaries and referencing those binaries in the code, but MASM has no `incbin` directive like most assemblers, and this appears to be the recommended method.
-  - (optional) `nmake.exe`, for building via the Makefile (recommended)
-
-Once the above requirements are met and binaries all in your PATH, simply run `nmake` in the root directory!
-
-Alternatively, there is a Powershell build script with more granular control, so if you're running Powershell, you can run any one of the following commands in the root directory:
-```powershell
-.\build             # build a debug executable
-.\build run         # build and run a debug executable
-.\build release     # build an executable with no debug information
-.\build release run
-.\build res         # compile the resources in the resources directory and build an executable
+For example, this:
+```assembly
+.update:
+  lea rdi, [.item]
 ```
-
----
-
-The design and feel of asteroids86 was heavily inspired by the [implementation of asteroids on the AARP website](https://games.aarp.org/games/atari-asteroids).
-
-### To do
-- Port to DOS
-
-### Axed because I wanted to scale it back
-- Invincibility power-up
-- Render bullets as a streak instead of a dot
-- Make lines glow
-- Anti-aliasing
-- Sound
-
-> [!NOTE]
-> No AI of any kind was used in this project.
+instead of what you might expect, this:
+```assembly
+update:
+  lea rdi, [item]
+```
+Perhaps it's a minor gripe, and you could probably get used to it after a bit, but it seemed really annoying to me. 
