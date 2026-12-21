@@ -28,8 +28,8 @@ XUSER_MAX_COUNT := 4
 ; https://learn.microsoft.com/en-us/windows/win32/api/winuser/ns-winuser-monitorinfo
 struct MONITORINFO
     .cb_size    dd   ?
-    .rc_monitor RECT <?>
-    .rc_work    RECT <?>
+    .rc_monitor windows.RECT
+    .rc_work    windows.RECT
     .dw_flags   dd   ?
 ends
 
@@ -43,8 +43,8 @@ ends
 
 ; https://learn.microsoft.com/en-us/windows/win32/api/wingdi/ns-wingdi-bitmapinfo
 struct BITMAPINFO
-    .bmi_header BITMAPINFOHEADER <?>
-    .bmi_colors RGBQUAD          <?>
+    .bmi_header windows.BITMAPINFOHEADER
+    .bmi_colors RGBQUAD
 ends
 
 struct XINPUT_GAMEPAD
@@ -59,7 +59,7 @@ ends
 
 struct XINPUT_STATE
     .dw_packet_number dd             ?
-    .gamepad          XINPUT_GAMEPAD <?>
+    .gamepad          XINPUT_GAMEPAD
 ends
 
 struct XINPUT_VIBRATION

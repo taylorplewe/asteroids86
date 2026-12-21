@@ -14,7 +14,7 @@ struct Fire
 ends
 fires      Fire  MAX_NUM_FIRES dup (<?>)
 fires_arr  Array { { fires, 0 }, MAX_NUM_FIRES, sizeof Fire }
-fire_color Pixel <0, 0, 0ffh, 0ffh>
+fire_color Pixel 0, 0, 0ffh, 0ffh
 
 
 section '.text' code executable readable

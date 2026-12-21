@@ -18,12 +18,12 @@ xinput_name_set_state_proc db "XInputSetState", 0
 
 section '.bss' data readable writeable
 
-ticks_start  dq
-ticks_end    dq
-clock_freq   dq
+ticks_start  dq ?
+ticks_end    dq ?
+clock_freq   dq ?
 window_class WNDCLASS
-h_instance   dq
-hwnd         dq
+h_instance   dq ?
+hwnd         dq ?
 msg          MSG
 monitor_info MONITORINFO
 paint        PAINTSTRUCT
@@ -31,12 +31,12 @@ window_rect  RECT
 align 16
 bitmap_info  BITMAPINFO
 
-is_controller_connected    dd
-is_xinput_loaded           dd
-xinput_get_state_fn        dq
-xinput_set_state_fn        dq
-gamepad_ind                dd
-stop_rumble_counter        dd
+is_controller_connected    dd ?
+is_xinput_loaded           dd ?
+xinput_get_state_fn        dq ?
+xinput_set_state_fn        dq ?
+gamepad_ind                dd ?
+stop_rumble_counter        dd ?
 align 16
 xinput_state               XINPUT_STATE
 xinput_vibration           XINPUT_VIBRATION
@@ -112,7 +112,7 @@ wnd_proc:
     @@:
     cmp r8, VK_ESCAPE
     jne @f
-        bts [input.buttons_down], Keys.Pause
+        bts [input.buttons_down], Keys._Pause
         jmp keys_end
     @@:
     jmp keys_end
@@ -149,7 +149,7 @@ wnd_proc:
     @@:
     cmp r8, VK_ESCAPE
     jne @f
-        btc [input.buttons_down], Keys.Pause
+        btc [input.buttons_down], Keys._Pause
         jmp keys_end
     @@:
 
@@ -262,7 +262,7 @@ init:
     mov [window_class.cbWndExtra], 0
     mov [window_class.hIcon], 0
     mov [window_class.hCursor], 0
-    mov [window_class.hbrBg], 0
+    mov [window_class.hbrBackground], 0
     mov [window_class.lpszMenuName], 0
 
     lea rcx, [window_class]
@@ -435,7 +435,7 @@ update:
 
         test ax, XINPUT_GAMEPAD_START
         je @f
-            bts [input.buttons_down], Keys.Pause
+            bts [input.buttons_down], Keys._Pause
         @@:
 
         axis:
@@ -609,11 +609,11 @@ data import
         QueryPerformanceCounter,   'QueryPerformanceCounter',\
         QueryPerformanceFrequency, 'QueryPerformanceFrequency',\
         Sleep,                     'Sleep',\
-        ;FindResourceA ; may not be needed with `file`\
-        ;LoadResource ; may not be needed with `file`\
-        ;LockResource ; may not be needed with `file`\
         GetModuleHandleA,          'GetModuleHandleA',\
         GetLastError,              'GetLastError'
+        ;FindResourceA ; may not be needed with `file`
+        ;LoadResource ; may not be needed with `file`
+        ;LockResource ; may not be needed with `file`
 
     import user,\
         SetCursor,         'SetCursor',\

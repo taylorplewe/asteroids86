@@ -19,8 +19,8 @@ enum Mode
 ende
 
 struct FatPtr
-	.pntr qword ?
-	.len  dd    ?
+	.pntr dq ?
+	.len  dd ?
 ends
 
 ; SDL version:
@@ -31,11 +31,11 @@ ends
 ; 	a db ?
 ; ends
 ; Windows version:
-struct Pixel
-	.b db ?
-	.g db ?
-	.r db ?
-	.a db ?
+struct Pixel, _r:?, _g:?, _b:?, _a:?
+	.b db _b
+	.g db _g
+	.r db _r
+	.a db _a
 ends
 
 struct Point
@@ -46,14 +46,14 @@ struct Point16
 	.x dw ?
 	.y dw ?
 ends
-Vector typedef Point ; ??
+Vector := Point
 struct Dim
 	.w dd ?
 	.h dd ?
 ends
 struct Rect
-	.pos Point <>
-	.dim Dim   <>
+	.pos Point
+	.dim Dim
 ends
 
 ; rotations and line lengths for drawing things
@@ -69,15 +69,15 @@ enum Keys
 	emem Right
 	emem Fire
 	emem Quit
-	emem Pause
+	emem _Pause ; fasm does not like `Pause` and I have no idea why
 	emem Other ; for detecting if any key was pressed
 ende
 
 struct Input
-	.buttons_down     Keys ?
-	.buttons_pressed  Keys ?
-	.buttons_released Keys ?
-	.boost_val        dw   ?
+	.buttons_down     dd ?
+	.buttons_pressed  dd ?
+	.buttons_released dd ?
+	.boost_val        dw ?
 ends
 
 enum Event

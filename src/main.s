@@ -91,7 +91,7 @@ main:
 		mov [input.buttons_pressed], ebx
 		mov [keys_prev], eax
 
-		bt [input.buttons_pressed], Keys.Pause
+		bt [input.buttons_pressed], Keys._Pause
 		jnc @f
 			xor [is_paused], 1
 		@@:

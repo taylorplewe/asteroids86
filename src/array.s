@@ -124,3 +124,6 @@ clear:
 	; 	inc rsi
 	; 	loop _loop
 	ret
+
+
+end namespace
