@@ -108,7 +108,7 @@ main proc
 
 	quit:
 
-	call ExitProcess
+	call windows_exit
 
 	mov rsp, rbp
 	pop rbp

@@ -586,3 +586,10 @@ windows_process_event_bus proc
     pop rbp
     ret
 windows_process_event_bus endp
+
+windows_exit proc
+    xor ecx, ecx
+    callms ExitProcess
+
+    ret ; shouldn't reach here
+windows_exit endp
