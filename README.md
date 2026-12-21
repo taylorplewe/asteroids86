@@ -16,4 +16,13 @@ instead of what you might expect, this:
 update:
   lea rdi, [item]
 ```
-Perhaps it's a minor gripe, and you could probably get used to it after a bit, but it seemed really annoying to me. 
+Perhaps it's a minor gripe, and you could probably get used to it after a bit, but it seemed really annoying to me. Anyways, the new fasm g engine allows you to use `namespace player` underneath `player:` and every symbol that follows will automatically belong to the `player` scope, until `end namespace` is reached. (At the end of the day I'd really just rather have ca65's [`.scope`](https://cc65.github.io/doc/ca65.html#ss11.111) directive.)
+
+In addition to this, the website makes it clear that fasm g is a successor to fasm 1. In fact, code & documentation refers to it as "fasm 2".
+
+### In what ways is flat assembler better than MASM?
+In short:
+- allows scoping of symbols
+  - whereas *all* symbols in a compilation unit belong to one global scope in MASM, fasm allows scoping rules so you can do stuff like the aforementioned `call player.update`.
+- allows including the contents of a binary file directly into the source via the `file` directive (other assemblers call this directive "`incbin`", [such as ca65](https://cc65.github.io/doc/ca65.html#ss11.72))
+  - I see the benefits of MSVC's resource system, but sometimes I just want to include a little graphic or something and don't want to fuss with it.
