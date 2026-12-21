@@ -299,7 +299,7 @@ drawCredit:
 	mov [font_current_char_rect.dim.h], FONT_COPYRIGHT_HEIGHT
 	call screen.draw1bppSprite
 
-	add [font_current_char_pos.x], (PRESS_ANY_KEY_CHAR_WIDTH + 8) shl 16
+	add [font_current_char_pos.x], (screen.PRESS_ANY_KEY_CHAR_WIDTH + 8) shl 16
 
 	; my name
 	mov [font_current_char_rect.dim.h], FONT_SM_CHAR_HEIGHT
@@ -331,7 +331,7 @@ drawCredit:
 		call screen.draw1bppSprite
 
 		.nameLoopDrawCharEnd:
-		add [font_current_char_pos.x], PRESS_ANY_KEY_CHAR_WIDTH shl 16
+		add [font_current_char_pos.x], screen.PRESS_ANY_KEY_CHAR_WIDTH shl 16
 		test r10, r10
 		je @f
 			add [font_current_char_pos.x], (FONT_SM_CHAR_WIDTH / 2) shl 16
@@ -341,7 +341,7 @@ drawCredit:
 		cmp ecx, my_name_len
 		jl .nameLoop
 
-	add [font_current_char_pos.x], PRESS_ANY_KEY_CHAR_WIDTH shl 16
+	add [font_current_char_pos.x], screen.PRESS_ANY_KEY_CHAR_WIDTH shl 16
 
 	; creation year
 	mov rsi, [font_yr_digits_spr_data]
@@ -349,15 +349,15 @@ drawCredit:
 	mov [font_current_char_rect.pos.x], 0
 	call screen.draw1bppSprite
 
-	add [font_current_char_pos.x], PRESS_ANY_KEY_CHAR_WIDTH shl 16
+	add [font_current_char_pos.x], screen.PRESS_ANY_KEY_CHAR_WIDTH shl 16
 	mov [font_current_char_rect.pos.x], FONT_SM_CHAR_WIDTH
 	call screen.draw1bppSprite
 
-	add [font_current_char_pos.x], PRESS_ANY_KEY_CHAR_WIDTH shl 16
+	add [font_current_char_pos.x], screen.PRESS_ANY_KEY_CHAR_WIDTH shl 16
 	mov [font_current_char_rect.pos.x], 0
 	call screen.draw1bppSprite
 
-	add [font_current_char_pos.x], PRESS_ANY_KEY_CHAR_WIDTH shl 16
+	add [font_current_char_pos.x], screen.PRESS_ANY_KEY_CHAR_WIDTH shl 16
 	mov [font_current_char_rect.pos.x], FONT_SM_CHAR_WIDTH * 2
 	call screen.draw1bppSprite
 

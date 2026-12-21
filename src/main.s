@@ -141,6 +141,3 @@ draw:
 	call windows.draw
 
 	ret
-
-
-end
