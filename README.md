@@ -48,7 +48,7 @@ Alternatively, there is a Powershell build script with more granular control, so
 
 The design and feel of asteroids86 was heavily inspired by the [implementation of asteroids on the AARP website](https://games.aarp.org/games/atari-asteroids).
 
-There is also a [`fasm-windows`](https://github.com/taylorplewe/asteroids86/tree/fasm-windows) branch where all the code is re-written for the [fasm g](https://github.com/taylorplewe/asteroids86/tree/fasm-windows) assembler. I did this as a means of research into other assemblers. See that branch's README for my findings.
+There is also a [`fasm-windows`](https://github.com/taylorplewe/asteroids86/tree/fasm-windows) branch where all the code is re-written for the [fasm g](https://flatassembler.net) assembler. I did this as a means of research into other assemblers. See that branch's README for my findings.
 
 ### To do
 - Port to DOS
