@@ -1,7 +1,7 @@
 windows:
 namespace windows
 
-include 'win64a.inc'
+; include 'win64a.inc'
 
 
 section '.data' data readable writeable
