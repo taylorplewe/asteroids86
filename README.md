@@ -48,10 +48,9 @@ And then run the executable with:
 ---
 
 ### To do
-- Remove SDL dependency for Windows
 - Port to DOS
 
-### Axed because I had to scale it back
+### Axed because I wanted to scale it back
 - Invincibility power-up
 - Render bullets as a streak instead of a dot
 - Make lines glow
