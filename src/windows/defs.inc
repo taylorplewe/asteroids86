@@ -2,6 +2,8 @@
 
 MSVC_SHADOW_SIZE := 20h
 
+GWL_STYLE = -16
+
 MONITOR_DEFAULTTOPRIMARY := 1
 
 DIB_RGB_COLORS := 0 ; color table in RGBs
