@@ -1,7 +1,7 @@
 windows:
 namespace windows
 
-; include 'win64a.inc'
+include 'win64a.inc'
 
 
 section '.data' data readable writeable
@@ -18,28 +18,28 @@ xinput_name_set_state_proc db "XInputSetState", 0
 
 section '.bss' data readable writeable
 
-ticks_start  dq          ?
-ticks_end    dq          ?
-clock_freq   dq          ?
-window_class WNDCLASS    <>
-h_instance   dq          ?
-hwnd         dq          ?
-msg          MSG         <>
-monitor_info MONITORINFO <>
-paint        PAINTSTRUCT <>
-window_rect  RECT        <>
+ticks_start  dq
+ticks_end    dq
+clock_freq   dq
+window_class WNDCLASS
+h_instance   dq
+hwnd         dq
+msg          MSG
+monitor_info MONITORINFO
+paint        PAINTSTRUCT
+window_rect  RECT
 align 16
-bitmap_info  BITMAPINFO  <>
+bitmap_info  BITMAPINFO
 
-is_controller_connected    dd           ?
-is_xinput_loaded           dd           ?
-xinput_get_state_fn        dq           ?
-xinput_set_state_fn        dq           ? ; for vibrating the controller
-gamepad_ind                dd           ?
-stop_rumble_counter        dd           ?
+is_controller_connected    dd
+is_xinput_loaded           dd
+xinput_get_state_fn        dq
+xinput_set_state_fn        dq
+gamepad_ind                dd
+stop_rumble_counter        dd
 align 16
-xinput_state               XINPUT_STATE     <>
-xinput_vibration           XINPUT_VIBRATION <>
+xinput_state               XINPUT_STATE
+xinput_vibration           XINPUT_VIBRATION
 
 macro vibrate_controller motor_val_l*, motor_val_r*, num_frames*
     mov [stop_rumble_counter], num_frames
@@ -177,7 +177,7 @@ wnd_proc:
     call [BeginPaint]
 
     mov rcx, rax
-    call windows.stretch_di_bits
+    call stretch_di_bits
 
     mov rcx, [hwnd]
     lea rdx, [paint]
@@ -235,35 +235,35 @@ init:
     mov [xinput_set_state_fn], rax
     xinput_load_end:
 
-    mov [bitmap_info.bmi_header.bi_size], sizeof BITMAPINFOHEADER
-    mov [bitmap_info.bmi_header.bi_width], SCREEN_WIDTH
-    mov [bitmap_info.bmi_header.bi_height], -SCREEN_HEIGHT ; TODO: flip this and see if it un-breaks stuff
-    mov [bitmap_info.bmi_header.bi_planes], 1
-    mov [bitmap_info.bmi_header.bi_bit_count], 32
-    mov [bitmap_info.bmi_header.bi_compression], BI_RGB
-    mov [bitmap_info.bmi_header.bi_size_image], 0
-    mov [bitmap_info.bmi_header.bi_x_pels_per_meter], 0
-    mov [bitmap_info.bmi_header.bi_y_pels_per_meter], 0
-    mov [bitmap_info.bmi_header.bi_clr_used], 0
-    mov [bitmap_info.bmi_header.bi_clr_important], 0
+    mov [bitmap_info.bmi_header.biSize], sizeof BITMAPINFOHEADER
+    mov [bitmap_info.bmi_header.biWidth], SCREEN_WIDTH
+    mov [bitmap_info.bmi_header.biHeight], -SCREEN_HEIGHT ; TODO: flip this and see if it un-breaks stuff
+    mov [bitmap_info.bmi_header.biPlanes], 1
+    mov [bitmap_info.bmi_header.biBitCount], 32
+    mov [bitmap_info.bmi_header.biCompression], BI_RGB
+    mov [bitmap_info.bmi_header.biSizeImage], 0
+    mov [bitmap_info.bmi_header.biXPelsPerMeter], 0
+    mov [bitmap_info.bmi_header.biYPelsPerMeter], 0
+    mov [bitmap_info.bmi_header.biClrUsed], 0
+    mov [bitmap_info.bmi_header.biClrImportant], 0
 
     xor rcx, rcx
     call [GetModuleHandleA]
     mov [h_instance], rax
 
     mov [window_class.style], CS_OWNDC or CS_HREDRAW or CS_VREDRAW
-    mov dword [window_class.WNDCLASS.style + 4], 0
+    mov dword [window_class.style + 4], 0
     lea rax, [wnd_proc]
-    mov [window_class.lpfn_wnd_proc], rax
+    mov [window_class.lpfnWndProc], rax
     lea rax, [class_name]
-    mov [window_class.lpsz_class_name], rax
-    mov [window_class.h_instance], rcx
-    mov [window_class.cb_cls_extra], 0
-    mov [window_class.cb_wnd_extra], 0
-    mov [window_class.h_icon], 0
-    mov [window_class.h_cursor], 0
-    mov [window_class.hbr_bg], 0
-    mov [window_class.lpsz_menu_name], 0
+    mov [window_class.lpszClassName], rax
+    mov [window_class.hInstance], rcx
+    mov [window_class.cbClsExtra], 0
+    mov [window_class.cbWndExtra], 0
+    mov [window_class.hIcon], 0
+    mov [window_class.hCursor], 0
+    mov [window_class.hbrBg], 0
+    mov [window_class.lpszMenuName], 0
 
     lea rcx, [window_class]
     call [RegisterClassA]
@@ -523,7 +523,7 @@ draw:
     push rax
 
     mov rcx, rax
-    call windows.stretch_di_bits
+    call stretch_di_bits
 
     mov rcx, [hwnd]
     pop rdx
