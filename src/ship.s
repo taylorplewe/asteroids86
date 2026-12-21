@@ -4,8 +4,11 @@ struct Ship
 	.rot              db     ?
 	.is_boosting      db     ?
 	.respawn_counter  dd     ?
-	.velocity         Vector <?> ; 16.16 fixed point
+	.velocity         Point      ; 16.16 fixed point
 ends
+
+ship:
+namespace ship
 
 ; TODO: put these under the ship scope and remove `SHIP_` from each one
 SHIP_RESPAWN_COUNTER   := 60 * 4
@@ -21,14 +24,20 @@ SHIP_FLASH_COUNTER_AMT := 9
 
 section '.data' data readable writeable
 
-ship_base_points BasePoint {32, 0}, {16, 96}, {16, 160}, {11, 90}, {11, 166}
+ship_base_points:
+    ._0 BasePoint 32, 0
+    ._1 BasePoint 16, 96
+    ._2 BasePoint 16, 160
+    ._3 BasePoint 11, 90
+    ._4 BasePoint 11, 166
+
 SHIP_NUM_POINTS := ($ - ship_base_points) / sizeof BasePoint
 
 section '.bss' data readable writeable
 
-ship                  Ship  <>
-ship_points           Point SHIP_NUM_POINTS dup (<>)
-ship_color            Pixel <>
+ship                  Ship
+ship_points           db SHIP_NUM_POINTS * sizeof Point dup (?)
+ship_color            Pixel
 ship_num_flashes_left dd    ?
 ship_flash_counter    dd    ?
 
@@ -37,8 +46,6 @@ ship_teleport_is_growing      dd ?
 
 
 section '.text' code executable readable
-ship:
-namespace ship
 
 respawn:
 	mov [ship.x], SCREEN_WIDTH/2 shl 16
@@ -60,32 +67,32 @@ respawn:
 	; rdi - pointer to Input struct
 update:
 	cmp [ship.respawn_counter], 0
-	je normalUpdate
+	je .normalUpdate
 		dec [ship.respawn_counter]
 		jne @f
-		call ship.respawn
+		call respawn
 		lea r8, [ship_base_points]
 		lea r9, [ship_points]
-		call ship.setAllPoints
+		call setAllPoints
 		@@:
 		ret
-	normalUpdate:
+	.normalUpdate:
 	bt [rdi + Input.buttons_down], Keys.Left
 	jnc @f
 		sub [ship.rot], 3
-		jmp turnCheckEnd
+		jmp .turnCheckEnd
 	@@:
 	bt [rdi + Input.buttons_down], Keys.Right
 	jnc @f
 		add [ship.rot], 3
 	@@:
-	turnCheckEnd:
+	.turnCheckEnd:
 
 	bt [rdi + Input.buttons_pressed], Keys.Fire
 	jnc @f
-		mov r8d, [ship_points.x]
+		mov r8d, dword [ship_points + Point.x]
 		shl r8d, 16
-		mov r9d, [ship_points.y]
+		mov r9d, dword [ship_points + Point.y]
 		shl r9d, 16
 		mov r10b, [ship.rot]
 		xor r11d, r11d ; not evil
@@ -118,22 +125,22 @@ update:
 	; teleport animation
 	mov eax, [ship_teleport_shrink_vals_ind]
 	test eax, eax
-	je teleportAnimEnd
+	je .teleportAnimEnd
 		cmp [ship_teleport_is_growing], 0
 		je @f
 			dec [ship_teleport_shrink_vals_ind]
 			setne byte [ship_teleport_is_growing]
-			jmp teleportAnimEnd
+			jmp .teleportAnimEnd
 		@@:
 			inc eax
 			cmp eax, shrink_vals_len
 			jl @f
 				inc [ship_teleport_is_growing]
-				call ship.teleport
-				jmp teleportAnimEnd
+				call teleport
+				jmp .teleportAnimEnd
 			@@:
 				mov [ship_teleport_shrink_vals_ind], eax
-	teleportAnimEnd:
+	.teleportAnimEnd:
 
 	bt [rdi + Input.buttons_pressed], Keys.Teleport
 	jnc @f
@@ -145,7 +152,7 @@ update:
 	; boost
 	mov [ship.is_boosting], 0
 	bt [rdi + Input.buttons_down], Keys.Boost
-	jnc boostEnd
+	jnc .boostEnd
 		inc [ship.is_boosting]
 
 		; velocity bounds check
@@ -157,15 +164,15 @@ update:
 		neg ecx      ; ecx = -max
 		mov eax, [ship.velocity.x]
 		cmp eax, ebx
-		jg boostEnd
+		jg .boostEnd
 		cmp eax, ecx
-		jle boostEnd
-		yVeloCheck:
+		jle .boostEnd
+		.yVeloCheck:
 		mov eax, [ship.velocity.y]
 		cmp eax, ebx
-		jg boostEnd
+		jg .boostEnd
 		cmp eax, ecx
-		jle boostEnd
+		jle .boostEnd
 
 		xor ebx, ebx
 		mov bx, [rdi + Input.boost_val]
@@ -187,7 +194,7 @@ update:
 		imul rax, rbx
 		sar rax, 31
 		sub [ship.velocity.y], eax
-	boostEnd:
+	.boostEnd:
 
 	; drag
 	mov eax, [ship.velocity.x]
@@ -219,7 +226,7 @@ update:
 
 	lea r8, [ship_base_points]
 	lea r9, [ship_points]
-	call ship.setAllPoints
+	call setAllPoints
 
 	; draw fire lines
 	cmp [ship.is_boosting], 0
@@ -242,22 +249,22 @@ update:
 
 	; flash (invincibility)
 	cmp [ship_num_flashes_left], 0
-	je flashEnd
+	je .flashEnd
 	dec [ship_flash_counter]
-	jne flashEnd
+	jne .flashEnd
 		mov [ship_flash_counter], SHIP_FLASH_COUNTER_AMT
 		dec [ship_num_flashes_left]
 		bt [ship_num_flashes_left], 0
 		jc @f
 			mov eax, [fg_color]
-			jmp flashColStore
+			jmp .flashColStore
 		@@:
 			mov eax, [dim_color]
-		flashColStore:
+		.flashColStore:
 		mov [ship_color], eax
-	flashEnd:
+	.flashEnd:
 
-	call ship.checkBullets
+	call checkBullets
 
 	ret
 
@@ -332,14 +339,14 @@ destroy:
 
 	dec [lives]
 	cmp [lives], 0
-	je gameover
+	je .gameover
 		mov [ship.respawn_counter], SHIP_RESPAWN_COUNTER
-		jmp _end
-	gameover:
+		jmp .end
+	.gameover:
 		mov eax, GAMEOVER_TIMER_AMT
 		mov [gameover_timer], eax
 		inc [is_in_gameover]
-	_end:
+	.end:
 	pop r8
 	pop rdx
 	pop rcx
@@ -354,16 +361,16 @@ checkBullets:
 	push r9
 
 	cmp [ship_num_flashes_left], 0
-	jne noHit
+	jne .noHit
 
 	mov eax, [bullets_arr.data.len]
 	test eax, eax
-	je _end
+	je .end
 	xor ecx, ecx
 	lea rsi, [bullets]
-	mainLoop:
+	.mainLoop:
 		cmp [rsi + Bullet.is_evil], 0
-		je next
+		je .next
 
 		; check if bullet is inside this ship's circular hitbox, dictacted by it's 'mass'
 		; hit if (dx^2 + dy^2) <= r^2
@@ -381,7 +388,7 @@ checkBullets:
 
 		add r8d, r9d
 		cmp r8d, SHIP_R_SQ
-		jg next
+		jg .next
 
 		; hit!
 		push rsi
@@ -389,20 +396,20 @@ checkBullets:
 		mov eax, ecx
 		call array.removeAt
 		pop rsi
-		call ship.destroy
+		call destroy
 		mov eax, 1
-		jmp _end
+		jmp .end
 
-		next:
+		.next:
 		add rsi, sizeof Bullet
 		inc ecx
 		cmp ecx, [bullets_arr.data.len]
-		jb mainLoop
+		jb .mainLoop
 
-	noHit:
+	.noHit:
 	xor eax, eax
 
-	_end:
+	.end:
 	pop r9
 	pop r8
 	pop rsi
@@ -418,7 +425,7 @@ teleport:
 	push r8
 
 	mov ecx, SHIP_MAX_NUM_TELEPORT_TRIES
-	checkLoop:
+	.checkLoop:
 		call getRandomOnscreenFixedPointPos
 		mov qword [ship], rax
 
@@ -429,7 +436,7 @@ teleport:
 		call array.forEach
 		; eax = 0 if free, -1 else
 		test eax, eax
-		loopne checkLoop
+		loopne .checkLoop
 
 		; check for ufos
 		lea rsi, [ufos_arr]
@@ -437,14 +444,14 @@ teleport:
 		call array.forEach
 		; eax = 0 if free, -1 else
 		test eax, eax
-		loopne checkLoop
-	checkLoopEnd:
+		loopne .checkLoop
+	.checkLoopEnd:
 
 	; possibly self-destruct
 	rand eax
 	and eax, 111b
 	jne @f
-		call ship.destroy
+		call destroy
 	@@:
 
 	pop r8
@@ -456,14 +463,14 @@ teleport:
 
 draw:
 	cmp [ship.respawn_counter], 0
-	jne _end
+	jne .end
 	mov r8d, [ship_color]
 
-	screen_mDrawLine ship_points + sizeof Point*0, ship_points + sizeof Point*1
-	screen_mDrawLine ship_points + sizeof Point*0, ship_points + sizeof Point*2
-	screen_mDrawLine ship_points + sizeof Point*3, ship_points + sizeof Point*4
+	screen.mDrawLine ship_points + sizeof Point*0, ship_points + sizeof Point*1
+	screen.mDrawLine ship_points + sizeof Point*0, ship_points + sizeof Point*2
+	screen.mDrawLine ship_points + sizeof Point*3, ship_points + sizeof Point*4
 
-	_end:
+	.end:
 	ret
 
 

@@ -9,11 +9,11 @@ struct Fire
     .num_frames_alive dd     ?
     .p1               Point  <?> ; 16.16 fixed point
     .p2               Point  <?> ; 16.16 fixed point
-    .shrink_vec       Vector <?> ; p1 will ADD this value to get towards the center, p2 will SUBTRACT
+    .shrink_vec       Point  <?> ; p1 will ADD this value to get towards the center, p2 will SUBTRACT
     .rot              db     ?
 ends
-fires      Fire  MAX_NUM_FIRES dup (<?>)
-fires_arr  Array { { fires, 0 }, MAX_NUM_FIRES, sizeof Fire }
+fires      db MAX_NUM_FIRES * sizeof Fire dup (?)
+fires_arr  Array fires, MAX_NUM_FIRES, sizeof Fire
 fire_color Pixel 0, 0, 0ffh, 0ffh
 
 
@@ -32,9 +32,9 @@ create:
 	push r13
 
 	lea rsi, [fires_arr]
-	call array.push
+	call array.append
 	test eax, eax
-	je _end
+	je .end
 
 	mov rsi, rax
 
@@ -55,30 +55,30 @@ create:
 	; calculate center point
 	; x
 		cmp r8d, r10d
-		jg p1xGreater
-		p2xGreater:
+		jg .p1xGreater
+		.p2xGreater:
 			mov eax, r10d
 			mov ebx, r8d
-			jmp xCenterFinish
-		p1xGreater:
+			jmp .xCenterFinish
+		.p1xGreater:
 			mov eax, r8d
 			mov ebx, r10d
-		xCenterFinish:
+		.xCenterFinish:
 		sub eax, ebx
 		shr eax, 1 ; /2
 		add ebx, eax
 		mov r12d, ebx
 	; y
 		cmp r9d, r11d
-		jg p1yGreater
-		p2yGreater:
+		jg .p1yGreater
+		.p2yGreater:
 			mov eax, r11d
 			mov ebx, r9d
-			jmp yCenterFinish
-		p1yGreater:
+			jmp .yCenterFinish
+		.p1yGreater:
 			mov eax, r9d
 			mov ebx, r11d
-		yCenterFinish:
+		.yCenterFinish:
 		sub eax, ebx
 		shr eax, 1 ; /2
 		add ebx, eax
@@ -102,7 +102,7 @@ create:
 		idiv ebx
 		mov [rsi + Fire.shrink_vec.y], eax
 
-	_end:
+	.end:
 	pop r13
 	pop r11
 	pop r9
@@ -130,7 +130,7 @@ update:
 		lea rsi, [fires_arr]
 		call array.removeEl
 		mov eax, 1
-		jmp _end
+		jmp .end
 	@@:
 
 	; move fire
@@ -164,7 +164,7 @@ update:
 
 	mov eax, 0
 
-	_end:
+	.end:
 	pop rsi
 	pop rcx
 	ret

@@ -19,7 +19,7 @@ opaque_pixel_no_alpha_d_256 dd (256 / 4) dup (00ffffffh)
 
 section '.bss' data readable writeable
 
-stars Stars <>
+stars Stars
 
 
 section '.text' code executable readable
@@ -28,11 +28,11 @@ namespace star
 
 ; top-level
 generateAll:
-	lea r13, [stars] + Stars.x
-	lea r14, [stars] + Stars.y
-	lea r15, [stars] + Stars.luminence
+	lea r13, [stars + Stars.x]
+	lea r14, [stars + Stars.y]
+	lea r15, [stars + Stars.luminence]
 	mov ecx, NUM_STARS
-	_loop:
+	.loop:
 		; x
 		mov r8w, SCREEN_WIDTH
 		rand ax
@@ -56,13 +56,13 @@ generateAll:
 		add r13, 2
 		add r14, 2
 		inc r15
-		loop _loop
+		loop .loop
 	ret
 
 drawAll:
-	lea r13, [stars] + Stars.x
-	lea r14, [stars] + Stars.y
-	lea r15, [stars] + Stars.luminence
+	lea r13, [stars + Stars.x]
+	lea r14, [stars + Stars.y]
+	lea r15, [stars + Stars.luminence]
 
 	lea rdi, [pixels]
 	; mov rdi, [pixels]
@@ -72,53 +72,53 @@ drawAll:
 	mov edx, NUM_STARS / 16
 
 	cmp [is_paused], 0
-	jne noMoveLoop
+	jne .noMoveLoop
 
 	mov rax, [frame_counter]
 	and rax, 1111b
-	je moveRightAndDownLoop
+	je .moveRightAndDownLoop
 	and rax, 111b
-	je moveRightLoop
+	je .moveRightLoop
 
-	noMoveLoop:
+	.noMoveLoop:
 		call star.draw16
 		dec edx
-		jne noMoveLoop
+		jne .noMoveLoop
 	ret
 
-	moveRightLoop:
+	.moveRightLoop:
 		; UPDATE (16 at a time)
-		vmovdqu ymm0, ymmword [r13]               ; load 16 X word values
-		vpaddw ymm0, ymm0, [one_w_256]                ; inc X
-		vpcmpgtw ymm2, ymm0, [screen_width_mi1_w_256] ; cmp > screen boundaries
+		vmovdqu ymm0, yword [r13]               ; load 16 X word values
+		vpaddw ymm0, ymm0, yword [one_w_256]                ; inc X
+		vpcmpgtw ymm2, ymm0, yword [screen_width_mi1_w_256] ; cmp > screen boundaries
 		vpandn ymm0, ymm2, ymm0                       ; zero the ones that were out of bounds
-		vmovdqu ymmword [r13], ymm0               ; store new X word values back into memory
+		vmovdqu yword [r13], ymm0               ; store new X word values back into memory
 
 		; DRAW (8 at a time) (2 iterations)
 		call star.draw16
 
 		dec edx
-		jne moveRightLoop
+		jne .moveRightLoop
 	ret
 
-	moveRightAndDownLoop:
+	.moveRightAndDownLoop:
 		; UPDATE (16 at a time)
-		vmovdqu ymm0, ymmword [r13]                    ; load 16 X and Y word values
-		vmovdqu ymm1, ymmword [r14]
-		vpaddw ymm0, ymm0, [one_w_256]                 ; inc both X and Y
-		vpaddw ymm1, ymm1, [one_w_256]
-		vpcmpgtw ymm2, ymm0, [screen_width_mi1_w_256]  ; cmp > screen boundaries
-		vpcmpgtw ymm3, ymm1, [screen_height_mi1_w_256]
+		vmovdqu ymm0, yword [r13]                    ; load 16 X and Y word values
+		vmovdqu ymm1, yword [r14]
+		vpaddw ymm0, ymm0, yword [one_w_256]                 ; inc both X and Y
+		vpaddw ymm1, ymm1, yword [one_w_256]
+		vpcmpgtw ymm2, ymm0, yword [screen_width_mi1_w_256]  ; cmp > screen boundaries
+		vpcmpgtw ymm3, ymm1, yword [screen_height_mi1_w_256]
 		vpandn ymm0, ymm2, ymm0                        ; zero the ones that were out of bounds
 		vpandn ymm1, ymm3, ymm1
-		vmovdqu ymmword [r13], ymm0                    ; store new X and Y word values back into memory
-		vmovdqu ymmword [r14], ymm1
+		vmovdqu yword [r13], ymm0                    ; store new X and Y word values back into memory
+		vmovdqu yword [r14], ymm1
 
 		; DRAW (8 at a time) (2 iterations)
 		call star.draw16
 
 		dec edx
-		jne moveRightAndDownLoop
+		jne .moveRightAndDownLoop
 	ret
 
 ; in:
@@ -129,8 +129,8 @@ draw16:
 	; 8 LOWER words, followed by 8 UPPER words
 	repeat 2
 		; convert words to dwords
-		vmovdqu xmm0, xmmword [r13]
-		vmovdqu xmm1, xmmword [r14]
+		vmovdqu xmm0, xword [r13]
+		vmovdqu xmm1, xword [r14]
 		vpmovzxwd ymm2, xmm0
 		vpmovzxwd ymm3, xmm1
 		; get color alphas for 8 stars

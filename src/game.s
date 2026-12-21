@@ -1,8 +1,8 @@
-struct WaveData
-	.num_large_asteroids  dd ?
-	.num_medium_asteroids dd ?
-	.num_small_asteroids  dd ?
-	.num_ufos             dd ?
+struct WaveData, large:?, medium:?, small:?, ufos:?
+	.num_large_asteroids  dd large
+	.num_medium_asteroids dd medium
+	.num_small_asteroids  dd small
+	.num_ufos             dd ufos
 ends
 
 NUM_FLASHES                    := 8
@@ -19,11 +19,19 @@ GAME_PRESS_ANY_KEY_Y           := ((SCREEN_HEIGHT / 2) + 64) shl 16
 
 section '.data' data readable writeable
 
-waves          WaveData { 3, 0, 0, 0 }, { 4, 1, 0, 1 }, { 3, 3, 0, 2 }, { 1, 5, 2, 2 }, { 1, 5, 5, 2 }, { 1, 3, 9, 2 }, { 2, 4, 10, 3 }, { 2, 5, 12, 3 }
+waves:
+    ._0 WaveData 3, 0, 0, 0
+    ._1 WaveData 4, 1, 0, 1
+    ._2 WaveData 3, 3, 0, 2
+    ._3 WaveData 1, 5, 2, 2
+    ._4 WaveData 1, 5, 5, 2
+    ._5 WaveData 1, 3, 9, 2
+    ._6 WaveData 2, 4, 10, 3
+    ._7 WaveData 2, 5, 12, 3
 waves_end = $
 
-game_score_pos    Point { 64 shl 16, 64 shl 16 }
-game_lives_pos    Point { 64 shl 16, 160 shl 16 }
+game_score_pos    Point 64 shl 16, 64 shl 16
+game_lives_pos    Point 64 shl 16, 160 shl 16
 
 
 section '.bss' data readable writeable
@@ -33,10 +41,10 @@ flash_counter     dd    ?
 ufo_gen_counter   dd    ?
 next_wave_counter dd    ?
 
-game_lives_points      Point GAME_START_NUM_LIVES * SHIP_NUM_POINTS dup (<>)
-game_lives_alphas      db    GAME_START_NUM_LIVES dup (?)
-game_lives_prev        dd    ? ; previous state of lives, for detecting change
-game_lives_flicker_ind dw    ? ; 8.8 fixed point, upper byte is the actual index
+game_lives_points      db GAME_START_NUM_LIVES * ship.SHIP_NUM_POINTS * sizeof Point dup (?)
+game_lives_alphas      db GAME_START_NUM_LIVES dup (?)
+game_lives_prev        dd ? ; previous state of lives, for detecting change
+game_lives_flicker_ind dw ? ; 8.8 fixed point, upper byte is the actual index
 
 game_score_prev      dd ? ; previous state of score, for detecting change
 game_score_shake_ind dd ?
@@ -44,7 +52,7 @@ game_score_shake_ind dd ?
 game_show_gameover_counter      dd ?
 game_show_gameover              dd ?
 game_show_press_any_key_counter dd ?
-game_gameover_flicker_inds      dd @SizeStr(GAMEOVER) dup (?)
+game_gameover_flicker_inds      dd lengthof "GAMEOVER" dup (?)
 
 
 section '.text' code executable readable
@@ -118,35 +126,35 @@ initWave:
 	mov ecx, 3
 	mov edx, [rsi + WaveData.num_large_asteroids]
 	test edx, edx
-	je createLargeAsteroidsLoopEnd
-	createLargeAsteroidsLoop:
+	je .createLargeAsteroidsLoopEnd
+	.createLargeAsteroidsLoop:
 		call asteroid.createRand
 		initWave_incAsteroidShapePtr
 		dec edx
-		jne createLargeAsteroidsLoop
-	createLargeAsteroidsLoopEnd:
+		jne .createLargeAsteroidsLoop
+	.createLargeAsteroidsLoopEnd:
 
 	dec ecx
 	mov edx, [rsi + WaveData.num_medium_asteroids]
 	test edx, edx
-	je createMediumAsteroidsLoopEnd
-	createMediumAsteroidsLoop:
+	je .createMediumAsteroidsLoopEnd
+	.createMediumAsteroidsLoop:
 		call asteroid.createRand
 		initWave_incAsteroidShapePtr
 		dec edx
-		jne createMediumAsteroidsLoop
-	createMediumAsteroidsLoopEnd:
+		jne .createMediumAsteroidsLoop
+	.createMediumAsteroidsLoopEnd:
 
 	dec ecx
 	mov edx, [rsi + WaveData.num_small_asteroids]
 	test edx, edx
-	je createSmallAsteroidsLoopEnd
-	createSmallAsteroidsLoop:
+	je .createSmallAsteroidsLoopEnd
+	.createSmallAsteroidsLoop:
 		call asteroid.createRand
 		initWave_incAsteroidShapePtr
 		dec edx
-		jne createSmallAsteroidsLoop
-	createSmallAsteroidsLoopEnd:
+		jne .createSmallAsteroidsLoop
+	.createSmallAsteroidsLoopEnd:
 
 	mov eax, [rsi + WaveData.num_ufos]
 	mov [ufos_arr.cap], eax
@@ -181,8 +189,8 @@ setShipLivesPoints:
 	mov r12d, 00010000h
 
 	repeat 4, i:0
-		lea r8, [ship_base_points]
-		lea r9, [game_lives_points] + (i * (sizeof Point * 5))
+		lea r8, [ship.ship_base_points]
+		lea r9, [game_lives_points + (i * (sizeof Point * 5))]
 		call applyBasePointToPoint
 
 		repeat 4
@@ -210,7 +218,7 @@ tick:
 	@@:
 
 	cmp [is_paused], 0
-	jne _end
+	jne .end
 
 	cmp [is_in_gameover], 0
 	jne @f
@@ -225,21 +233,20 @@ tick:
 
 	; flicker game over
 	cmp [game_gameover_flicker_inds], 0
-	je gameoverFlickerEnd
+	je .gameoverFlickerEnd
 		repeat 8, i:0
-			local next
 			cmp [game_gameover_flicker_inds + i * 4], flicker_alphas_len
-			jge next
-			inc [game_gameover_flicker_inds + i * 4]
-			next:
+			jge @f
+    			inc [game_gameover_flicker_inds + i * 4]
+			@@:
 		end repeat
-	gameoverFlickerEnd:
+	.gameoverFlickerEnd:
 
 	; gameover counter
 	cmp [game_show_gameover_counter], 0
-	je gameoverCounterEnd
+	je .gameoverCounterEnd
 		dec [game_show_gameover_counter]
-		jne gameoverCounterEnd
+		jne .gameoverCounterEnd
 		inc [game_show_gameover]
 		repeat 8, i:0
 			rand eax
@@ -247,26 +254,26 @@ tick:
 			inc eax
 			mov [game_gameover_flicker_inds + i * 4], eax
 		end repeat
-	gameoverCounterEnd:
+	.gameoverCounterEnd:
 
 	; "press any key" counter
 	cmp [game_show_press_any_key_counter], 0
-	je pressAnyKeyEnd
+	je .pressAnyKeyEnd
 		dec [game_show_press_any_key_counter]
 		sete byte [screen_show_press_any_key]
-	pressAnyKeyEnd:
+	.pressAnyKeyEnd:
 
 	; lives counter
 	mov eax, [lives]
 	cmp [game_lives_prev], eax
-	je livesCheckEnd
+	je .livesCheckEnd
 		setge byte [game_lives_flicker_ind + 1]
 		mov [game_lives_prev], eax
 		test eax, eax
-		jne livesCheckEnd
+		jne .livesCheckEnd
 			mov [game_show_gameover_counter], GAME_GAMEOVER_COUNTER_AMT
 			mov [game_show_press_any_key_counter], GAME_PRESS_ANY_KEY_COUNTER_AMT
-	livesCheckEnd:
+	.livesCheckEnd:
 
 	; lives flicker
 	cmp byte [game_lives_flicker_ind + 1], 0
@@ -299,12 +306,12 @@ tick:
 	; score bounce
 	mov eax, [score]
 	cmp [game_score_prev], eax
-	je scoreCheckEnd
+	je .scoreCheckEnd
 		; jg @f ; I don't know why it would go down but def don't want to bounce it in that case
 			mov [game_score_shake_ind], 1
 		; @@:
 		mov [game_score_prev], eax
-	scoreCheckEnd:
+	.scoreCheckEnd:
 
 	; gameover counter
 	cmp [gameover_timer], 0
@@ -314,36 +321,36 @@ tick:
 
 	; flash asteroids
 	cmp [num_flashes_left], 0
-	je flashEnd
+	je .flashEnd
 	dec [flash_counter]
-	jne flashEnd
+	jne .flashEnd
 		mov [flash_counter], FLASH_COUNTER_AMT
 		dec [num_flashes_left]
 		bt [num_flashes_left], 0
 		jc @f
 			mov eax, [fg_color]
-			jmp flashColStore
+			jmp .flashColStore
 		@@:
 			mov eax, [dim_color]
-		flashColStore:
+		.flashColStore:
 		mov [flash_color], eax
-	flashEnd:
+	.flashEnd:
 
 	; generate UFOs
 	dec [ufo_gen_counter]
-	jne ufoGenEnd
+	jne .ufoGenEnd
 		call game.setUfoGenCounter
 
 		; x
 		rand eax
 		test eax, eax
-		js ufoGenLeftSide
+		js .ufoGenLeftSide
 		;ufoGenRightSide:
 			mov ebx, (SCREEN_WIDTH + UFO_BBOX_WIDTH / 2) - 1
-			jmp ufoGenRest
-		ufoGenLeftSide:
+			jmp .ufoGenRest
+		.ufoGenLeftSide:
 			mov ebx, -UFO_BBOX_WIDTH / 2
-		ufoGenRest:
+		.ufoGenRest:
 
 		; y
 		mov ecx, GAME_UFO_GEN_YPOS_LEEWAY
@@ -357,13 +364,13 @@ tick:
 		or rbx, rdx
 		shl rbx, 16
 		call ufo.create
-	ufoGenEnd:
+	.ufoGenEnd:
 
 	; wave complete?
 	cmp [next_wave_counter], 0
-	je decWaveCounterEnd
+	je .decWaveCounterEnd
 		dec [next_wave_counter]
-		jne nextWaveLogicEnd
+		jne .nextWaveLogicEnd
 		add [current_wave], sizeof WaveData
 		lea rax, [waves_end]
 		cmp [current_wave], rax
@@ -371,14 +378,14 @@ tick:
 			sub [current_wave], sizeof WaveData
 		@@:
 		call game.initWave
-		jmp nextWaveLogicEnd
-	decWaveCounterEnd:
+		jmp .nextWaveLogicEnd
+	.decWaveCounterEnd:
 	cmp [asteroids_arr.data.len], 0
-	jne nextWaveLogicEnd
+	jne .nextWaveLogicEnd
 		mov [next_wave_counter], GAME_NEXT_WAVE_COUNTER_AMT
-	nextWaveLogicEnd:
+	.nextWaveLogicEnd:
 
-	_end:
+	.end:
 	ret
 
 draw:
@@ -412,7 +419,7 @@ drawScore:
 	mov rsi, [font_digits_spr_data]
 	mov r8d, [fg_color]
 	lea r9, [font_current_char_rect]
-	lea r14, [screen_draw3difiedPixelOnscreenVerified]
+	lea r14, [screen.draw3difiedPixelOnscreenVerified]
 
 	mov rax, [game_score_pos]
 	mov [font_current_char_pos], rax
@@ -426,7 +433,7 @@ drawScore:
 	mov r11d, 1000000
 	mov r12d, [game_score_shake_ind]
 
-	charLoop:
+	.charLoop:
 		; t /= 10
 		mov eax, r11d
 		mov ebx, 10
@@ -448,7 +455,7 @@ drawScore:
 		test edx, edx
 		jne @f
 		test r10d, r10d
-		je charLoopNext
+		je .charLoopNext
 		@@:
 
 		; reset onscreen y
@@ -493,9 +500,9 @@ drawScore:
 			pop rsi
 		@@:
 
-		charLoopNext:
+		.charLoopNext:
 		cmp r11d, 1
-		jne charLoop
+		jne .charLoop
 
 	pop r12
 	pop r11
@@ -516,15 +523,15 @@ drawLives:
 		or r8d, eax
 		shl eax, 8
 		or r8d, eax
-		screen_mDrawLine (game_lives_points + (i * (5 * sizeof Point))) + sizeof Point*0, (game_lives_points + (i * (5 * sizeof Point))) + sizeof Point*1
-		screen_mDrawLine (game_lives_points + (i * (5 * sizeof Point))) + sizeof Point*0, (game_lives_points + (i * (5 * sizeof Point))) + sizeof Point*2
-		screen_mDrawLine (game_lives_points + (i * (5 * sizeof Point))) + sizeof Point*3, (game_lives_points + (i * (5 * sizeof Point))) + sizeof Point*4
+		screen.mDrawLine (game_lives_points + (i * (5 * sizeof Point))) + sizeof Point*0, (game_lives_points + (i * (5 * sizeof Point))) + sizeof Point*1
+		screen.mDrawLine (game_lives_points + (i * (5 * sizeof Point))) + sizeof Point*0, (game_lives_points + (i * (5 * sizeof Point))) + sizeof Point*2
+		screen.mDrawLine (game_lives_points + (i * (5 * sizeof Point))) + sizeof Point*3, (game_lives_points + (i * (5 * sizeof Point))) + sizeof Point*4
 	end repeat
 	ret
 
 GAMEOVER_CHAR_KERNING := 16
 GAMEOVER_CHAR_WIDTH   := FONT_LG_CHAR_WIDTH + GAMEOVER_CHAR_KERNING
-GAMEOVER_FULL_WIDTH   := @SizeStr(GAMEOVER) * GAMEOVER_CHAR_WIDTH
+GAMEOVER_FULL_WIDTH   := lengthof "GAMEOVER" * GAMEOVER_CHAR_WIDTH
 GAMEOVER_FIRST_X      := (((SCREEN_WIDTH / 2) - (GAMEOVER_FULL_WIDTH / 2)) + (FONT_LG_CHAR_WIDTH / 2)) shl 16
 
 gameoverUs:
@@ -539,7 +546,7 @@ gameoverUs:
 
 drawGameOver:
 	cmp [game_show_gameover], 0
-	je _ret
+	je ._ret
 
 	push rbx
 	push rcx
@@ -547,12 +554,12 @@ drawGameOver:
 	push rdi
 
 	; cmp [game_show_gameover], 0
-	; je _end
+	; je .end
 
 	lea rdx, [font_current_char_pos]
 	mov rsi, [font_large_spr_data]
 	lea r9, [font_current_char_rect]
-	lea r14, [screen_setPixelOnscreenVerified]
+	lea r14, [screen.setPixelOnscreenVerified]
 
 	mov [font_current_char_rect.pos.y], 0
 	mov [font_current_char_rect.dim.w], FONT_LG_CHAR_WIDTH
@@ -561,7 +568,7 @@ drawGameOver:
 	mov [font_current_char_pos.x], GAMEOVER_FIRST_X
 
 	xor ecx, ecx
-	charLoop:
+	.charLoop:
 		; set U coordinate of char sprite
 		lea rdi, [gameoverUs]
 		xor eax, eax
@@ -603,14 +610,14 @@ drawGameOver:
 
 		inc ecx
 		cmp ecx, 8
-		jl charLoop
+		jl .charLoop
 
-	_end:
+	.end:
 	pop rdi
 	pop rsi
 	pop rcx
 	pop rbx
-	_ret:
+	._ret:
 	ret
 
 

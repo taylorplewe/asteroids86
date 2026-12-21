@@ -1,6 +1,6 @@
 struct ShipShard
 	.pos           Point  <?> ; 16.16 fixed point
-	.velocity      Vector <?> ; 16.16 fixed point
+	.velocity      Point  <?> ; 16.16 fixed point
 	.len           dd     ?
 	.rot           dw     ?   ; 8.8 fixed point
 	.rot_velocity  dw     ?   ; 8.8 fixed point
@@ -14,12 +14,12 @@ SHIP_SHARD_VELOCITY_DIFF     := 24000h
 
 section '.data' data readable writeable
 
-ship_shards_arr Array { { ship_shards, 0 }, MAX_NUM_SHIP_SHARDS, sizeof ShipShard }
+ship_shards_arr Array ship_shards, MAX_NUM_SHIP_SHARDS, sizeof ShipShard
 
 
 section '.bss' data readable writeable
 
-ship_shards ShipShard MAX_NUM_SHIP_SHARDS dup (<>)
+ship_shards db MAX_NUM_SHIP_SHARDS * sizeof ShipShard dup (?)
 
 
 section '.text' code executable readable
@@ -35,9 +35,9 @@ create:
 	push rsi
 
 	lea rsi, [ship_shards_arr]
-	call array.push
+	call array.append
 	test eax, eax
-	je _end
+	je .end
 
 	mov rsi, rax
 	mov qword [rsi + ShipShard.pos], rbx
@@ -77,7 +77,7 @@ create:
 	sar rax, 32
 	sub [rsi + ShipShard.velocity.y], eax
 
-	_end:
+	.end:
 	pop rsi
 	ret
 
@@ -99,7 +99,7 @@ update:
 		lea rsi, [ship_shards_arr]
 		call array.removeEl
 		mov eax, 1
-		jmp _end
+		jmp .end
 	@@:
 
 	; rotate shard
@@ -117,9 +117,9 @@ update:
 	lea rsi, [rdi + ShipShard.pos]
 	call wrapPointAroundScreen
 
-	normalExit:
+	.normalExit:
 	xor eax, eax
-	_end:
+	.end:
 	pop rsi
 	ret
 

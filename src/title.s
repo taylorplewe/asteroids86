@@ -10,8 +10,8 @@ TITLE_PRESS_ANY_KEY_COUNTER_AMT    := 60 * 4
 
 section '.bss' data readable writeable
 
-title_point1     Point <>
-title_point2     Point <>
+title_point1     Point
+title_point2     Point
 
 ; animation
 title_appear_delay_counter       dd ?
@@ -43,15 +43,15 @@ init:
 	; rdi - pointer to Input struct
 tick:
 	cmp [rdi + Input.buttons_pressed], 0
-	je anyKeyPressEnd
+	je .anyKeyPressEnd
 		cmp [screen_show_press_any_key], 0
 		je @f
 			call game.init
 			mov [mode], Mode.Game
 			ret
 		@@:
-			call title.skipAnim
-	anyKeyPressEnd:
+			call skipAnim
+	.anyKeyPressEnd:
 
 	cmp [title_show_press_any_key_counter], 0
 	je @f
@@ -98,20 +98,18 @@ tick:
 	cmp [title_86_flicker_inds], 0
 	je @f
 		repeat 2, i:0
-			local next
 			cmp [title_86_flicker_inds + i * 4], flicker_alphas_len
-			jge next
-			inc [title_86_flicker_inds + i * 4]
-
-			next:
+			jge @f
+    			inc [title_86_flicker_inds + i * 4]
+			@@:
 		end repeat
 	@@:
 
 	; count down 86 appear delay
 	cmp [title_86_flicker_delay_counter], 0
-	je _86FlickerDelayEnd
+	je ._86FlickerDelayEnd
 		dec [title_86_flicker_delay_counter]
-		jne _86FlickerDelayEnd
+		jne ._86FlickerDelayEnd
 		; generate 2 random indexes into the flicker array
 		repeat 2, i:0
 			rand eax
@@ -119,7 +117,7 @@ tick:
 			inc eax
 			mov [title_86_flicker_inds + i * 4], eax
 		end repeat
-	_86FlickerDelayEnd:
+	._86FlickerDelayEnd:
 
 	ret
 
@@ -130,9 +128,9 @@ draw:
 		mov [font_current_char_pos.y], TITLE_PRESS_ANY_KEY_Y
 		call screen.drawPressAnyKey
 	@@:
-	call title.drawAsteroids
-	call title.draw86
-	call title.drawCredit
+	call drawAsteroids
+	call draw86
+	call drawCredit
 	ret
 
 skipAnim:
@@ -165,7 +163,7 @@ drawLine:
 
 drawAsteroids:
 	cmp [title_appear_delay_counter], 0
-	jne _ret
+	jne ._ret
 
 	push rcx
 	push rsi
@@ -179,10 +177,10 @@ drawAsteroids:
 
 	mov ecx, [title_num_lines_to_draw]
 	iterate ind, 4, 8, 8, 4, 4, 4, 4, 8, 8, 8, 4, 4, 8, 8, 4, 4, 4, 8, 8, 4, 4, 4, 8, 8, 4, 4, 4, 8, 4, 4, 4, 4, 0
-		call title.drawLine
+		call drawLine
 		add rsi, ind
 		dec ecx
-		je _end
+		je .end
 	end iterate
 
  	; close the D
@@ -197,16 +195,16 @@ drawAsteroids:
 	mov [screen_point2.y], eax
 	call screen.drawLine
 
-	_end:
+	.end:
 	pop r8
 	pop rsi
 	pop rcx
-	_ret:
+	._ret:
 	ret
 
 draw86:
 	cmp [title_86_flicker_inds], 0
-	je _ret
+	je ._ret
 
 	push rdx
 	push rsi
@@ -218,7 +216,7 @@ draw86:
 	lea rdx, [font_current_char_pos]
 	mov rsi, [font_digits_spr_data]
 	lea r9, [font_current_char_rect]
-	lea r14, [screen_setPixelOnscreenVerified]
+	lea r14, [screen.setPixelOnscreenVerified]
 
 	mov [font_current_char_pos.x], 1010 shl 16
 	mov [font_current_char_pos.y], 428 shl 16
@@ -266,7 +264,7 @@ draw86:
 	pop rdi
 	pop rsi
 	pop rdx
-	_ret:
+	._ret:
 	ret
 
 TITLE_CREDIT_X := ((SCREEN_WIDTH / 2) + 248) shl 16
@@ -275,7 +273,7 @@ my_name db "TAYLOR PLEWE"
 my_name_len = $ - my_name
 drawCredit:
 	cmp [screen_show_press_any_key], 0
-	je _ret
+	je ._ret
 
 	push rbx
 	push rcx
@@ -289,7 +287,7 @@ drawCredit:
 	lea rdx, [font_current_char_pos]
 	lea r9, [font_current_char_rect]
 	mov r8d, [gray_color]
-	lea r14, [screen_setPixelOnscreenVerified]
+	lea r14, [screen.setPixelOnscreenVerified]
 	mov [font_current_char_pos.x], TITLE_CREDIT_X
 	mov [font_current_char_pos.y], TITLE_CREDIT_Y
 
@@ -308,31 +306,31 @@ drawCredit:
 	lea rbx, [my_name]
 	xor ecx, ecx
 	xor r10, r10
-	nameLoop:
+	.nameLoop:
 		xor eax, eax
 		mov al, cl
 		xlatb ; Table Look-up Translation; al = byte [rbx + al]
 		cmp al, ' '
-		je nameLoopDrawCharEnd
+		je .nameLoopDrawCharEnd
 		cmp al, 'W'
 		sete r10b
-		je nameLoopW
+		je .nameLoopW
 			sub al, 'A'
 			mov rsi, [font_small_spr_data]
 			mov [font_current_char_rect.dim.w], FONT_SM_CHAR_WIDTH
 			imul eax, FONT_SM_CHAR_WIDTH
-			jmp nameLoopCharRectSetEnd
-		nameLoopW:
+			jmp .nameLoopCharRectSetEnd
+		.nameLoopW:
 			add [font_current_char_pos.x], (FONT_SM_CHAR_WIDTH / 2) shl 16
 			mov rsi, [font_small_w_spr_data]
 			mov [font_current_char_rect.dim.w], FONT_SM_W_WIDTH
 			mov eax, 0
-		nameLoopCharRectSetEnd:
+		.nameLoopCharRectSetEnd:
 		mov [font_current_char_rect.pos.x], eax
 
 		call screen.draw1bppSprite
 
-		nameLoopDrawCharEnd:
+		.nameLoopDrawCharEnd:
 		add [font_current_char_pos.x], PRESS_ANY_KEY_CHAR_WIDTH shl 16
 		test r10, r10
 		je @f
@@ -341,7 +339,7 @@ drawCredit:
 
 		inc ecx
 		cmp ecx, my_name_len
-		jl nameLoop
+		jl .nameLoop
 
 	add [font_current_char_pos.x], PRESS_ANY_KEY_CHAR_WIDTH shl 16
 
@@ -371,7 +369,7 @@ drawCredit:
 	pop rdx
 	pop rcx
 	pop rbx
-	_ret:
+	._ret:
 	ret
 
 

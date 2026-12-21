@@ -18,9 +18,9 @@ enum Mode
 	emem Game
 ende
 
-struct FatPtr
-	.pntr dq ?
-	.len  dd ?
+struct FatPtr, _pntr:?, _len:0
+	.pntr dq _pntr
+	.len  dd _len
 ends
 
 ; SDL version:
@@ -38,28 +38,27 @@ struct Pixel, _r:?, _g:?, _b:?, _a:?
 	.a db _a
 ends
 
-struct Point
-	.x dd ?
-	.y dd ?
+struct Point, _x:?, _y:?
+	.x dd _x
+	.y dd _y
 ends
 struct Point16
 	.x dw ?
 	.y dw ?
 ends
-Vector := Point
-struct Dim
-	.w dd ?
-	.h dd ?
+struct Dim, _w:?, _h:?
+	.w dd _w
+	.h dd _h
 ends
-struct Rect
-	.pos Point
-	.dim Dim
+struct Rect, _x:?, _y:?, _w:?, _h:?
+	.pos Point _x, _y
+	.dim Dim   _w, _h
 ends
 
 ; rotations and line lengths for drawing things
-struct BasePoint
-	.vec dd ?
-	.rad db ? ; 256-based radians; 256 = 360 degrees
+struct BasePoint, _vec:?, _rad:?
+	.vec dd _vec
+	.rad db _rad ; 256-based radians; 256 = 360 degrees
 ends
 
 enum Keys
@@ -96,7 +95,7 @@ end macro
 
 macro saturatingSub32 reg*, val*
 	sub reg, val
-	cmovs reg, dword ptr [zero64]
+	cmovs reg, dword [zero64]
 end macro
 
 macro brk

@@ -1,6 +1,6 @@
 struct Asteroid
-	.pos       Point  ? ; 16.16 fixed point
-	.velocity  Vector ? ; 16.16 fixed point
+	.pos       Point    ; 16.16 fixed point
+	.velocity  Point    ; 16.16 fixed point
 	.mass      dd     ? ; 0 when dead ; 'size' is a reserved word
 	.shape_ptr dq     ?
 	.dir       db     ? ; which way this asteroid is flying, in 256-based radians
@@ -13,19 +13,58 @@ MAX_NUM_ASTEROIDS := 64
 
 section '.data' data readable writeable
 
-asteroids_arr           Array    { { asteroids, 0 }, MAX_NUM_ASTEROIDS, sizeof Asteroid }
+asteroids_arr           Array    asteroids, MAX_NUM_ASTEROIDS, sizeof Asteroid
 
-asteroid_shapes FatPtr {asteroid_shape1, asteroid_shape1_len}, {asteroid_shape2, asteroid_shape2_len}, {asteroid_shape3, asteroid_shape3_len}
+asteroid_shapes:
+    ._0 FatPtr asteroid_shape1, asteroid_shape1_len
+    ._1 FatPtr asteroid_shape2, asteroid_shape2_len
+    ._2 FatPtr asteroid_shape3, asteroid_shape3_len
 asteroid_shapes_end:
 
-asteroid_shape1 BasePoint {48, 08h}, {48, 1eh}, {35, 28h}, {42, 42h}, {48, 58h}, {30, 72h}, {40, 87h}, {46, 9eh}, {32, 0bch}, {43, 0c5h}, {46, 0deh}, {37, 0eeh}
-asteroid_shape1_len = ($ - asteroid_shape1) / BasePoint
+asteroid_shape1:
+    ._0  BasePoint 48, 08h
+    ._1  BasePoint 48, 1eh
+    ._2  BasePoint 35, 28h
+    ._3  BasePoint 42, 42h
+    ._4  BasePoint 48, 58h
+    ._5  BasePoint 30, 72h
+    ._6  BasePoint 40, 87h
+    ._7  BasePoint 46, 9eh
+    ._8  BasePoint 32, 0bch
+    ._9  BasePoint 43, 0c5h
+    ._10 BasePoint 46, 0deh
+    ._11 BasePoint 37, 0eeh
+asteroid_shape1_len = ($ - asteroid_shape1) / sizeof BasePoint
 
-asteroid_shape2 BasePoint {30, 00h}, {40, 1eh}, {48, 37h}, {44, 53h}, {32, 68h}, {48, 78h}, {49, 8dh}, {46, 0a6h}, {32, 0bbh}, {43, 0c5h}, {49, 0e0h}, {46, 0f4h}
-asteroid_shape2_len = ($ - asteroid_shape2) / BasePoint
+asteroid_shape2:
+    ._0  BasePoint 30, 00h
+    ._1  BasePoint 40, 1eh
+    ._2  BasePoint 48, 37h
+    ._3  BasePoint 44, 53h
+    ._4  BasePoint 32, 68h
+    ._5  BasePoint 48, 78h
+    ._6  BasePoint 49, 8dh
+    ._7  BasePoint 46, 0a6h
+    ._8  BasePoint 32, 0bbh
+    ._9  BasePoint 43, 0c5h
+    ._10 BasePoint 49, 0e0h
+    ._11 BasePoint 46, 0f4h
+asteroid_shape2_len = ($ - asteroid_shape2) / sizeof BasePoint
 
-asteroid_shape3 BasePoint {48, 10h}, {39, 20h}, {54, 33h}, {35, 41h}, {46, 60h}, {32, 73h}, {45, 88h}, {46, 0a8h}, {28, 0c6h}, {43, 0c6h}, {51, 0e0h}, {35, 0e8h}
-asteroid_shape3_len = ($ - asteroid_shape3) / BasePoint
+asteroid_shape3:
+    ._0  BasePoint 48, 10h
+    ._1  BasePoint 39, 20h
+    ._2  BasePoint 54, 33h
+    ._3  BasePoint 35, 41h
+    ._4  BasePoint 46, 60h
+    ._5  BasePoint 32, 73h
+    ._6  BasePoint 45, 88h
+    ._7  BasePoint 46, 0a8h
+    ._8  BasePoint 28, 0c6h
+    ._9  BasePoint 43, 0c6h
+    ._10 BasePoint 51, 0e0h
+    ._11 BasePoint 35, 0e8h
+asteroid_shape3_len = ($ - asteroid_shape3) / sizeof BasePoint
 
 ASTEROID_MASS1 = 32
 ASTEROID_MASS2 = 50
@@ -40,8 +79,8 @@ asteroid_score_adds   dd 0, 100,                           50,                  
 
 section '.bss' data readable writeable
 
-asteroids               Asteroid MAX_NUM_ASTEROIDS dup (<>)
-asteroid_current_points Point    2                 dup (<?>) ; for drawing
+asteroids               db MAX_NUM_ASTEROIDS * sizeof Asteroid dup (?)
+asteroid_current_points db 2 * sizeof Point                    dup (?) ; for drawing
 
 
 section '.text' code executable readable
@@ -79,9 +118,9 @@ create:
 	push rsi
 
 	lea rsi, [asteroids_arr]
-	call array.push
+	call array.append
 	test rax, rax
-	je _end
+	je .end
 
 	mov rsi, rax
 
@@ -91,9 +130,9 @@ create:
 	mov [rsi + Asteroid.dir], r10b
 	mov [rsi + Asteroid.rot_speed], r9b
 
-	call asteroid.setVelocity
+	call setVelocity
 
-	_end:
+	.end:
 	pop rsi
 	ret
 
@@ -114,7 +153,7 @@ createRand:
 	shr r9d, 8 ; ensure rot_speed is unrelated to rot
 	and r9d, 1
 
-	call asteroid.create
+	call create
 
 	pop r10
 	pop r9
@@ -154,7 +193,7 @@ onHit:
 	call shard.createBurst
 
 	cmp [rdi + Asteroid.mass], 1
-	je destroy
+	je .destroy
 
 	xor r10, r10
 
@@ -173,7 +212,7 @@ onHit:
 	sub [rdi + Asteroid.dir], 20
 	mov r10b, [rdi + Asteroid.dir]
 	mov rsi, rdi
-	call asteroid.setVelocity
+	call setVelocity
 
 	; ...and then add another one
 	mov rbx, qword [rdi + Asteroid.pos]
@@ -189,15 +228,15 @@ onHit:
 	lea rax, [asteroid_shapes]
 	mov rdi, rax
 	@@:
-	call asteroid.create
+	call create
 
-	jmp _end
+	jmp .end
 
-	destroy:
+	.destroy:
 	lea rsi, [asteroids_arr]
 	call array.removeEl
 
-	_end:
+	.end:
 	pop r10
 	pop r9
 	pop rdi
@@ -219,10 +258,10 @@ checkBullets:
 
 	mov eax, [bullets_arr.data.len]
 	test eax, eax
-	je noHit
+	je .noHit
 	xor ecx, ecx
 	lea rsi, [bullets]
-	mainLoop:
+	.mainLoop:
 		; check if bullet is inside this asteroid's circular hitbox, dictacted by it's 'mass'
 		; hit if (dx^2 + dy^2) <= r^2
 		xor eax, eax ; clear upper bits
@@ -242,7 +281,7 @@ checkBullets:
 		mov ebx, [rdi + Asteroid.mass]
 		shl ebx, 2 ; dwords
 		cmp r8d, [r9 + rbx]
-		jg next
+		jg .next
 
 		; hit!
 		push rsi
@@ -252,21 +291,21 @@ checkBullets:
 		pop rsi
 		cmp [rsi + Bullet.is_evil], 0
 		jne @f
-			call asteroid.addToScore
+			call addToScore
 		@@:
-		call asteroid.onHit
+		call onHit
 		mov eax, 1
-		jmp _end
+		jmp .end
 
-		next:
+		.next:
 		add rsi, sizeof Bullet
 		inc ecx
 		cmp ecx, [bullets_arr.data.len]
-		jb mainLoop
+		jb .mainLoop
 
-	noHit:
+	.noHit:
 	xor eax, eax
-	_end:
+	.end:
 	pop r9
 	pop r8
 	pop rsi
@@ -287,10 +326,10 @@ checkUfos:
 
 	mov eax, [ufos_arr.data.len]
 	test eax, eax
-	je noHit
+	je .noHit
 	xor ecx, ecx
 	lea rsi, [ufos]
-	mainLoop:
+	.mainLoop:
 		; check if bullet is inside this asteroid's circular hitbox, dictacted by it's 'mass'
 		; hit if (dx^2 + dy^2) <= r^2
 		xor eax, eax ; clear upper bits
@@ -310,26 +349,26 @@ checkUfos:
 		mov ebx, [rdi + Asteroid.mass]
 		shl ebx, 2 ; dwords
 		cmp r8d, [r9 + rbx]
-		jg next
+		jg .next
 
 		; hit!
 		push rdi
 		mov rdi, rsi
 		call ufo.destroy
 		pop rdi
-		call asteroid.onHit
+		call onHit
 		mov eax, 1
-		jmp _end
+		jmp .end
 
-		next:
+		.next:
 		add rsi, sizeof Ufo
 		inc ecx
 		cmp ecx, [ufos_arr.data.len]
-		jb mainLoop
+		jb .mainLoop
 
-	noHit:
+	.noHit:
 	xor eax, eax
-	_end:
+	.end:
 	pop r9
 	pop r8
 	pop rsi
@@ -349,12 +388,12 @@ checkShip:
 
 	; hit if (dx^2 + dy^2) <= r^2
 	xor eax, eax ; clear upper bits
-	mov ax, word [ship.x + 2]
+	mov ax, word [ship.ship.x + 2]
 	sub ax, word [rdi + Asteroid.pos.x + 2]
 	cwde
 	imul eax, eax
 	mov r8d, eax
-	mov ax, word [ship.y + 2]
+	mov ax, word [ship.ship.y + 2]
 	sub ax, word [rdi + Asteroid.pos.y + 2]
 	cwde
 	imul eax, eax
@@ -375,34 +414,34 @@ checkShip:
 
 ; Check for collision with ship, destroy it if so
 checkAndDestroyShip:
-	cmp [ship.respawn_counter], 0
-	jne noHit
+	cmp [ship.ship.respawn_counter], 0
+	jne .noHit
 	cmp [is_in_gameover], 0
-	jne noHit
+	jne .noHit
 	cmp [num_flashes_left], 0
-	jne noHit
-	cmp [ship_num_flashes_left], 0
-	jne noHit
-	jmp check
-	noHit:
+	jne .noHit
+	cmp [ship.ship_num_flashes_left], 0
+	jne .noHit
+	jmp .check
+	.noHit:
 		xor eax, eax
 		ret
-	check:
+	.check:
 
 	push rbx
 	mov ebx, [rdi + Asteroid.mass]
-	call asteroid.checkShip
+	call checkShip
 	pop rbx
 	test eax, eax
-	je _end
+	je .end
 
 	; hit!
 	call ship.destroy
-	call asteroid.addToScore
-	call asteroid.onHit
+	call addToScore
+	call onHit
 	mov eax, 1
 
-	_end:
+	.end:
 	ret
 
 updateAll:
@@ -432,15 +471,15 @@ update:
 	lea rsi, [rdi + Asteroid.pos]
 	call wrapPointAroundScreen
 
-	call asteroid.checkBullets ; returns 1 if hit, 0 else
+	call checkBullets ; returns 1 if hit, 0 else
 	test eax, eax
-	jne _end
-	call asteroid.checkUfos    ; returns 1 if hit, 0 else
+	jne .end
+	call checkUfos    ; returns 1 if hit, 0 else
 	test eax, eax
-	jne _end
-	call asteroid.checkAndDestroyShip    ; returns 1 if hit, 0 else
+	jne .end
+	call checkAndDestroyShip    ; returns 1 if hit, 0 else
 
-	_end:
+	.end:
 	pop rsi
 	ret
 
@@ -469,7 +508,7 @@ draw:
 	mov ecx, [rax + FatPtr.len]
 	mov r8, [rax + FatPtr.pntr]
 	mov rsi, r8
-	_loop:
+	.loop:
 		lea r10, [rdi + Asteroid.pos]
 		mov r11b, [rdi + Asteroid.rot]
 		lea r9, [asteroid_current_points]
@@ -481,7 +520,7 @@ draw:
 		cmp rcx, 1
 		cmove r8, rsi ; on the last one, wrap back to first point to finish the shape
 
-		lea r9, [asteroid_current_points] + sizeof Point
+		lea r9, [asteroid_current_points + sizeof Point]
 		push rcx
 		call applyBasePointToPoint
 		pop rcx
@@ -490,13 +529,13 @@ draw:
 		push rcx
 		push r8
 		mov r8d, [flash_color]
-		screen_mDrawLine asteroid_current_points, asteroid_current_points + sizeof Point
+		screen.mDrawLine asteroid_current_points, asteroid_current_points + sizeof Point
 		pop r8
 		pop rcx
 		pop rdi
 
-		next:
-		loop _loop
+		.next:
+		loop .loop
 
 	pop r12
 	pop r8

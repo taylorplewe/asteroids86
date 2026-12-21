@@ -1,6 +1,6 @@
 struct Shard
-	.pos           Point  ? ; 16.16 fixed point
-	.velocity      Vector ? ; 16.16 fixed point
+	.pos           Point    ; 16.16 fixed point
+	.velocity      Point    ; 16.16 fixed point
 	.radius        dd     ?
 	.ticks_to_live dd     ?
 ends
@@ -12,8 +12,8 @@ SHARD_MIN_TICKS_TO_LIVE := 90
 
 section '.data' data readable writeable
 
-shards     Shard MAX_NUM_SHARDS dup (<>)
-shards_arr Array { { shards, 0 }, MAX_NUM_SHARDS, sizeof Shard }
+shards     db MAX_NUM_SHARDS * sizeof Shard dup (?)
+shards_arr Array shards, MAX_NUM_SHARDS, sizeof Shard
 
 
 section '.text' code executable readable
@@ -26,16 +26,16 @@ namespace shard
 createBurst:
 	push r8
 
-	movd xmm0, rcx
+	movq xmm0, rcx
 	psrad xmm0, 2
-	movd rcx, xmm0
+	movq rcx, xmm0
 
 	SHARD_CREATE_BURST_REPS := 14
 	loop_ind = SHARD_CREATE_BURST_REPS
 
 	xor r8, r8
 	while loop_ind > 0
-		call shard.create
+		call create
 		add r8d, 256/SHARD_CREATE_BURST_REPS
 		loop_ind = loop_ind - 1
 	end while
@@ -51,9 +51,9 @@ create:
 	push rbx
 
 	lea rsi, [shards_arr]
-	call array.push
+	call array.append
 	test eax, eax
-	je _end
+	je .end
 
 	mov rsi, rax
 	mov qword [rsi + Shard.pos], rbx
@@ -94,7 +94,7 @@ create:
 	add eax, SHARD_MIN_TICKS_TO_LIVE
 	mov [rsi + Shard.ticks_to_live], eax
 
-	_end:
+	.end:
 	pop rbx
 	ret
 
@@ -116,7 +116,7 @@ update:
 		lea rsi, [shards_arr]
 		call array.removeEl
 		mov eax, 1
-		jmp _end
+		jmp .end
 	@@:
 
 	; move shard
@@ -129,9 +129,9 @@ update:
 	lea rsi, [rdi + ShipShard.pos]
 	call wrapPointAroundScreen
 
-	normalExit:
+	.normalExit:
 	xor eax, eax
-	_end:
+	.end:
 	pop rsi
 	ret
 
@@ -175,7 +175,7 @@ draw:
 	mov bx, word [rdi + Shard.pos.x + 2]
 	mov cx, word [rdi + Shard.pos.y + 2]
 
-	mov edx, [rdi + Shard.radius ; circle radius]
+	mov edx, [rdi + Shard.radius] ; circle radius
 
 	call screen.drawCircle
 

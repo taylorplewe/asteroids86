@@ -83,7 +83,7 @@ moveRightAndDownLoop:
 		vpslld ymm4, ymm4, 24
 		vpor ymm4, ymm4, ymmword ptr [opaque_pixel_no_alpha_d_256]
 
-		call screen_setPixelOnscreenVerifiedSimd
+		call screen.setPixelOnscreenVerifiedSimd
 
 		add r13, 16
 		add r14, 16

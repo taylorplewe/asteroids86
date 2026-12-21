@@ -11,10 +11,10 @@ screen_height_d_256 dd (256 / 4) dup (SCREEN_HEIGHT)
 section '.bss' data readable writeable
 
 align 16
-pixels                    Pixel SCREEN_WIDTH * SCREEN_HEIGHT dup (<?>)
+pixels                    db SCREEN_WIDTH * SCREEN_HEIGHT * sizeof Pixel dup (?)
 ; pixels                    dq    ?
-screen_point1             Point <?>
-screen_point2             Point <?>
+screen_point1             Point
+screen_point2             Point
 x_diff                    dd    ?
 y_diff                    dd    ?
 x_add                     dd    ? ; 16.16 fixed point
@@ -30,7 +30,7 @@ namespace screen
 
 ; in:
 	; rax - pointer to pixel array
-macro screen_setPixelPtr
+macro setPixelPtr
 	mov [pixels], rax
 end macro
 
@@ -44,7 +44,7 @@ end macro
 ; clobbers:
 	; rdx
 	; r13
-macro screen_setPixelWrapped
+macro setPixelWrapped
 	; wrap x
 	mov eax, ebx
 	add eax, r14d
@@ -71,15 +71,15 @@ end macro
 	; rdi  - point to pixels
 setPixelClipped:
 	test ebx, ebx
-	js _end
+	js .end
 	cmp ebx, SCREEN_WIDTH
-	jge _end
+	jge .end
 
 	test ecx, ecx
-	js _end
+	js .end
 	cmp ecx, SCREEN_HEIGHT
 	jl @f
-	_end: ret
+	.end: ret
 	@@:
 	; fall thru
 
@@ -111,11 +111,11 @@ setPixelOnscreenVerifiedSimd:
 	mov rbp, rsp
 	sub rsp, 64
 
-	vpmulld ymm3, ymm3, ymmword [screen_width_d_256] ; foreach y: y *= SCREEN_WIDTH
+	vpmulld ymm3, ymm3, yword [screen_width_d_256] ; foreach y: y *= SCREEN_WIDTH
 	vpaddd ymm3, ymm3, ymm2                          ; foreach x,y: ind = y + x
 	vpslld ymm3, ymm3, 2                             ; foreach ind: ind *= sizeof Pixel (which is 4) (<< 2)
-	vmovdqu ymmword [rsp], ymm3
-	vmovdqu ymmword [rsp + 32], ymm4                 ; store all the colors
+	vmovdqu yword [rsp], ymm3
+	vmovdqu yword [rsp + 32], ymm4                 ; store all the colors
 
 	i = 0
 	repeat 8
@@ -153,7 +153,7 @@ draw3difiedPixelOnscreenVerified:
 	pop rcx
 	pop rbx
 
-	jmp screen_setPixelOnscreenVerified
+	jmp setPixelOnscreenVerified
 
 	; ret
 
@@ -165,16 +165,16 @@ draw3difiedPixelOnscreenVerified:
 	; r14d - SCREEN_WIDTH
 	; r15d - SCREEN_HEIGHT
 macro screen_plotPoint
-	screen_setPixelWrapped
+	setPixelWrapped
 	dec ebx
-	screen_setPixelWrapped
+	setPixelWrapped
 	add ebx, 2
-	screen_setPixelWrapped
+	setPixelWrapped
 	dec ebx
 	dec ecx
-	screen_setPixelWrapped
+	setPixelWrapped
 	add ecx, 2
-	screen_setPixelWrapped
+	setPixelWrapped
 	dec ecx
 end macro
 
@@ -229,14 +229,14 @@ draw1bppSprite:
 
 	xor r12d, r12d ; bit position index
 
-	rowLoop:
-		colLoop:
+	.rowLoop:
+		.colLoop:
 			; cmp byte [rsi], 0
 			bt word [rsi], r12w
-			jnc colNext
+			jnc .colNext
 			call r14
 
-			colNext:
+			.colNext:
 			inc r12w
 			and r12w, 7
 			jne @f
@@ -245,8 +245,8 @@ draw1bppSprite:
 
 			inc ebx
 			dec r10d
-			jne colLoop
-		rowNext:
+			jne .colLoop
+		.rowNext:
 		; wrap around to next line of pixels in this particular rect
 		mov eax, [r13 + Dim.w]
 		add rsi, rax
@@ -258,7 +258,7 @@ draw1bppSprite:
 		mov r10d, [r9 + Rect.dim.w]
 		inc ecx
 		dec r11d
-		jne rowLoop
+		jne .rowLoop
 
 	pop r13
 	pop r12
@@ -299,9 +299,9 @@ drawCircle:
 	mov edx, dword [rsp + 20]
 
 	mov dword [rsp + 4], edx
-	rowLoop:
+	.rowLoop:
 		mov dword [rsp], edx
-		colLoop:
+		.colLoop:
 			; inside circle if (dx^2 + dy^2) < r^2
 			mov eax, ebx
 			sub eax, dword [rsp + 8]
@@ -311,34 +311,34 @@ drawCircle:
 			imul edx, edx
 			add eax, edx
 			cmp eax, dword [rsp + 16]
-			jge colLoopNext
+			jge .colLoopNext
 
-			screen_setPixelWrapped
+			setPixelWrapped
 
-			colLoopNext:
+			.colLoopNext:
 			inc ebx
 			dec dword [rsp]
-			jne colLoop
-		rowLoopNext:
+			jne .colLoop
+		.rowLoopNext:
 		mov edx, dword [rsp + 20]
 		sub ebx, edx
 		inc ecx
 		dec dword [rsp + 4]
-		jne rowLoop
+		jne .rowLoop
 
 	mov rsp, rbp
 	pop rdi
 	pop rbp
 	ret
 
-macro screen_mDrawLine point1*, point2*
-	mov eax, [point1 + Point.x]
+macro mDrawLine point1*, point2*
+	mov eax, dword [point1 + Point.x]
 	mov [screen_point1.x], eax
-	mov eax, [point1 + Point.y]
+	mov eax, dword [point1 + Point.y]
 	mov [screen_point1.y], eax
-	mov eax, [point2 + Point.x]
+	mov eax, dword [point2 + Point.x]
 	mov [screen_point2.x], eax
-	mov eax, [point2 + Point.y]
+	mov eax, dword [point2 + Point.y]
 	mov [screen_point2.y], eax
 	call screen.drawLine
 end macro
@@ -396,8 +396,8 @@ drawLine:
 	@@:
 
 	cmp eax, [x_diff]
-	jl xDiffGreater
-	yDiffGreater:
+	jl .xDiffGreater
+	.yDiffGreater:
 		; x_add = x_diff / y_diff
 		mov eax, [x_diff]
 		shl eax, 16
@@ -412,11 +412,11 @@ drawLine:
 		mov r11d, [y_diff]
 		mov r10d, 00008000h ; 0.5 fixed point
 		cmp [is_ydiff_neg], 0
-		je yIncLoop
-		yDecLoop:
+		je .yIncLoop
+		.yDecLoop:
 			cmp [is_xdiff_neg], 0
-			je yDecXIncLoop
-			yDecXDecLoop:
+			je .yDecXIncLoop
+			.yDecXDecLoop:
 				screen_plotPoint
 				dec ecx
 
@@ -428,9 +428,9 @@ drawLine:
 				@@:
 
 				dec r11d
-				jne yDecXDecLoop
+				jne .yDecXDecLoop
 			ret
-			yDecXIncLoop:
+			.yDecXIncLoop:
 				screen_plotPoint
 				dec ecx
 
@@ -442,12 +442,12 @@ drawLine:
 				@@:
 
 				dec r11d
-				jne yDecXIncLoop
+				jne .yDecXIncLoop
 			ret
-		yIncLoop:
+		.yIncLoop:
 			cmp [is_xdiff_neg], 0
-			je yIncXIncLoop
-			yIncXDecLoop:
+			je .yIncXIncLoop
+			.yIncXDecLoop:
 				screen_plotPoint
 				inc ecx
 
@@ -459,9 +459,9 @@ drawLine:
 				@@:
 
 				dec r11d
-				jne yIncXDecLoop
+				jne .yIncXDecLoop
 			ret
-			yIncXIncLoop:
+			.yIncXIncLoop:
 				screen_plotPoint
 				inc ecx
 
@@ -473,9 +473,9 @@ drawLine:
 				@@:
 
 				dec r11d
-				jne yIncXIncLoop
+				jne .yIncXIncLoop
 			ret
-	xDiffGreater:
+	.xDiffGreater:
 		; x_add = x_diff / y_diff
 		mov eax, [y_diff]
 		shl eax, 16
@@ -490,11 +490,11 @@ drawLine:
 		mov r11d, [x_diff]
 		mov r10d, 00008000h ; 0.5 fixed point
 		cmp [is_xdiff_neg], 0
-		je xIncLoop
-		xDecLoop:
+		je .xIncLoop
+		.xDecLoop:
 			cmp [is_ydiff_neg], 0
-			je xDecYIncLoop
-			xDecYDecLoop:
+			je .xDecYIncLoop
+			.xDecYDecLoop:
 				screen_plotPoint
 				dec ebx
 
@@ -506,9 +506,9 @@ drawLine:
 				@@:
 
 				dec r11d
-				jne xDecYDecLoop
+				jne .xDecYDecLoop
 			ret
-			xDecYIncLoop:
+			.xDecYIncLoop:
 				screen_plotPoint
 				dec ebx
 
@@ -520,12 +520,12 @@ drawLine:
 				@@:
 
 				dec r11d
-				jne xDecYIncLoop
+				jne .xDecYIncLoop
 			ret
-		xIncLoop:
+		.xIncLoop:
 			cmp [is_ydiff_neg], 0
-			je xIncYIncLoop
-			xIncYDecLoop:
+			je .xIncYIncLoop
+			.xIncYDecLoop:
 				screen_plotPoint
 				inc ebx
 
@@ -537,9 +537,9 @@ drawLine:
 				@@:
 
 				dec r11d
-				jne xIncYDecLoop
+				jne .xIncYDecLoop
 			ret
-			xIncYIncLoop:
+			.xIncYIncLoop:
 				screen_plotPoint
 				inc ebx
 
@@ -551,7 +551,7 @@ drawLine:
 				@@:
 
 				dec r11d
-				jne xIncYIncLoop
+				jne .xIncYIncLoop
 			ret
 	ret
 
@@ -564,7 +564,7 @@ PRESS_ANY_KEY_FIRST_X    := (((SCREEN_WIDTH / 2) - (PRESS_ANY_KEY_FULL_WIDTH / 2
 	; set [font_current_char_pos.y]
 drawPressAnyKey:
 	cmp [screen_show_press_any_key], 0
-	je _ret
+	je ._ret
 
 	push rbx
 	push rcx
@@ -578,7 +578,7 @@ drawPressAnyKey:
 	mov rsi, [font_small_spr_data]
 	mov r8d, [gray_color]
 	lea r9, [font_current_char_rect]
-	lea r14, [screen_setPixelOnscreenVerified]
+	lea r14, [setPixelOnscreenVerified]
 
 	mov [font_current_char_pos.x], PRESS_ANY_KEY_FIRST_X
 	mov [font_current_char_rect.pos.x], 0
@@ -588,24 +588,24 @@ drawPressAnyKey:
 
 	lea rbx, [press_any_key_text]
 	xor ecx, ecx
-	charLoop:
+	.charLoop:
 		xor eax, eax
 		mov al, cl
 		xlatb ; Table Look-up Translation; al = byte [rbx + al]
 		cmp al, ' '
-		je drawCharEnd
+		je .drawCharEnd
 		sub al, 'A'
 		imul eax, FONT_SM_CHAR_WIDTH
 		mov [font_current_char_rect.pos.x], eax
 
 		call screen.draw1bppSprite
 
-		drawCharEnd:
+		.drawCharEnd:
 		add [font_current_char_pos.x], PRESS_ANY_KEY_CHAR_WIDTH shl 16
 
 		inc ecx
 		cmp ecx, press_any_key_text_len
-		jl charLoop
+		jl .charLoop
 
 	pop r14
 	pop r9
@@ -614,18 +614,18 @@ drawPressAnyKey:
 	pop rdx
 	pop rcx
 	pop rbx
-	_ret:
+	._ret:
 	ret
 
 clearPixelBuffer:
 	mov ecx, (SCREEN_WIDTH*SCREEN_HEIGHT*4) / 32
 	lea rdi, [pixels]
 	; mov rdi, [pixels]
-	vmovdqu ymm0, ymmword [zero64]
-	_loop:
-		vmovdqu ymmword [rdi], ymm0
+	vmovdqu ymm0, yword [zero64]
+	.loop:
+		vmovdqu yword [rdi], ymm0
 		add rdi, 32
-		loop _loop
+		loop .loop
 
 	; unlike the memcpy routine, the following instruction does NOT outperform the SIMD loop (see notes/clearPixelBuffer-profiling.txt)
 	; rep stosq

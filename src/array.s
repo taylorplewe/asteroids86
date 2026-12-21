@@ -1,7 +1,7 @@
-struct Array
-    .data    FatPtr <?>
-    .cap     dd     ?
-    .el_size dq     ?
+struct Array, _pntr:?, _cap:?, _el_size:?
+    .data    FatPtr _pntr
+    .cap     dd     _cap
+    .el_size dq     _el_size
 ends
 
 
@@ -13,10 +13,10 @@ namespace array
 	; rsi - pointer to Array
 ; out:
     ; rax - pointer to new element if successful, 0 otherwise
-push:
+append:
 	mov eax, [rsi + Array.data.len]
 	cmp eax, [rsi + Array.cap]
-	jge atCapacity
+	jge .atCapacity
 
 	inc [rsi + Array.data.len]
     imul rax, [rsi + Array.el_size]
@@ -25,7 +25,7 @@ push:
 
 	ret
 
-	atCapacity:
+	.atCapacity:
     xor eax, eax
 	ret
 
@@ -57,7 +57,7 @@ removeEl:
 	push rdi
 
 	dec [rsi + Array.data.len]
-	je _end
+	je .end
 
 	mov rcx, [rsi + Array.el_size]
 	mov eax, [rsi + Array.data.len]
@@ -66,14 +66,14 @@ removeEl:
 	add rsi, rax
 
 	xor eax, eax
-	copyLoop:
+	.copyLoop:
 		mov al, [rsi]
 		mov [rdi], al
 		inc rsi
 		inc rdi
-		loop copyLoop
+		loop .copyLoop
 
-	_end:
+	.end:
 	pop rdi
 	pop rsi
 	pop rcx
@@ -90,24 +90,24 @@ forEach:
 	push rdi
 
 	cmp [rsi + Array.data.len], 0
-	je _end
+	je .end
 	mov rdi, [rsi + Array.data.pntr]
 	xor ecx, ecx
-	_loop:
+	.loop:
 		call r8
 		test eax, eax
 		cmp eax, 1
-		je nextCmp
+		je .nextCmp
 		cmp eax, -1
-		je _end
+		je .end
 
 		add rdi, [rsi + Array.el_size]
 		inc ecx
-		nextCmp:
+		.nextCmp:
 		cmp ecx, [rsi + Array.data.len]
-		jl _loop
+		jl .loop
 
-	_end:
+	.end:
 	pop rdi
 	pop rcx
 	ret
@@ -119,10 +119,10 @@ clear:
 	; mov ecx, [rsi + Array.cap]
 	; imul rcx, [rsi + Array.el_size]
 	; mov rsi, [rsi + Array.data.pntr]
-	; _loop:
+	; .loop:
 	; 	mov byte [rsi], 0
 	; 	inc rsi
-	; 	loop _loop
+	; 	loop .loop
 	ret
 
 

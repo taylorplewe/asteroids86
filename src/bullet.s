@@ -1,6 +1,6 @@
 struct Bullet
-	.pos           Point  ? ; 16.16 fixed point x and y
-	.velocity      Vector ? ; 16.16 fixed point x and y
+	.pos           Point    ; 16.16 fixed point x and y
+	.velocity      Point    ; 16.16 fixed point x and y
 	.ticks_to_live dd     ?
 	.is_evil       dd     ?
 ends
@@ -12,12 +12,12 @@ BULLET_TICKS_TO_LIVE := 60
 
 section '.data' data readable writeable
 
-bullets_arr Array { { bullets, 0 }, NUM_BULLETS, sizeof Bullet }
+bullets_arr Array bullets, NUM_BULLETS, sizeof Bullet
 
 
 section '.bss' data readable writeable
 
-bullets Bullet NUM_BULLETS dup (<>)
+bullets db NUM_BULLETS * sizeof Bullet dup (?)
 
 
 section '.text' code executable readable
@@ -34,9 +34,9 @@ create:
 	push rsi
 
 	lea rsi, [bullets_arr]
-	call array.push
+	call array.append
 	test rax, rax
-	je _end
+	je .end
 
 	mov rsi, rax
 	mov [rsi + Bullet.ticks_to_live], BULLET_TICKS_TO_LIVE
@@ -48,7 +48,7 @@ create:
 	call getVelocityFromRotAndSpeed
 	mov qword [rsi + Bullet.velocity], rax
 
-	_end:
+	.end:
 	pop rsi
 	pop rcx
 	ret
@@ -76,19 +76,19 @@ update:
 	call wrapPointAroundScreen
 
 	dec [rdi + Bullet.ticks_to_live]
-	jne normalEnd
+	jne .normalEnd
 
 	; destroy bullet
 	mov eax, ecx
 	lea rsi, [bullets_arr]
 	call array.removeAt
 	mov eax, 1
-	jmp _end
+	jmp .end
 
-	normalEnd:
+	.normalEnd:
 	xor eax, eax
 
-	_end:
+	.end:
 	pop rsi
 	ret
 
@@ -118,10 +118,10 @@ draw:
 	cmp [rdi + Bullet.is_evil], 0
 	je @f
 		mov r8d, [evil_color]
-		jmp decideColorEnd
+		jmp .decideColorEnd
 	@@:
 		mov r8d, [fg_color]
-	decideColorEnd:
+	.decideColorEnd:
 
 	mov edx, 4
 

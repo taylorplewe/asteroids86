@@ -4,6 +4,9 @@ MSVC_SHADOW_SIZE := 20h
 
 GWL_STYLE = -16
 
+SWP_FRAMECHANGED  = 0020h ; The frame changed: send WM_NCCALCSIZE
+SWP_NOOWNERZORDER = 0200h ; Don't do owner Z ordering
+
 MONITOR_DEFAULTTOPRIMARY := 1
 
 DIB_RGB_COLORS := 0 ; color table in RGBs

@@ -73,10 +73,10 @@ main:
 	mov [frame_counter], 0
 	mov [is_running], 1
 
-	main_loop:
+	.main_loop:
 		call windows.update
 		cmp [is_running], 0
-		je quit
+		je .quit
 
 		; set pressed & released keys
 		; pressed = (down ^ prev) & down
@@ -100,12 +100,12 @@ main:
 
 		lea rdi, [input]
 		cmp [mode], Mode.Game
-		je doGameTick
+		je .doGameTick
 			call title.tick
-			jmp ticksEnd
-		doGameTick:
+			jmp .ticksEnd
+		.doGameTick:
 			call game.tick
-		ticksEnd:
+		.ticksEnd:
 
 		call windows.process_event_bus
 
@@ -114,9 +114,9 @@ main:
 		call windows.throttle
 
 		inc [frame_counter]
-		jmp main_loop
+		jmp .main_loop
 
-	quit:
+	.quit:
 
 	call windows.exit
 
@@ -131,12 +131,12 @@ draw:
 	call star.drawAll
 
 	cmp [mode], Mode.Game
-	je doGameDraw
+	je .doGameDraw
 		call title.draw
-		jmp drawsEnd
-	doGameDraw:
+		jmp .drawsEnd
+	.doGameDraw:
 		call game.draw
-	drawsEnd:
+	.drawsEnd:
 
 	call windows.draw
 

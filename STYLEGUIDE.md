@@ -44,7 +44,7 @@ Following is the source of truth for this codebase's style of code.
 		velocity    Vector <?> ; 16.16 fixed point
 	ends
 
-  	bullets     Bullet NUM_BULLETS dup (<>)
+  	bullets     Bullet NUM_BULLETS dup (?)
 	bullets_len dd     0
 	```
   - Bad:
@@ -57,7 +57,7 @@ Following is the source of truth for this codebase's style of code.
 		velocity Vector <?> ; 16.16 fixed point
 	ends
 
-  	bullets Bullet NUM_BULLETS dup (<>)
+  	bullets Bullet NUM_BULLETS dup (?)
 	bullets_len dd 0
 	```
 - Tab characters (`\t`), as opposed to spaces, to represent tabs

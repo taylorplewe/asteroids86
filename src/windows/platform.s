@@ -66,108 +66,108 @@ wnd_proc:
     and rsp, not 8
 
     cmp edx, WM_CLOSE
-    je close
+    je .close
     cmp edx, WM_QUIT
-    je close
+    je .close
     cmp edx, WM_KEYDOWN
-    je keydown
+    je .keydown
     cmp edx, WM_KEYUP
-    je keyup
+    je .keyup
     cmp edx, WM_PAINT
-    je wm_paint
+    je .wm_paint
     cmp edx, WM_SETCURSOR
-    je wm_setcursor
+    je .wm_setcursor
 
     call [DefWindowProcA]
-    jmp _end
+    jmp .end
 
-    keydown:
+    .keydown:
     cmp [is_controller_connected], 0
-    jne keys_end
+    jne .keys_end
     cmp r8, 'W'
     jne @f
         bts [input.buttons_down], Keys.Boost
         mov [input.boost_val], 7fffh
-        jmp keys_end
+        jmp .keys_end
     @@:
     cmp r8, 'D'
     jne @f
         bts [input.buttons_down], Keys.Right
-        jmp keys_end
+        jmp .keys_end
     @@:
     cmp r8, 'A'
     jne @f
         bts [input.buttons_down], Keys.Left
-        jmp keys_end
+        jmp .keys_end
     @@:
     cmp r8, 'S'
     jne @f
         bts [input.buttons_down], Keys.Teleport
-        jmp keys_end
+        jmp .keys_end
     @@:
     cmp r8, 'L'
     jne @f
         bts [input.buttons_down], Keys.Fire
-        jmp keys_end
+        jmp .keys_end
     @@:
     cmp r8, VK_ESCAPE
     jne @f
         bts [input.buttons_down], Keys._Pause
-        jmp keys_end
+        jmp .keys_end
     @@:
-    jmp keys_end
+    jmp .keys_end
 
-    keyup:
+    .keyup:
     cmp r8, 'Q'
-    je close
+    je .close
     cmp [is_controller_connected], 0
-    jne keys_end
+    jne .keys_end
     cmp r8, 'W'
     jne @f
         btc [input.buttons_down], Keys.Boost
-        jmp keys_end
+        jmp .keys_end
     @@:
     cmp r8, 'D'
     jne @f
         btc [input.buttons_down], Keys.Right
-        jmp keys_end
+        jmp .keys_end
     @@:
     cmp r8, 'A'
     jne @f
         btc [input.buttons_down], Keys.Left
-        jmp keys_end
+        jmp .keys_end
     @@:
     cmp r8, 'S'
     jne @f
         btc [input.buttons_down], Keys.Teleport
-        jmp keys_end
+        jmp .keys_end
     @@:
     cmp r8, 'L'
     jne @f
         btc [input.buttons_down], Keys.Fire
-        jmp keys_end
+        jmp .keys_end
     @@:
     cmp r8, VK_ESCAPE
     jne @f
         btc [input.buttons_down], Keys._Pause
-        jmp keys_end
+        jmp .keys_end
     @@:
 
-    keys_end:
+    .keys_end:
     xor rax, rax
-    jmp _end
+    jmp .end
 
-    close:
+    .close:
     mov [is_running], 0
     xor rax, rax
-    jmp _end
+    jmp .end
 
-    wm_setcursor:
+    .wm_setcursor:
     xor ecx, ecx
     call [SetCursor]
-    jmp _end
+    jmp .end
 
-    wm_paint:
+    .wm_paint:
     mov rcx, [hwnd]
     lea rdx, [window_rect]
     call [GetClientRect]
@@ -184,9 +184,9 @@ wnd_proc:
     call [EndPaint]
 
     xor rax, rax
-    ; jmp _end
+    ; jmp .end
 
-    _end:
+    .end:
     mov rsp, rbp
     pop rbp
     ret
@@ -211,18 +211,18 @@ init:
     lea rcx, [xinput_name_1_4_dll]
     call [LoadLibraryA]
     test rax, rax
-    jne xinput_get_fns
+    jne .xinput_get_fns
     ; try xinput9_1_0.dll
     lea rcx, [xinput_name_9_1_0_dll]
     call [LoadLibraryA]
     test rax, rax
-    jne xinput_get_fns
+    jne .xinput_get_fns
     ; try xinput1_3.dll
     lea rcx, [xinput_name_1_3_dll]
     call [LoadLibraryA]
     test rax, rax
-    je xinput_load_end ; well we tried (could log error here)
-    xinput_get_fns:
+    je .xinput_load_end ; well we tried (could log error here)
+    .xinput_get_fns:
     inc [is_xinput_loaded]
     mov rcx, rax ; HMODULE of loaded xinput DLL
     mov [rsp + MSVC_SHADOW_SIZE], rcx
@@ -233,7 +233,7 @@ init:
     lea rdx, [xinput_name_set_state_proc]
     call [GetProcAddress]
     mov [xinput_set_state_fn], rax
-    xinput_load_end:
+    .xinput_load_end:
 
     mov [bitmap_info.bmi_header.biSize], sizeof BITMAPINFOHEADER
     mov [bitmap_info.bmi_header.biWidth], SCREEN_WIDTH
@@ -268,7 +268,7 @@ init:
     lea rcx, [window_class]
     call [RegisterClassA]
     test eax, eax
-    je _end
+    je .end
 
     xor ecx, ecx
     lea rdx, [class_name]
@@ -287,7 +287,7 @@ init:
     call [CreateWindowExA]
     mov [hwnd], rax
     test rax, rax
-    je win_error
+    je .win_error
 
     ; fullscreen
     mov [monitor_info.cb_size], sizeof MONITORINFO
@@ -300,7 +300,7 @@ init:
     lea rdx, [monitor_info]
     call [GetMonitorInfoA]
     test rax, rax
-    je fullscreen_end
+    je .fullscreen_end
 
     mov rcx, [hwnd]
     mov edx, GWL_STYLE
@@ -321,7 +321,7 @@ init:
     mov qword [rsp + MSVC_SHADOW_SIZE + 10h], SWP_FRAMECHANGED or SWP_NOOWNERZORDER
     call [SetWindowPos]
 
-    fullscreen_end:
+    .fullscreen_end:
 
     mov rcx, [hwnd]
     mov edx, SW_MAXIMIZE
@@ -330,12 +330,12 @@ init:
     mov rcx, [hwnd]
     call [UpdateWindow]
 
-    _end:
+    .end:
     mov rsp, rbp
     pop rbp
     ret
 
-    win_error:
+    .win_error:
     mov rsp, rbp
     pop rbp
     ret
@@ -356,7 +356,7 @@ update:
     call [QueryPerformanceCounter]
 
     ; message loop
-    _loop:
+    .loop:
         lea rcx, [msg]
         xor rdx, rdx
         xor r8, r8
@@ -364,12 +364,12 @@ update:
         mov dword [rsp + MSVC_SHADOW_SIZE], PM_REMOVE
         call [PeekMessageA]
         test rax, rax ; _Out_ LPMSG lpMsg
-        je loop_end
+        je .loop_end
 
         cmp [msg.message], WM_QUIT
         jne @f
             mov [is_running], 0
-            jmp loop_end
+            jmp .loop_end
         @@:
 
         lea rcx, [msg]
@@ -378,8 +378,8 @@ update:
         lea rcx, [msg]
         call [DispatchMessageA]
 
-        jmp _loop
-    loop_end:
+        jmp .loop
+    .loop_end:
 
     ; TODO: can probably get rid of is_controller_connected and just zero buttons_down if any buttons on the controller are pressed
     cmp [is_controller_connected], 0
@@ -387,10 +387,10 @@ update:
         mov [input.buttons_down], 0
     @@:
     cmp [is_xinput_loaded], 0
-    je xinput_controller_poll_loop_end
+    je .xinput_controller_poll_loop_end
     mov ecx, XUSER_MAX_COUNT - 1
     ; brk
-    xinput_controller_poll_loop:
+    .xinput_controller_poll_loop:
         ; brk
         mov [rsp + MSVC_SHADOW_SIZE], rcx
         mov [gamepad_ind], ecx
@@ -398,12 +398,12 @@ update:
         lea rdx, [xinput_state]
         call [xinput_get_state_fn]
         test eax, eax
-        jne xinput_controller_poll_loop_next
+        jne .xinput_controller_poll_loop_next
 
         ; buttons
         mov ax, [xinput_state.gamepad.w_buttons]
         test ax, ax
-        je axis
+        je .axis
         mov [is_controller_connected], 1
 
         test ax, XINPUT_GAMEPAD_A or XINPUT_GAMEPAD_B
@@ -438,18 +438,18 @@ update:
             bts [input.buttons_down], Keys._Pause
         @@:
 
-        axis:
+        .axis:
         STICK_TURN_DEADZONE_ABS := 6000h
         mov ax, [xinput_state.gamepad.s_thumb_lx]
         cmp ax, STICK_TURN_DEADZONE_ABS
         jl @f
             bts [input.buttons_down], Keys.Right
-            jmp stick_turn_end
+            jmp .stick_turn_end
         @@:
         cmp ax, -STICK_TURN_DEADZONE_ABS
-        jg stick_turn_end
+        jg .stick_turn_end
             bts [input.buttons_down], Keys.Left
-        stick_turn_end:
+        .stick_turn_end:
 
         TRIGGER_DEADZONE := 32
         movzx eax, [xinput_state.gamepad.b_right_trigger]
@@ -461,23 +461,23 @@ update:
             mov [input.boost_val], ax
         @@:
 
-        jmp xinput_controller_poll_loop_end
+        jmp .xinput_controller_poll_loop_end
 
-        xinput_controller_poll_loop_next:
+        .xinput_controller_poll_loop_next:
         mov rcx, [rsp + MSVC_SHADOW_SIZE]
         dec rcx
-        jns xinput_controller_poll_loop
-    xinput_controller_poll_loop_end:
+        jns .xinput_controller_poll_loop
+    .xinput_controller_poll_loop_end:
 
     ; end rumble timer
     cmp [stop_rumble_counter], 0
-    je rumble_end
+    je .rumble_end
     dec [stop_rumble_counter]
-    jne rumble_end
+    jne .rumble_end
         vibrate_controller 0, 0, 0
-    rumble_end:
+    .rumble_end:
 
-    _end:
+    .end:
     mov rsp, rbp
     pop rbp
     ret
@@ -499,12 +499,12 @@ throttle:
 
     mov rcx, 1000 / 60
     cmp rcx, rax
-    jb _end
+    jb .end
     sub rcx, rax
 
     callms Sleep
 
-    _end:
+    .end:
     ret
 
 ; draw pixels to screen

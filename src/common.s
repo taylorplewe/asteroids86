@@ -25,22 +25,22 @@ cos:
 
 sin:
 	cmp al, 80h
-	jb sinCos
+	jb .sinCos
 
 	and al, 7fh
-	call sinCos
+	call .sinCos
 
 	neg eax
 	ret
 
-	sinCos:
+	.sinCos:
 	cmp al, 41h
-	jb quadrant
+	jb .quadrant
 
 	xor al, 7fh
 	inc al
 
-	quadrant:
+	.quadrant:
 	push rdx
 
 	shl eax, 2 ; 4-byte values
@@ -81,7 +81,7 @@ atan2:
 		sar ecx, 24
 		and ecx, 80h
 		mov eax, ecx
-		jmp _end
+		jmp .end
 	@@:
 
     ; ax = abs(x);
@@ -95,10 +95,10 @@ atan2:
 
     ; if (x > 0)
 	cmp ecx, 0
-	jl xGreaterThanZeroEnd
+	jl .xGreaterThanZeroEnd
 	    ; if (y > 0)
 		cmp ebx, 0
-		jl xGreaterThanZeroYGreaterThanZeroEnd
+		jl .xGreaterThanZeroYGreaterThanZeroEnd
 		    ; if (ax < ay)
 			cmp r8d, r9d
 			jge @f
@@ -110,15 +110,15 @@ atan2:
 				mov ebx, 64
 				sub ebx, eax
 				mov eax, ebx
-				jmp _end
+				jmp .end
 			@@:
 				; return ((ay * 32) / ax);
 				shl r9d, 5
 				mov eax, r9d
 				cdq
 				div r8d
-				jmp _end
-		xGreaterThanZeroYGreaterThanZeroEnd:
+				jmp .end
+		.xGreaterThanZeroYGreaterThanZeroEnd:
 		    ; if (ay < ax)
 		    cmp r9d, r8d
 			jge @f
@@ -132,9 +132,9 @@ atan2:
 				mov eax, ebx
 				; could be 256 (al would be 0 which is very wrong)
 				cmp eax, 256
-				jl _end
+				jl .end
 				dec eax
-				jmp _end
+				jmp .end
 			@@:
 				; return (((ax * 32) / ay) + 196);
 				shl r8d, 5
@@ -142,12 +142,12 @@ atan2:
 				cdq
 				div r9d
 				add eax, 196
-				jmp _end
-    xGreaterThanZeroEnd:
+				jmp .end
+    .xGreaterThanZeroEnd:
 
     ; if (y > 0)
 	cmp ebx, 0
-	jl yGreaterThanZeroEnd
+	jl .yGreaterThanZeroEnd
 		; if (ax < ay)
 		cmp r8d, r9d
 		jge @f
@@ -157,7 +157,7 @@ atan2:
 			cdq
 			div r9d
 			add eax, 64
-			jmp _end
+			jmp .end
 		@@:
 			; return (128 - ((ay * 32) / ax));
 			shl r9d, 5
@@ -167,8 +167,8 @@ atan2:
 			mov ebx, 128
 			sub ebx, eax
 			mov eax, ebx
-			jmp _end
-	yGreaterThanZeroEnd:
+			jmp .end
+	.yGreaterThanZeroEnd:
 
     ; if (ay < ax)
     cmp r9d, r8d
@@ -179,7 +179,7 @@ atan2:
 		cdq
 		div r8d
 		add eax, 128
-		jmp _end
+		jmp .end
 	@@:
 		; return (196 - ((ax * 32) / ay));
 		shl r8d, 5
@@ -189,9 +189,9 @@ atan2:
 		mov ebx, 196
 		sub ebx, eax
 		mov eax, ebx
-		; jmp _end
+		; jmp .end
 
-	_end:
+	.end:
 	add al, 64
 	pop r9
 	pop r8
@@ -333,4 +333,4 @@ getRandomOnscreenFixedPointPos:
 	ret
 
 
-end namespace
+; end namespace
