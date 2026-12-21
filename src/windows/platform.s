@@ -41,7 +41,7 @@ align 16
 xinput_state               XINPUT_STATE     <>
 xinput_vibration           XINPUT_VIBRATION <>
 
-macro windows_vibrate_controller motor_val_l*, motor_val_r*, num_frames*
+macro vibrate_controller motor_val_l*, motor_val_r*, num_frames*
     mov [stop_rumble_counter], num_frames
     mov [xinput_vibration.w_left_motor_speed], motor_val_l
     mov [xinput_vibration.w_right_motor_speed], motor_val_r
@@ -202,7 +202,7 @@ init:
 
     ; set timer granularity
     mov rcx, 1
-    call timeBeginPeriod
+    call [timeBeginPeriod]
 
     ; load xinput
     mov [is_controller_connected], 0
@@ -253,7 +253,7 @@ init:
 
     mov [window_class.style], CS_OWNDC or CS_HREDRAW or CS_VREDRAW
     mov dword [window_class.WNDCLASS.style + 4], 0
-    lea rax, [windows_wnd_proc]
+    lea rax, [wnd_proc]
     mov [window_class.lpfn_wnd_proc], rax
     lea rax, [class_name]
     mov [window_class.lpsz_class_name], rax
@@ -474,7 +474,7 @@ update:
     je rumble_end
     dec [stop_rumble_counter]
     jne rumble_end
-        windows_vibrate_controller 0, 0, 0
+        vibrate_controller 0, 0, 0
     rumble_end:
 
     _end:
@@ -575,11 +575,11 @@ process_event_bus:
 	; rumble gamepad for events that happened this frame
 	bt [event_bus], Event.Fire
 	jnc @f
-        windows_vibrate_controller 8000h, 0, 4
+        vibrate_controller 8000h, 0, 4
 	@@:
 	bt [event_bus], Event.ShipDestroy
 	jnc @f
-	    windows_vibrate_controller 3fffh, 0afffh, 43
+	    vibrate_controller 3fffh, 0afffh, 43
 	@@:
 
     mov rsp, rbp
@@ -599,10 +599,48 @@ data import
     library\
         kernel, 'kernel32.dll',\
         user,   'user32.dll',\
-        gdi,    'gdi32.dll',
+        gdi,    'gdi32.dll',\
+        winmm,  'winmm.dll'
 
     import kernel,\
-        ExitProcess, 'ExitProcess',\
+        ExitProcess,               'ExitProcess',\
+        LoadLibraryA,              'LoadLibraryA',\
+        GetProcAddress,            'GetProcAddress',\
+        QueryPerformanceCounter,   'QueryPerformanceCounter',\
+        QueryPerformanceFrequency, 'QueryPerformanceFrequency',\
+        Sleep,                     'Sleep',\
+        ;FindResourceA ; may not be needed with `file`\
+        ;LoadResource ; may not be needed with `file`\
+        ;LockResource ; may not be needed with `file`\
+        GetModuleHandleA,          'GetModuleHandleA',\
+        GetLastError,              'GetLastError'
+
+    import user,\
+        SetCursor,         'SetCursor',\
+        RegisterClassA,    'RegisterClassA',\
+        CreateWindowExA,   'CreateWindowExA',\
+        PeekMessageA,      'PeekMessageA',\
+        TranslateMessage,  'TranslateMessage',\
+        DispatchMessageA,  'DispatchMessageA',\
+        DefWindowProcA,    'DefWindowProcA',\
+        MessageBoxA,       'MessageBoxA',\
+        ShowWindow,        'ShowWindow',\
+        UpdateWindow,      'UpdateWindow',\
+        SetWindowLongA,    'SetWindowLongA',\
+        SetWindowPos,      'SetWindowPos',\
+        BeginPaint,        'BeginPaint',\
+        EndPaint,          'EndPaint',\
+        GetDC,             'GetDC',\
+        ReleaseDC,         'ReleaseDC',\
+        GetClientRect,     'GetClientRect',\
+        GetMonitorInfoA,   'GetMonitorInfoA',\
+        MonitorFromWindow, 'MonitorFromWindow'
+
+    import gdi,\
+        StretchDIBits, 'StretchDIBits'
+
+    import winmm,\
+        timeBeginPeriod, 'timeBeginPeriod'
 
 end data
 
