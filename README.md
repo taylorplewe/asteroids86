@@ -27,8 +27,6 @@ Controllers & rumble are supported!
 ![Gameplay](art/gameplay.gif)
 
 ## Building
-> [!IMPORTANT]
-> Currently, it depends on and dynamically links to SDL3. While I do plan on removing the SDL3 dependency for the *Windows* branch and only call native Windows functions, I do not plan on removing it for this branch. Using SDL is just easy to get working on other operating systems.
 
 ### Requirements
 - [SDL3](https://github.com/libsdl-org/SDL/releases). (You may have to build from source.) Make sure `libSDL3.so` is in one of the directories that `ld` looks for libraries; `/lib`, `/usr/lib`, `/usr/local/lib`, etc. I recommend creating a symlink in `/usr/local/lib` that points to your SDL `build` directory. Alternatively, you can just pass the directory `libSDL3.so` is found in with the `-L` flag to `ld`. (e.g. `ld ... -L ~/SDL3/build/`)
