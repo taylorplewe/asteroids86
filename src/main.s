@@ -1,3 +1,10 @@
+; 2026 Taylor Plewe
+;
+; Re-writing asteroids86 in fasmg for research.
+;
+; Build with:
+;  fasmg src/main.s bin/asteroids86.exe -i "include 'fasm2.inc'"
+
 format PE64 GUI
 entry main
 
@@ -111,7 +118,7 @@ main:
 
 	quit:
 
-	call ExitProcess
+	call windows.exit
 
 	mov rsp, rbp
 	pop rbp

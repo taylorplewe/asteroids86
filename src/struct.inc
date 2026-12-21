@@ -1,3 +1,5 @@
+purge struct, ends
+
 macro struct name, values&
       esc virtual at 0
           name name

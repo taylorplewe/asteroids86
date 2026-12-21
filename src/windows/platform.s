@@ -1,6 +1,8 @@
 windows:
 namespace windows
 
+include 'win64a.inc'
+
 
 section '.data' data readable writeable
 
@@ -76,7 +78,7 @@ wnd_proc:
     cmp edx, WM_SETCURSOR
     je wm_setcursor
 
-    call DefWindowProcA
+    call [DefWindowProcA]
     jmp _end
 
     keydown:
@@ -162,24 +164,24 @@ wnd_proc:
 
     wm_setcursor:
     xor ecx, ecx
-    call SetCursor
+    call [SetCursor]
     jmp _end
 
     wm_paint:
     mov rcx, [hwnd]
     lea rdx, [window_rect]
-    call GetClientRect
+    call [GetClientRect]
 
     mov rcx, [hwnd]
     lea rdx, [paint]
-    call BeginPaint
+    call [BeginPaint]
 
     mov rcx, rax
     call windows.stretch_di_bits
 
     mov rcx, [hwnd]
     lea rdx, [paint]
-    call EndPaint
+    call [EndPaint]
 
     xor rax, rax
     ; jmp _end
@@ -196,7 +198,7 @@ init:
     sub rsp, 200h ; random number that should be plenty
 
     lea rcx, [clock_freq]
-    call QueryPerformanceFrequency
+    call [QueryPerformanceFrequency]
 
     ; set timer granularity
     mov rcx, 1
@@ -207,17 +209,17 @@ init:
     mov [is_xinput_loaded], 0
     ; try xinput1_4.dll
     lea rcx, [xinput_name_1_4_dll]
-    call LoadLibraryA
+    call [LoadLibraryA]
     test rax, rax
     jne xinput_get_fns
     ; try xinput9_1_0.dll
     lea rcx, [xinput_name_9_1_0_dll]
-    call LoadLibraryA
+    call [LoadLibraryA]
     test rax, rax
     jne xinput_get_fns
     ; try xinput1_3.dll
     lea rcx, [xinput_name_1_3_dll]
-    call LoadLibraryA
+    call [LoadLibraryA]
     test rax, rax
     je xinput_load_end ; well we tried (could log error here)
     xinput_get_fns:
@@ -225,11 +227,11 @@ init:
     mov rcx, rax ; HMODULE of loaded xinput DLL
     mov [rsp + MSVC_SHADOW_SIZE], rcx
     lea rdx, [xinput_name_get_state_proc]
-    call GetProcAddress
+    call [GetProcAddress]
     mov [xinput_get_state_fn], rax
     mov rcx, [rsp + MSVC_SHADOW_SIZE]
     lea rdx, [xinput_name_set_state_proc]
-    call GetProcAddress
+    call [GetProcAddress]
     mov [xinput_set_state_fn], rax
     xinput_load_end:
 
@@ -246,7 +248,7 @@ init:
     mov [bitmap_info.bmi_header.bi_clr_important], 0
 
     xor rcx, rcx
-    call GetModuleHandleA
+    call [GetModuleHandleA]
     mov [h_instance], rax
 
     mov [window_class.style], CS_OWNDC or CS_HREDRAW or CS_VREDRAW
@@ -264,7 +266,7 @@ init:
     mov [window_class.lpsz_menu_name], 0
 
     lea rcx, [window_class]
-    call RegisterClassA
+    call [RegisterClassA]
     test eax, eax
     je _end
 
@@ -282,7 +284,7 @@ init:
     mov dword [rsp + MSVC_SHADOW_SIZE + 10h], CW_USEDEFAULT
     mov dword [rsp + MSVC_SHADOW_SIZE + 08h], CW_USEDEFAULT
     mov dword [rsp + MSVC_SHADOW_SIZE],       CW_USEDEFAULT
-    call CreateWindowExA
+    call [CreateWindowExA]
     mov [hwnd], rax
     test rax, rax
     je win_error
@@ -296,7 +298,7 @@ init:
 
     mov rcx, rax
     lea rdx, [monitor_info]
-    call GetMonitorInfoA
+    call [GetMonitorInfoA]
     test rax, rax
     je fullscreen_end
 
@@ -317,16 +319,16 @@ init:
     sub eax, [monitor_info.rc_monitor.top]
     mov qword [rsp + MSVC_SHADOW_SIZE + 08h], rax
     mov qword [rsp + MSVC_SHADOW_SIZE + 10h], SWP_FRAMECHANGED or SWP_NOOWNERZORDER
-    call SetWindowPos
+    call [SetWindowPos]
 
     fullscreen_end:
 
     mov rcx, [hwnd]
     mov edx, SW_MAXIMIZE
-    call ShowWindow
+    call [ShowWindow]
 
     mov rcx, [hwnd]
-    call UpdateWindow
+    call [UpdateWindow]
 
     _end:
     mov rsp, rbp
@@ -351,7 +353,7 @@ update:
     ; mov [ticks_start], rdx
 
     lea rcx, [ticks_start]
-    call QueryPerformanceCounter
+    call [QueryPerformanceCounter]
 
     ; message loop
     _loop:
@@ -360,7 +362,7 @@ update:
         xor r8, r8
         xor r9, r9
         mov dword [rsp + MSVC_SHADOW_SIZE], PM_REMOVE
-        call PeekMessageA
+        call [PeekMessageA]
         test rax, rax ; _Out_ LPMSG lpMsg
         je loop_end
 
@@ -371,10 +373,10 @@ update:
         @@:
 
         lea rcx, [msg]
-        call TranslateMessage
+        call [TranslateMessage]
 
         lea rcx, [msg]
-        call DispatchMessageA
+        call [DispatchMessageA]
 
         jmp _loop
     loop_end:
@@ -514,10 +516,10 @@ draw:
 
     mov rcx, [hwnd]
     lea rdx, [window_rect]
-    call GetClientRect
+    call [GetClientRect]
 
     mov rcx, [hwnd]
-    call GetDC
+    call [GetDC]
     push rax
 
     mov rcx, rax
@@ -525,7 +527,7 @@ draw:
 
     mov rcx, [hwnd]
     pop rdx
-    call ReleaseDC
+    call [ReleaseDC]
 
     mov rsp, rbp
     pop rbp
@@ -557,7 +559,7 @@ stretch_di_bits:
     mov qword [rsp + MSVC_SHADOW_SIZE + 30h], rax
     mov dword [rsp + MSVC_SHADOW_SIZE + 38h], DIB_RGB_COLORS
     mov dword [rsp + MSVC_SHADOW_SIZE + 40h], SRCCOPY
-    call StretchDIBits
+    call [StretchDIBits]
 
     mov rsp, rbp
     pop rbp
@@ -583,6 +585,26 @@ process_event_bus:
     mov rsp, rbp
     pop rbp
     ret
+
+exit:
+    xor ecx, ecx
+    call [ExitProcess]
+    ret ; I don't think this gets reached
+
+
+section '.rdata' data readable
+
+align 8
+data import
+    library\
+        kernel, 'kernel32.dll',\
+        user,   'user32.dll',\
+        gdi,    'gdi32.dll',
+
+    import kernel,\
+        ExitProcess, 'ExitProcess',\
+
+end data
 
 
 end namespace
